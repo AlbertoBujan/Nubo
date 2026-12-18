@@ -98,6 +98,7 @@
     <string name="alert_avalanche">Avalanches</string>
     <string name="alert_thaw">Thaw</string>
     <string name="level_yellow">Yellow</string>
+    <string name="alerts_show_less">Show fewer warnings</string>
     <string name="alert_badge">%1$s, %2$s</string>
     <string name="level_orange">Orange</string>
     <string name="level_red">Red</string>

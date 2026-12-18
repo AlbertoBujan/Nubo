@@ -4,6 +4,7 @@ import com.nubo.nubo.domain.model.AlertLevel
 import com.nubo.nubo.domain.model.AlertType
 import com.nubo.nubo.domain.model.WeatherAlert
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 /**
  * Un aviso resumido para la fila de un día: qué fenómeno y de qué nivel.
@@ -34,13 +35,30 @@ data class DayAlert(val type: AlertType, val level: AlertLevel)
  */
 fun dayAlerts(alerts: List<WeatherAlert>, day: LocalDate): List<DayAlert> {
     val from = day.atStartOfDay()
-    val to = from.plusDays(1)
-
-    return alerts
-        .filter { it.overlaps(from, to) }
-        .groupBy { AlertType.of(it.event) }
-        .map { (type, group) -> DayAlert(type, group.maxBy { it.severity }.level) }
-        .sortedWith(
-            compareByDescending<DayAlert> { it.level.severity }.thenBy { it.type.ordinal },
-        )
+    return alertsBetween(alerts, from, from.plusDays(1))
 }
+
+/**
+ * Los avisos de **una hora**, con la misma regla que los de un día.
+ *
+ * La columna del carrusel los enseña como iconos de colores debajo del viento.
+ * Los resume la misma función a propósito: una hora con viento amarillo y
+ * viento naranja es un aviso de viento, igual que lo es el día entero, y
+ * enseñaba el nivel del primero que llegara en vez del peor.
+ */
+fun hourAlerts(alerts: List<WeatherAlert>, hour: LocalDateTime): List<DayAlert> =
+    alertsBetween(alerts, hour, hour.plusHours(1))
+
+private fun alertsBetween(
+    alerts: List<WeatherAlert>,
+    from: LocalDateTime,
+    to: LocalDateTime,
+): List<DayAlert> = alerts
+    .filter { it.overlaps(from, to) }
+    .groupBy { AlertType.of(it.event) }
+    .map { (type, group) -> DayAlert(type, group.maxBy { it.severity }.level) }
+    .sortedWith(worstFirst)
+
+/** Lo más grave primero, y los empates por orden de declaración del fenómeno. */
+internal val worstFirst: Comparator<DayAlert> =
+    compareByDescending<DayAlert> { it.level.severity }.thenBy { it.type.ordinal }

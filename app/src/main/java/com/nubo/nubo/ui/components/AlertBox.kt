@@ -2,13 +2,38 @@ package com.nubo.nubo.ui.components
 
 import com.nubo.nubo.R
 import androidx.compose.ui.res.stringResource
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.BoundsTransform
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,7 +42,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.Air
 import androidx.compose.material.icons.outlined.Bolt
@@ -30,23 +54,61 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nubo.nubo.domain.model.AlertLevel
 import com.nubo.nubo.domain.model.AlertType
 import com.nubo.nubo.domain.model.WeatherAlert
+import com.nubo.nubo.domain.weather.AlertGroup
+import com.nubo.nubo.domain.weather.alertGroups
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Avisos de AEMET, agrupados por tipo de fenómeno. */
+/**
+ * Los avisos de AEMET: **un cuadro por fenómeno y nivel** —ver [alertGroups]—
+ * y el detalle del que esté abierto.
+ *
+ * Iban apilados, una tarjeta de ancho completo cada uno, y eso es media
+ * pantalla de alto en cuanto hay tres: el aviso empujaba hacia abajo todo lo
+ * demás —la hora a hora, los días— justo el día en que más se mira. En
+ * cuadros caben cuatro en lo que antes ocupaba uno.
+ *
+ * Al abrir uno, los demás **se quedan donde estaban**, arriba, y el abierto
+ * sale de la fila: su tarjeta lo sustituye, encabezada por el mismo símbolo y
+ * por su nombre y su nivel seguidos.
+ *
+ * Y no aparece ahí: **va volando**. El símbolo y el nombre son los mismos dos
+ * trozos de pantalla en los dos sitios —un `sharedElement` y un
+ * `sharedBounds` con la misma clave—, así que el `SharedTransitionLayout` los
+ * lleva desde el cuadro hasta la cabecera creciendo por el camino, en vez de
+ * desvanecer unos y encender otros. El cuadro que deja de estar se encoge
+ * mientras tanto, de modo que la fila se va cerrando a la vez y los que
+ * quedan se corren a su sitio nuevo sin dar un salto.
+ *
+ * Mientras vuelan, los dos trozos se dibujan **por encima de todo**, que es
+ * lo que hace el `SharedTransitionLayout` por defecto: si no, el recorte del
+ * cuadro —que es una `GlassCard` con las esquinas redondeadas— les cortaría
+ * el viaje en cuanto asomaran fuera de él.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun AlertBox(
     alerts: List<WeatherAlert>,
@@ -54,23 +116,375 @@ fun AlertBox(
 ) {
     if (alerts.isEmpty()) return
 
-    val grouped = remember(alerts) { alerts.groupBy { AlertType.of(it.event) } }
+    val groups = remember(alerts) { alertGroups(alerts) }
+    val haptics = LocalHapticFeedback.current
 
-    Column(modifier.fillMaxWidth()) {
-        grouped.forEach { (type, group) ->
-            AlertGroupTile(type = type, alerts = group)
-            Spacer(Modifier.height(8.dp))
+    // Lo abierto se recuerda por **fenómeno y nivel**, no por su sitio en la
+    // lista: al llegar un aviso más grave que se pone delante, con la
+    // posición se quedaría abierto otro. Y si el que estaba abierto deja de
+    // existir en un refresco, no queda nada abierto en vez de quedar el que
+    // ocupe su hueco.
+    var open by remember { mutableStateOf<Pair<AlertType, AlertLevel>?>(null) }
+    var showAll by remember { mutableStateOf(false) }
+    val opened = groups.firstOrNull { (it.type to it.level) == open }
+
+    fun toggle(group: AlertGroup) {
+        val key = group.type to group.level
+        val abriendo = key != open
+        open = if (abriendo) key else null
+        haptics.performHapticFeedback(
+            if (abriendo) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
+        )
+    }
+
+    SharedTransitionLayout(modifier.fillMaxWidth()) {
+        BoxWithConstraints {
+        // Los sitios de la fila se reparten sobre **todos** los avisos,
+        // contando el que esté abierto. Repartiéndolos sobre los que quedan,
+        // al abrir uno entraba otro de los ocultos para mantener los cuatro y
+        // la fila pasaba a tener cinco cuadros mientras el que se va encoge:
+        // 452 dp contra los 402 que hay, así que saltaba a dos líneas y
+        // volvía a una. Eso es lo que se veía temblar al final de la fila.
+        val fit = visibleAlertSquares(maxWidth)
+        val slots = if (showAll) groups else groups.take(fit)
+        // El abierto no cuenta como escondido aunque se haya quedado fuera
+        // de los sitios: no está en la fila, pero se está viendo entero
+        // debajo. Contándolo, el `+5` prometía cinco y al tocarlo aparecían
+        // cuatro.
+        val fueraDeSitio = if (opened != null && opened !in slots) 1 else 0
+        val hidden = groups.size - slots.size - fueraDeSitio
+        // El abierto se sigue componiendo aunque se haya quedado fuera de los
+        // sitios: es de donde sale volando su símbolo, y sin él en la fila no
+        // hay desde dónde. Va invisible, así que no ocupa.
+        val inRow = if (opened != null && opened !in slots) slots + opened else slots
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            // En fila mientras quepan y a la de abajo cuando no: cuántos
+            // entran depende del ancho y del tamaño de interfaz, así que no
+            // se fija el número de columnas.
+            //
+            // El aire va como **separación de la fila** y no de relleno
+            // dentro de cada cuadro: de relleno, cada uno ocupa 92 dp en vez
+            // de 84 con 8 entre medias, y esos 8 dp de más tiran una columna
+            // entera con el tamaño de interfaz al máximo —tres cuadros pasan
+            // a dos—. El precio es que el que se abre deja su separación
+            // ocupando sitio mientras está fuera, y la fila queda 4 dp a la
+            // izquierda de su centro: no se ve, y una columna sí.
+            // El alto se anima en una caja **de ancho completo**: al
+            // desplegar el `+N` crecen filas y conviene que no salten. En la
+            // propia fila no puede ir, porque entonces lo que se anima es
+            // también su ancho, el contenido se coloca pegado al borde de ese
+            // hueco que va por detrás y los cuadros se deslizan a la
+            // izquierda y vuelven a la derecha mientras se recentran. Con el
+            // ancho fijo no hay nada horizontal que animar.
+            Box(
+                modifier = Modifier.fillMaxWidth().animateContentSize(),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(
+                    ALERT_SQUARE_GAP,
+                    Alignment.CenterHorizontally,
+                ),
+                verticalArrangement = Arrangement.spacedBy(ALERT_SQUARE_GAP),
+            ) {
+                inRow.forEach { group ->
+                    // La clave es lo que hace que Compose siga al mismo
+                    // cuadro cuando la lista cambia.
+                    key(group.type, group.level) {
+                        // El hueco lo lleva una caja que **no se va**, y es
+                        // su ancho lo que se anima. Encogiendo con el propio
+                        // `AnimatedVisibility`, al terminar el cuadro deja de
+                        // estar en la fila y se lleva con él su separación de
+                        // 8 dp: la fila se recentraba de golpe y los otros
+                        // cuadros daban un tirón de 4 dp en el último
+                        // fotograma, justo lo que se veía deslizarse. Con la
+                        // caja puesta, esa separación está siempre y lo único
+                        // que cambia es el ancho, que sí va animado.
+                        val ancho by animateDpAsState(
+                            if (group === opened) 0.dp else ALERT_SQUARE_SIZE,
+                            tween(ALERT_FLIGHT_MILLIS, easing = FastOutSlowInEasing),
+                            label = "ancho",
+                        )
+                        Box(Modifier.width(ancho).clipToBounds()) {
+                            // Con nombre completo: dentro de una caja, el
+                            // compilador se va al `AnimatedVisibility` de
+                            // `RowScope` y no encuentra receptor.
+                            androidx.compose.animation.AnimatedVisibility(
+                                visible = group !== opened,
+                                enter = fadeIn(tween(ALERT_FADE_MILLIS)),
+                                exit = fadeOut(tween(ALERT_FADE_MILLIS)),
+                            ) {
+                                AlertSquare(
+                                    group = group,
+                                    onClick = { toggle(group) },
+                                    shared = this@SharedTransitionLayout,
+                                    visibility = this@AnimatedVisibility,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            }
+
+            if (hidden > 0 || showAll) {
+                Spacer(Modifier.height(ALERT_SQUARE_GAP))
+                MoreAlertsChip(
+                    hidden = hidden,
+                    expanded = showAll,
+                    onClick = {
+                        showAll = !showAll
+                        haptics.performHapticFeedback(
+                            if (showAll) {
+                                HapticFeedbackType.ToggleOn
+                            } else {
+                                HapticFeedbackType.ToggleOff
+                            },
+                        )
+                    },
+                )
+            }
+
+            AnimatedContent(
+                targetState = opened,
+                transitionSpec = {
+                    // La tarjeta aparece **mientras** crece, sin esperar a
+                    // tener su tamaño: con el desvanecido retrasado, lo que
+                    // se ve primero es un hueco vacío abriéndose y la tarjeta
+                    // llegando después, que son dos movimientos donde hay uno.
+                    fadeIn(tween(ALERT_FADE_MILLIS)) togetherWith
+                        fadeOut(tween(ALERT_FADE_MILLIS)) using
+                        SizeTransform { _, _ ->
+                            spring(
+                                stiffness = Spring.StiffnessMediumLow,
+                                visibilityThreshold = IntSize.VisibilityThreshold,
+                            )
+                        }
+                },
+                label = "aviso",
+            ) { group ->
+                if (group == null) {
+                    Spacer(Modifier.fillMaxWidth())
+                } else {
+                    Column(Modifier.fillMaxWidth()) {
+                        Spacer(Modifier.height(ALERT_SQUARE_GAP))
+                        AlertPanel(
+                            group = group,
+                            onClose = { toggle(group) },
+                            shared = this@SharedTransitionLayout,
+                            visibility = this@AnimatedContent,
+                        )
+                    }
+                }
+            }
+        }
         }
     }
 }
 
+/**
+ * El `+N` que cuenta los avisos que no caben en la fila, y que los enseña al
+ * tocarlo.
+ *
+ * Va **debajo** de la fila y no como un cuadro más: no es un aviso, es lo que
+ * falta por ver, y de cuadro se leería como uno.
+ */
 @Composable
-private fun AlertGroupTile(type: AlertType, alerts: List<WeatherAlert>) {
-    var expanded by remember { mutableStateOf(false) }
+private fun MoreAlertsChip(hidden: Int, expanded: Boolean, onClick: () -> Unit) {
+    GlassCard(
+        modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick),
+        cornerRadius = 14.dp,
+        tint = Color.White.copy(alpha = 0.10f),
+        borderColor = Color.White.copy(alpha = 0.25f),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (expanded) {
+                Icon(
+                    Icons.Filled.ExpandLess,
+                    contentDescription = stringResource(R.string.alerts_show_less),
+                    tint = Color.White.copy(alpha = 0.85f),
+                    modifier = Modifier.size(18.dp),
+                )
+            } else {
+                Text(
+                    "+$hidden",
+                    color = Color.White.copy(alpha = 0.85f),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.W600,
+                )
+            }
+        }
+    }
+}
 
-    // El grupo se pinta con el color del aviso más grave que contiene.
-    val worst = remember(alerts) { alerts.maxByOrNull { it.severity } }
-    val color = worst?.level?.toColor() ?: Color(0xFFFBC02D)
+/** 84 dp de lado: cuatro caben de sobra en una pantalla normal, y tres con el tamaño de interfaz al máximo. */
+private val ALERT_SQUARE_SIZE = 84.dp
+private val ALERT_SQUARE_GAP = 8.dp
+
+/**
+ * Cuántos cuadros se enseñan de entrada: **una fila y nunca más de cuatro**.
+ *
+ * Sin tope, nueve avisos son tres filas de cuadros —268 dp medidos— y vuelve
+ * el problema que los cuadros venían a quitar: el aviso empujando hacia abajo
+ * la hora a hora y los días. Con el tope, el bloque mide siempre lo mismo haya
+ * tres avisos o doce, y los que no caben se cuentan en un `+N` que los
+ * despliega al tocarlo.
+ *
+ * Cuatro es el tope, pero manda lo que **quepa en una fila**: con el tamaño de
+ * interfaz al máximo los dp crecen y la pantalla no, así que ahí entran tres,
+ * y poner cuatro sería partir la fila en dos que es justo lo que se evita.
+ */
+internal fun visibleAlertSquares(
+    width: Dp,
+    size: Dp = ALERT_SQUARE_SIZE,
+    gap: Dp = ALERT_SQUARE_GAP,
+    max: Int = ALERT_MAX_SQUARES,
+): Int {
+    if (width < size) return 1
+    val caben = ((width.value + gap.value) / (size.value + gap.value)).toInt()
+    return caben.coerceIn(1, max)
+}
+
+private const val ALERT_MAX_SQUARES = 4
+private const val ALERT_FADE_MILLIS = 140
+
+/** Lo que tarda el símbolo y el nombre en llegar del cuadro a la cabecera. */
+private const val ALERT_FLIGHT_MILLIS = 300
+
+/**
+ * El vuelo del símbolo y del nombre, con **duración conocida**.
+ *
+ * El nombre viaja con `sharedBounds` y no con `sharedElement`: el segundo
+ * vuelve a medir el texto con el ancho que tiene la animación en cada
+ * fotograma, y como el ancho de salida es el del cuadro —más estrecho que el
+ * de la cabecera— a media llegada "Costeros" se quedaba en "Costero", con
+ * la última letra recortada justo donde iba a aparecer el nivel. `sharedBounds`
+ * lo mide una vez y **escala** lo medido, que es lo que hace falta cuando los
+ * dos extremos son el mismo texto a dos tamaños.
+ *
+ * El viaje por defecto es un muelle, y un muelle no termina cuando parece:
+ * llega enseguida y se queda rematando unos fotogramas más. Con eso no hay
+ * forma de encender el nivel justo al aterrizar, y ahí está el problema,
+ * porque el cuadro queda a la **derecha** de la cabecera y el nombre entra
+ * desde ese lado: mientras le falta un poco, su cola ocupa exactamente el
+ * sitio del nivel y se ve tapada por él un instante. Con un tiempo fijo, el
+ * nivel espera ese mismo tiempo y no hay ningún fotograma en que los dos se
+ * pisen.
+ */
+private val ALERT_FLIGHT = BoundsTransform { _, _ ->
+    tween<Rect>(ALERT_FLIGHT_MILLIS, easing = FastOutSlowInEasing)
+}
+
+private fun iconKey(group: AlertGroup) = "aviso-icono-${group.type}-${group.level}"
+
+private fun nameKey(group: AlertGroup) = "aviso-nombre-${group.type}-${group.level}"
+
+/**
+ * El cuadro de un aviso: el símbolo del fenómeno, su nombre y el color del
+ * nivel.
+ *
+ * El nivel **no va escrito** aquí: lo dice el color, como en la franja de las
+ * filas de días, y en 84 dp una palabra más sobra. Lo recoge el
+ * `contentDescription`, con fenómeno y nivel, porque un lector de pantalla no
+ * ve colores, y la palabra sale escrita en la cabecera del detalle al abrirlo.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun AlertSquare(
+    group: AlertGroup,
+    onClick: () -> Unit,
+    shared: SharedTransitionScope,
+    visibility: AnimatedVisibilityScope,
+) {
+    val color = group.level.toColor()
+
+    GlassCard(
+        modifier = Modifier.size(ALERT_SQUARE_SIZE),
+        cornerRadius = 16.dp,
+        tint = color.copy(alpha = 0.12f),
+        borderColor = color,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            with(shared) {
+                Icon(
+                    iconForType(group.type),
+                    contentDescription = stringResource(
+                        R.string.alert_badge,
+                        stringResource(group.type.labelRes),
+                        stringResource(group.level.labelRes),
+                    ),
+                    tint = color,
+                    modifier = Modifier
+                        .sharedElement(
+                            rememberSharedContentState(iconKey(group)),
+                            visibility,
+                            boundsTransform = ALERT_FLIGHT,
+                        )
+                        .size(26.dp),
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(group.type.labelRes),
+                    color = Color.White,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.W600,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 13.sp,
+                    modifier = Modifier.sharedBounds(
+                        rememberSharedContentState(nameKey(group)),
+                        visibility,
+                        boundsTransform = ALERT_FLIGHT,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * El aviso abierto: una línea con el símbolo, el fenómeno y el nivel, y debajo
+ * lo que publica AEMET de cada tramo.
+ *
+ * La cabecera dice lo mismo que decía el cuadro más el nivel en palabras, que
+ * es lo único que allí solo estaba en el color. Va **toda seguida** —"Costeros
+ * Rojo"— en vez de repartida entre un cuadro y una píldora: es un renglón que
+ * se lee de una pasada, y deja el alto de la tarjeta para lo que importa, que
+ * es el texto de AEMET. Tocarla cierra.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun AlertPanel(
+    group: AlertGroup,
+    onClose: () -> Unit,
+    shared: SharedTransitionScope,
+    visibility: AnimatedVisibilityScope,
+) {
+    val color = group.level.toColor()
+    val levelAlpha by visibility.transition.animateFloat(
+        transitionSpec = {
+            if (targetState == EnterExitState.Visible) {
+                tween(ALERT_FADE_MILLIS, delayMillis = ALERT_FLIGHT_MILLIS)
+            } else {
+                tween(ALERT_FADE_MILLIS)
+            }
+        },
+        label = "nivel",
+    ) { if (it == EnterExitState.Visible) 1f else 0f }
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
@@ -78,51 +492,68 @@ private fun AlertGroupTile(type: AlertType, alerts: List<WeatherAlert>) {
         tint = color.copy(alpha = 0.12f),
         borderColor = color,
     ) {
-        Column {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { expanded = !expanded }
-                    .padding(14.dp),
+                    .clickable(onClick = onClose)
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(iconForType(type), null, tint = color, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    stringResource(type.labelRes),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.W600,
-                    modifier = Modifier.weight(1f),
-                )
-
-                Text(
-                    worst?.nivelDisplay?.uppercase().orEmpty(),
-                    color = Color.Black.copy(alpha = 0.8f),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(color)
-                        .padding(horizontal = 8.dp, vertical = 2.dp),
-                )
-
-                Spacer(Modifier.width(8.dp))
-                Icon(
-                    if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = if (expanded) "Contraer" else "Desplegar",
-                    tint = Color.White.copy(alpha = 0.55f),
-                    modifier = Modifier.size(20.dp),
-                )
+                with(shared) {
+                    Icon(
+                        iconForType(group.type),
+                        contentDescription = null,
+                        tint = color,
+                        modifier = Modifier
+                            .sharedElement(
+                                rememberSharedContentState(iconKey(group)),
+                                visibility,
+                                boundsTransform = ALERT_FLIGHT,
+                            )
+                            .size(22.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    // El fenómeno va **aparte** del nivel y no en un solo
+                    // texto, aunque se lean seguidos: es el mismo trozo que
+                    // viene volando del cuadro, y para que vuele sin más que
+                    // crecer tiene que decir exactamente lo mismo en los dos
+                    // sitios. Con el nivel pegado dentro, lo que se ve a
+                    // medio camino son dos textos distintos cruzándose.
+                    Text(
+                        stringResource(group.type.labelRes),
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.W600,
+                        maxLines = 1,
+                        modifier = Modifier.sharedBounds(
+                            rememberSharedContentState(nameKey(group)),
+                            visibility,
+                            boundsTransform = ALERT_FLIGHT,
+                        ),
+                    )
+                    // El nivel **espera** a que el nombre haya llegado. Es
+                    // la única palabra que no viene volando del cuadro, así
+                    // que encendiéndola con el resto de la tarjeta se queda
+                    // ahí suelta mientras lo de al lado todavía va por el
+                    // aire. Al cerrar se apaga sin esperar: lo que se va es
+                    // todo a la vez.
+                    Text(
+                        " " + stringResource(group.level.labelRes),
+                        color = color,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.W600,
+                        maxLines = 1,
+                        modifier = Modifier.alpha(levelAlpha),
+                    )
+                }
             }
 
-            AnimatedVisibility(expanded) {
-                Column(
-                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    alerts.forEach { AlertDetail(it) }
-                }
+            Column(
+                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                group.alerts.forEach { AlertDetail(it) }
             }
         }
     }

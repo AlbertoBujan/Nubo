@@ -147,3 +147,72 @@ class DayAlertsTest {
         assertTrue(dayAlerts(emptyList(), dia).isEmpty())
     }
 }
+
+/**
+ * Qué iconos le tocan a **una hora** del carrusel.
+ *
+ * La misma regla que la fila de un día, y por el mismo motivo: un icono por
+ * fenómeno con su peor nivel. Lo que aquí se fija además es que no haya tope:
+ * se enseñaban los dos primeros y nada decía que faltaran los demás.
+ */
+class HourAlertsTest {
+
+    private val hora = LocalDateTime.of(2026, 12, 19, 13, 0)
+
+    private fun aviso(
+        tipo: String,
+        nivel: String,
+        desde: LocalDateTime = hora,
+        hasta: LocalDateTime = hora.plusHours(1),
+    ) = WeatherAlert(
+        nivel = nivel,
+        event = "Aviso de $tipo de nivel $nivel",
+        headline = "",
+        description = "",
+        instruction = "",
+        areaDescription = "",
+        onset = desde,
+        expires = hasta,
+        probability = "",
+    )
+
+    @Test
+    fun `salen los cuatro fenomenos de la hora, no dos`() {
+        val resultado = hourAlerts(
+            listOf(
+                aviso("lluvias", "amarillo"),
+                aviso("tormentas", "amarillo"),
+                aviso("costeros", "rojo"),
+                aviso("vientos", "naranja"),
+            ),
+            hora,
+        )
+
+        assertEquals(
+            listOf(AlertType.COASTAL, AlertType.WIND, AlertType.RAIN, AlertType.THUNDERSTORM),
+            resultado.map { it.type },
+        )
+    }
+
+    @Test
+    fun `un fenomeno con dos niveles a la misma hora sale con el peor`() {
+        // Y no con el del primero que llegue, que era lo que pasaba: el icono
+        // de la hora podía salir amarillo teniendo un naranja encima.
+        val resultado = hourAlerts(
+            listOf(aviso("costeros", "amarillo"), aviso("costeros", "naranja")),
+            hora,
+        )
+
+        assertEquals(listOf(DayAlert(AlertType.COASTAL, AlertLevel.ORANGE)), resultado)
+    }
+
+    @Test
+    fun `un aviso de otra hora no cuenta`() {
+        val resultado = hourAlerts(
+            listOf(aviso("vientos", "naranja", desde = hora.plusHours(2), hasta = hora.plusHours(5))),
+            hora,
+        )
+
+        assertTrue(resultado.isEmpty())
+    }
+}

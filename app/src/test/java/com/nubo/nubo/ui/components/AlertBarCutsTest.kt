@@ -1,5 +1,6 @@
 package com.nubo.nubo.ui.components
 
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -181,5 +182,51 @@ class AlertBarAnimationTest {
         // Entre pasadas de colocación puede llegar un alto de más.
         assertEquals(1f, alertBarProgress(900f, 100f, 300f), 0.001f)
         assertEquals(0f, alertBarProgress(50f, 100f, 300f), 0.001f)
+    }
+}
+
+/**
+ * Cuántos cuadros de aviso se enseñan de entrada.
+ *
+ * La promesa es que el bloque de avisos **no crece**: una fila y nunca más de
+ * cuatro, y lo que sobra se cuenta en un `+N`. Sin tope, nueve avisos eran
+ * tres filas de cuadros y volvía justo el problema que los cuadros vinieron a
+ * quitar.
+ */
+class VisibleAlertSquaresTest {
+
+    private val lado = 84.dp
+    private val aire = 8.dp
+
+    @Test
+    fun `en una pantalla normal caben los cuatro`() {
+        // 402 dp es el ancho útil de un móvil corriente: 4 x 84 + 3 x 8 = 360.
+        assertEquals(4, visibleAlertSquares(402.dp, lado, aire))
+    }
+
+    @Test
+    fun `con el tamaño de interfaz al máximo entran tres`() {
+        // Los dp crecen y la pantalla no, así que el ancho útil encoge. Poner
+        // los cuatro partiría la fila en dos, que es lo que se evita.
+        assertEquals(3, visibleAlertSquares(287.dp, lado, aire))
+    }
+
+    @Test
+    fun `nunca pasa de cuatro por ancha que sea la pantalla`() {
+        assertEquals(4, visibleAlertSquares(1200.dp, lado, aire))
+    }
+
+    @Test
+    fun `cabe justo el que cabe y ni medio más`() {
+        // Dos cuadros ocupan 176 dp. Con 175 solo entra uno.
+        assertEquals(2, visibleAlertSquares(176.dp, lado, aire))
+        assertEquals(1, visibleAlertSquares(175.dp, lado, aire))
+    }
+
+    @Test
+    fun `siempre se enseña al menos uno`() {
+        // Aunque no quepa entero: sin ninguno no habría nada que tocar.
+        assertEquals(1, visibleAlertSquares(40.dp, lado, aire))
+        assertEquals(1, visibleAlertSquares(0.dp, lado, aire))
     }
 }

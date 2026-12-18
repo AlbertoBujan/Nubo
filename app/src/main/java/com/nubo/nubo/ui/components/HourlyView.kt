@@ -18,8 +18,10 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -69,6 +71,7 @@ import com.nubo.nubo.domain.model.HourlyForecast
 import com.nubo.nubo.domain.model.AlertType
 import com.nubo.nubo.domain.model.WeatherAlert
 import com.nubo.nubo.domain.weather.WeatherCode
+import com.nubo.nubo.domain.weather.hourAlerts
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.math.abs
@@ -523,14 +526,12 @@ private fun HourColumn(
             .removeSuffix(".")
     }
 
-    val activeAlerts = remember(forecast, alerts) {
-        val from = forecast.dateTime
-        val to = from.plusHours(1)
-        alerts.filter { it.overlaps(from, to) }
-            .distinctBy { AlertType.of(it.event) }
-            .sortedByDescending { it.severity }
-            .take(2)
-    }
+    // Todos los fenómenos de esa hora, sin tope. Enseñaba **dos**, así que una
+    // hora con lluvia, tormenta, costeros y viento —el peor caso real, y el
+    // que de verdad hay que mirar— se quedaba en dos iconos sin decir en
+    // ninguna parte que faltaban. Lo que había que acotar no era cuántos se
+    // enseñan sino cómo caben, y de eso se encarga el `FlowRow`.
+    val activeAlerts = remember(forecast, alerts) { hourAlerts(alerts, forecast.dateTime) }
 
     Column(
         modifier = modifier,
@@ -604,14 +605,22 @@ private fun HourColumn(
 
         if (activeAlerts.isNotEmpty()) {
             Spacer(Modifier.height(4.dp))
-            Row {
-                activeAlerts.forEach { alert ->
+            // En fila mientras quepan, y a la de abajo cuando no: la columna
+            // mide lo que mide —menos aún con el tamaño de interfaz al
+            // máximo— y cuatro iconos en una sola fila se saldrían por el
+            // lado. Partirlos es lo que permite quitar el tope.
+            FlowRow(horizontalArrangement = Arrangement.Center) {
+                activeAlerts.forEach { aviso ->
                     Icon(
                         // El icono del fenómeno concreto (viento, costeros,
                         // nieve…) dice mucho más que un triángulo genérico.
-                        imageVector = iconForType(AlertType.of(alert.event)),
-                        contentDescription = alert.event,
-                        tint = alert.level.toColor(),
+                        imageVector = iconForType(aviso.type),
+                        contentDescription = stringResource(
+                            R.string.alert_badge,
+                            stringResource(aviso.type.labelRes),
+                            stringResource(aviso.level.labelRes),
+                        ),
+                        tint = aviso.level.toColor(),
                         modifier = Modifier.size(13.dp),
                     )
                 }

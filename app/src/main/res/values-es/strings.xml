@@ -88,6 +88,7 @@
     <string name="alert_avalanche">Aludes</string>
     <string name="alert_thaw">Deshielos</string>
     <string name="level_yellow">Amarillo</string>
+    <string name="alerts_show_less">Ver menos avisos</string>
     <string name="alert_badge">%1$s, %2$s</string>
     <string name="level_orange">Naranja</string>
     <string name="level_red">Rojo</string>
