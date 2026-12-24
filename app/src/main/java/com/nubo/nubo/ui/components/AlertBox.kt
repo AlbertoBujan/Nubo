@@ -13,11 +13,8 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.VisibilityThreshold
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -28,6 +25,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -67,10 +65,10 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -81,6 +79,7 @@ import com.nubo.nubo.domain.weather.AlertGroup
 import com.nubo.nubo.domain.weather.alertGroups
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Los avisos de AEMET: **un cuadro por fenómeno y nivel** —ver [alertGroups]—
@@ -95,7 +94,10 @@ import java.util.Locale
  * sale de la fila: su tarjeta lo sustituye, encabezada por el mismo símbolo y
  * por su nombre y su nivel seguidos.
  *
- * Y no aparece ahí: **va volando**. El símbolo y el nombre son los mismos dos
+ * El cuadro no desaparece: **se convierte en la tarjeta**. Su superficie es una
+ * sola en los dos sitios ([AlertSurface]) y se redimensiona de uno a otro.
+ *
+ * Y lo de dentro **va volando**. El símbolo y el nombre son los mismos dos
  * trozos de pantalla en los dos sitios —un `sharedElement` y un
  * `sharedBounds` con la misma clave—, así que el `SharedTransitionLayout` los
  * lleva desde el cuadro hasta la cabecera creciendo por el camino, en vez de
@@ -181,7 +183,9 @@ fun AlertBox(
             // izquierda y vuelven a la derecha mientras se recentran. Con el
             // ancho fijo no hay nada horizontal que animar.
             Box(
-                modifier = Modifier.fillMaxWidth().animateContentSize(),
+                modifier = Modifier.fillMaxWidth().animateContentSize(
+                    tween(ALERT_FLIGHT_MILLIS, easing = FastOutSlowInEasing),
+                ),
                 contentAlignment = Alignment.TopCenter,
             ) {
             FlowRow(
@@ -204,12 +208,31 @@ fun AlertBox(
                         // fotograma, justo lo que se veía deslizarse. Con la
                         // caja puesta, esa separación está siempre y lo único
                         // que cambia es el ancho, que sí va animado.
-                        val ancho by animateDpAsState(
-                            if (group === opened) 0.dp else ALERT_SQUARE_SIZE,
+                        //
+                        // A la pasada de *lookahead* se le da ya el tamaño
+                        // final: de ahí sale el destino del vuelo, y si se
+                        // moviera con la animación, el vuelo volvería a
+                        // empezar en cada fotograma.
+                        val abierto = group === opened
+                        val hueco by animateFloatAsState(
+                            if (abierto) 0f else 1f,
                             tween(ALERT_FLIGHT_MILLIS, easing = FastOutSlowInEasing),
-                            label = "ancho",
+                            label = "hueco",
                         )
-                        Box(Modifier.width(ancho).clipToBounds()) {
+                        Box(
+                            Modifier.clipToBounds().layout { measurable, constraints ->
+                                val placeable = measurable.measure(
+                                    constraints.copy(minWidth = 0, minHeight = 0),
+                                )
+                                val parte = when {
+                                    !isLookingAhead -> hueco
+                                    abierto -> 0f
+                                    else -> 1f
+                                }
+                                val lado = (ALERT_SQUARE_SIZE.toPx() * parte).roundToInt()
+                                layout(lado, lado) { placeable.place(0, 0) }
+                            },
+                        ) {
                             // Con nombre completo: dentro de una caja, el
                             // compilador se va al `AnimatedVisibility` de
                             // `RowScope` y no encuentra receptor.
@@ -259,10 +282,10 @@ fun AlertBox(
                     fadeIn(tween(ALERT_FADE_MILLIS)) togetherWith
                         fadeOut(tween(ALERT_FADE_MILLIS)) using
                         SizeTransform { _, _ ->
-                            spring(
-                                stiffness = Spring.StiffnessMediumLow,
-                                visibilityThreshold = IntSize.VisibilityThreshold,
-                            )
+                            // El mismo tiempo y la misma curva que la
+                            // superficie: así lo de debajo baja pegado a su
+                            // borde, sin solaparse ni dejar hueco.
+                            tween(ALERT_FLIGHT_MILLIS, easing = FastOutSlowInEasing)
                         }
                 },
                 label = "aviso",
@@ -386,6 +409,67 @@ private fun iconKey(group: AlertGroup) = "aviso-icono-${group.type}-${group.leve
 
 private fun nameKey(group: AlertGroup) = "aviso-nombre-${group.type}-${group.level}"
 
+private fun surfaceKey(group: AlertGroup) = "aviso-fondo-${group.type}-${group.level}"
+
+private fun contentKey(group: AlertGroup) = "aviso-contenido-${group.type}-${group.level}"
+
+private val ALERT_SHAPE = RoundedCornerShape(16.dp)
+
+/**
+ * La superficie de un aviso, **la misma** para el cuadro y para la tarjeta: al
+ * abrir y cerrar se redimensiona de un sitio al otro.
+ *
+ * El fondo va aparte del contenido. Es un `sharedElement` vacío que se vuelve a
+ * medir en cada fotograma, así que ni se deforman las esquinas ni se funden dos
+ * fondos translúcidos, que a medio camino se verían más claros. El contenido
+ * se mide una sola vez, a su tamaño final, y el recorte lo va descubriendo: sin
+ * [SharedTransitionScope.skipToLookaheadSize] el texto de AEMET cambiaría de
+ * renglones mientras la tarjeta crece.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun AlertSurface(
+    group: AlertGroup,
+    shared: SharedTransitionScope,
+    visibility: AnimatedVisibilityScope,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val color = group.level.toColor()
+    with(shared) {
+        Box(modifier) {
+            GlassCard(
+                modifier = Modifier
+                    .matchParentSize()
+                    .sharedElement(
+                        rememberSharedContentState(surfaceKey(group)),
+                        visibility,
+                        boundsTransform = ALERT_FLIGHT,
+                    ),
+                cornerRadius = 16.dp,
+                tint = color.copy(alpha = 0.12f),
+                borderColor = color,
+            ) {}
+            Box(
+                modifier = Modifier
+                    .sharedBounds(
+                        rememberSharedContentState(contentKey(group)),
+                        visibility,
+                        enter = fadeIn(tween(ALERT_FLIGHT_MILLIS)),
+                        exit = fadeOut(tween(ALERT_FADE_MILLIS)),
+                        boundsTransform = ALERT_FLIGHT,
+                        resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
+                        clipInOverlayDuringTransition = OverlayClip(ALERT_SHAPE),
+                        zIndexInOverlay = 1f,
+                    )
+                    .clip(ALERT_SHAPE)
+                    .skipToLookaheadSize(),
+                content = content,
+            )
+        }
+    }
+}
+
 /**
  * El cuadro de un aviso: el símbolo del fenómeno, su nombre y el color del
  * nivel.
@@ -405,11 +489,11 @@ private fun AlertSquare(
 ) {
     val color = group.level.toColor()
 
-    GlassCard(
+    AlertSurface(
+        group = group,
+        shared = shared,
+        visibility = visibility,
         modifier = Modifier.size(ALERT_SQUARE_SIZE),
-        cornerRadius = 16.dp,
-        tint = color.copy(alpha = 0.12f),
-        borderColor = color,
     ) {
         Column(
             modifier = Modifier
@@ -433,6 +517,7 @@ private fun AlertSquare(
                             rememberSharedContentState(iconKey(group)),
                             visibility,
                             boundsTransform = ALERT_FLIGHT,
+                            zIndexInOverlay = 2f,
                         )
                         .size(26.dp),
                 )
@@ -449,6 +534,7 @@ private fun AlertSquare(
                         rememberSharedContentState(nameKey(group)),
                         visibility,
                         boundsTransform = ALERT_FLIGHT,
+                        zIndexInOverlay = 2f,
                     ),
                 )
             }
@@ -464,7 +550,7 @@ private fun AlertSquare(
  * es lo único que allí solo estaba en el color. Va **toda seguida** —"Costeros
  * Rojo"— en vez de repartida entre un cuadro y una píldora: es un renglón que
  * se lee de una pasada, y deja el alto de la tarjeta para lo que importa, que
- * es el texto de AEMET. Tocarla cierra.
+ * es el texto de AEMET. Tocarla, en cualquier parte, la cierra.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -486,17 +572,18 @@ private fun AlertPanel(
         label = "nivel",
     ) { if (it == EnterExitState.Visible) 1f else 0f }
 
-    GlassCard(
+    AlertSurface(
+        group = group,
+        shared = shared,
+        visibility = visibility,
         modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 16.dp,
-        tint = color.copy(alpha = 0.12f),
-        borderColor = color,
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        // Se cierra tocando en cualquier parte, no solo en la cabecera: con
+        // una mano, el renglón de arriba queda lejos.
+        Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClose)) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onClose)
                     .padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -510,6 +597,7 @@ private fun AlertPanel(
                                 rememberSharedContentState(iconKey(group)),
                                 visibility,
                                 boundsTransform = ALERT_FLIGHT,
+                                zIndexInOverlay = 2f,
                             )
                             .size(22.dp),
                     )
@@ -530,6 +618,7 @@ private fun AlertPanel(
                             rememberSharedContentState(nameKey(group)),
                             visibility,
                             boundsTransform = ALERT_FLIGHT,
+                            zIndexInOverlay = 2f,
                         ),
                     )
                     // El nivel **espera** a que el nombre haya llegado. Es
