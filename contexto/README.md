@@ -1,0 +1,18 @@
+# Contexto de Nubo
+
+Detalle del proyecto por tema. Al empezar una tarea, lee solo los ficheros de los temas que toca la tarea, no todos. Si una tarea toca un tema que no está en la tabla, añádelo aquí con su fichero.
+
+| Tema | Fichero | Léelo cuando... |
+|---|---|---|
+| Previsión, geocodificación y red | [weather-data.md](weather-data.md) | toques la descarga o el parseo de Open-Meteo, la calidad del aire, la búsqueda o el "mi ubicación", la caché o los reintentos de `HttpClient` |
+| AEMET | [aemet.md](aemet.md) | toques avisos de AEMET (CAP, zonas de aviso, costeros), el maestro de municipios o la clave que caduca (`AemetKeyring`, `aemet-key.json`), o los avisos dejen de salir |
+| Datos locales | [local-data.md](local-data.md) | toques DataStore, las ciudades guardadas (ids, orden), la migración desde Flutter o una preferencia guardada |
+| Sol y luna | [astro.md](astro.md) | toques `domain/astro/`, la tarjeta de sol y luna, la fase lunar o su icono |
+| Hora a hora y días | [hourly-daily.md](hourly-daily.md) | toques el carrusel horario y su gráfica, las filas de días o las animaciones de datos al llegar (`CountUp`) |
+| Pantalla principal | [weather-screen.md](weather-screen.md) | toques la cabecera que se pliega, el paso entre ciudades, el degradado del cielo o el reinicio de una página |
+| Avisos en la interfaz | [alerts-ui.md](alerts-ui.md) | toques los cuadros de aviso de la cabecera, la franja de avisos de los días o las notificaciones de avisos |
+| Resto de la interfaz | [ui.md](ui.md) | toques tarjetas, efectos de lluvia y nieve, iconos, tamaño de la interfaz, vibración, el cajón de ciudades o las unidades |
+| Ajustes y segundo plano | [settings-background.md](settings-background.md) | toques el panel de ajustes, la comprobación de actualizaciones o el refresco periódico (`BackgroundUpdateWorker`) |
+| Tests | [tests.md](tests.md) | escribas o arregles tests |
+| Release | [release.md](release.md) | prepares una versión, toques `deploy.sh`, la versión o el workflow de GitHub Actions |
+| Seguridad | [security.md](security.md) | audites antes de una release o toques permisos, claves, firma o el manifest |
