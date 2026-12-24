@@ -8,6 +8,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
@@ -67,7 +69,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -393,13 +397,9 @@ private const val ALERT_FLIGHT_MILLIS = 300
  * dos extremos son el mismo texto a dos tamaños.
  *
  * El viaje por defecto es un muelle, y un muelle no termina cuando parece:
- * llega enseguida y se queda rematando unos fotogramas más. Con eso no hay
- * forma de encender el nivel justo al aterrizar, y ahí está el problema,
- * porque el cuadro queda a la **derecha** de la cabecera y el nombre entra
- * desde ese lado: mientras le falta un poco, su cola ocupa exactamente el
- * sitio del nivel y se ve tapada por él un instante. Con un tiempo fijo, el
- * nivel espera ese mismo tiempo y no hay ningún fotograma en que los dos se
- * pisen.
+ * llega enseguida y se queda rematando unos fotogramas más. Con un tiempo fijo,
+ * la superficie, el símbolo, el nombre y el nivel llegan a la vez, y el nivel
+ * sabe cuándo es la mitad del camino, que es cuando empieza a encenderse.
  */
 private val ALERT_FLIGHT = BoundsTransform { _, _ ->
     tween<Rect>(ALERT_FLIGHT_MILLIS, easing = FastOutSlowInEasing)
@@ -408,6 +408,8 @@ private val ALERT_FLIGHT = BoundsTransform { _, _ ->
 private fun iconKey(group: AlertGroup) = "aviso-icono-${group.type}-${group.level}"
 
 private fun nameKey(group: AlertGroup) = "aviso-nombre-${group.type}-${group.level}"
+
+private fun levelKey(group: AlertGroup) = "aviso-nivel-${group.type}-${group.level}"
 
 private fun surfaceKey(group: AlertGroup) = "aviso-fondo-${group.type}-${group.level}"
 
@@ -522,21 +524,49 @@ private fun AlertSquare(
                         .size(26.dp),
                 )
                 Spacer(Modifier.height(6.dp))
-                Text(
-                    stringResource(group.type.labelRes),
-                    color = Color.White,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.W600,
-                    maxLines = 2,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 13.sp,
-                    modifier = Modifier.sharedBounds(
-                        rememberSharedContentState(nameKey(group)),
-                        visibility,
-                        boundsTransform = ALERT_FLIGHT,
-                        zIndexInOverlay = 2f,
-                    ),
-                )
+                Box {
+                    Text(
+                        stringResource(group.type.labelRes),
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.W600,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 13.sp,
+                        modifier = Modifier.sharedBounds(
+                            rememberSharedContentState(nameKey(group)),
+                            visibility,
+                            boundsTransform = ALERT_FLIGHT,
+                            zIndexInOverlay = 2f,
+                        ),
+                    )
+                    // El nivel no se ve en el cuadro: está aquí, invisible y
+                    // sin ocupar, para que el de la cabecera salga justo del
+                    // final del nombre y viaje pegado a él.
+                    Text(
+                        " " + stringResource(group.level.labelRes),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.W600,
+                        maxLines = 1,
+                        lineHeight = 13.sp,
+                        modifier = Modifier
+                            .clearAndSetSemantics {}
+                            .align(Alignment.CenterEnd)
+                            .layout { measurable, _ ->
+                                val placeable = measurable.measure(Constraints())
+                                layout(0, 0) { placeable.place(0, -placeable.height / 2) }
+                            }
+                            .sharedBounds(
+                                rememberSharedContentState(levelKey(group)),
+                                visibility,
+                                enter = EnterTransition.None,
+                                exit = ExitTransition.None,
+                                boundsTransform = ALERT_FLIGHT,
+                                zIndexInOverlay = 2f,
+                            )
+                            .alpha(0f),
+                    )
+                }
             }
         }
     }
@@ -564,9 +594,9 @@ private fun AlertPanel(
     val levelAlpha by visibility.transition.animateFloat(
         transitionSpec = {
             if (targetState == EnterExitState.Visible) {
-                tween(ALERT_FADE_MILLIS, delayMillis = ALERT_FLIGHT_MILLIS)
+                tween(ALERT_FLIGHT_MILLIS / 2, delayMillis = ALERT_FLIGHT_MILLIS / 2)
             } else {
-                tween(ALERT_FADE_MILLIS)
+                tween(ALERT_FLIGHT_MILLIS / 2)
             }
         },
         label = "nivel",
@@ -621,19 +651,28 @@ private fun AlertPanel(
                             zIndexInOverlay = 2f,
                         ),
                     )
-                    // El nivel **espera** a que el nombre haya llegado. Es
-                    // la única palabra que no viene volando del cuadro, así
-                    // que encendiéndola con el resto de la tarjeta se queda
-                    // ahí suelta mientras lo de al lado todavía va por el
-                    // aire. Al cerrar se apaga sin esperar: lo que se va es
-                    // todo a la vez.
+                    // El nivel viaja **pegado al final del nombre** y se
+                    // enciende en la segunda mitad del vuelo, así que llegan
+                    // juntos. Encendido al aterrizar, aparecía de golpe con
+                    // todo lo demás ya quieto; y encendido antes pero fijo en
+                    // su sitio, el nombre le pasaba por encima al entrar desde
+                    // la derecha. Al cerrar se apaga en la primera mitad.
                     Text(
                         " " + stringResource(group.level.labelRes),
                         color = color,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.W600,
                         maxLines = 1,
-                        modifier = Modifier.alpha(levelAlpha),
+                        modifier = Modifier
+                            .sharedBounds(
+                                rememberSharedContentState(levelKey(group)),
+                                visibility,
+                                enter = EnterTransition.None,
+                                exit = ExitTransition.None,
+                                boundsTransform = ALERT_FLIGHT,
+                                zIndexInOverlay = 2f,
+                            )
+                            .alpha(levelAlpha),
                     )
                 }
             }

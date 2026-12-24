@@ -109,7 +109,7 @@ private const val MIN_VISIBLE_HOURS = 3
  * seis de siempre dejarían de caber. También sirve para pantallas estrechas,
  * donde el problema es el mismo sin haber tocado ningún ajuste.
  */
-private val MIN_COLUMN_WIDTH = 54.dp
+internal val MIN_COLUMN_WIDTH = 54.dp
 
 /** Cuántas columnas caben en [cardWidth] sin apretarlas. */
 internal fun visibleHoursIn(cardWidth: Dp, minColumn: Dp = MIN_COLUMN_WIDTH): Int =
@@ -247,14 +247,22 @@ fun HourlyView(
                             // Arrastrar hacia la izquierda avanza en el tiempo,
                             // igual que hace `horizontalScroll` por dentro.
                             reverseDirection = true,
-                        )
-                        .graphicsLayer { translationX = edge.pull },
+                        ),
                 ) {
                     // Desplaza el contenido pero **no** captura el gesto: de
                     // eso se encarga la columna entera. Con las dos activas,
                     // arrastrar sobre las horas y arrastrar sobre el gráfico
                     // serían dos gestos distintos sobre el mismo estado.
-                    Row(Modifier.horizontalScroll(scrollState, enabled = false)) {
+                    //
+                    // El empuje del tope mueve la fila, pero no el lienzo de
+                    // la gráfica: ese se queda quieto y desplaza lo que
+                    // dibuja. Moviéndolo entero se despegaba del borde y
+                    // dejaba una franja vacía con un corte vertical.
+                    Row(
+                        Modifier
+                            .graphicsLayer { translationX = edge.pull }
+                            .horizontalScroll(scrollState, enabled = false),
+                    ) {
                         hours.forEachIndexed { index, forecast ->
                             HourColumn(
                                 forecast = forecast,
@@ -279,6 +287,7 @@ fun HourlyView(
                         units = LocalUnits.current,
                         itemWidth = itemWidth,
                         scroll = scrollState.value,
+                        pull = { edge.pull },
                         reveal = reveal.value,
                         modifier = Modifier
                             .width(blockWidth)
@@ -402,7 +411,7 @@ private class EdgeResistance {
 }
 
 /** Lo que llega a moverse la tarjeta cuando ya no hay más horas. */
-private val MAX_EDGE_PULL = 28.dp
+internal val MAX_EDGE_PULL = 27.dp
 
 /**
  * Desplazamiento visible para un arrastre acumulado de [raw] contra el tope.
@@ -657,6 +666,11 @@ private fun TemperatureChart(
     /** Desplazamiento del carrusel, en píxeles. */
     scroll: Int,
     /**
+     * Empuje contra el tope, en píxeles. Va en una lambda para leerlo al
+     * dibujar: así el gesto solo redibuja, sin recomponer.
+     */
+    pull: () -> Float,
+    /**
      * Cuánto se enseña, de 0 a 1, medido **en el ancho de la tarjeta**.
      *
      * No es un porcentaje del recorrido de la curva: la curva son 24 horas y
@@ -706,10 +720,12 @@ private fun TemperatureChart(
         fun yFor(value: Float) = paddingTop + chartHeight * (1f - (value - minT) / (maxT - minT))
 
         // Cada punto va bajo el centro de su columna, y se le restan los
-        // píxeles desplazados para que siga al carrusel.
+        // píxeles desplazados para que siga al carrusel. El empuje del tope se
+        // suma aquí, y el hueco que abre lo tapa el tramo de `extendToEdges`.
+        val shift = pull() - scroll
         val points = forecasts.mapIndexed { i, forecast ->
             Offset(
-                (i + 0.5f) * itemPx - scroll,
+                (i + 0.5f) * itemPx + shift,
                 yFor(forecast.temperature?.toFloat() ?: minT),
             )
         }
@@ -773,10 +789,12 @@ private fun DrawScope.isLabelVisible(x: Float): Boolean {
  * etiqueta, porque no son horas, son la continuación de la línea hasta el
  * borde de la tarjeta.
  *
+ * Ese tramo es también lo que se ve al tirar contra el tope: llega media
+ * columna más allá del borde, así que [MAX_EDGE_PULL] no puede pasar de ahí.
+ *
  * Se extrapola en línea recta en vez de prolongar en horizontal para que no
- * aparezca un codo justo en la primera hora. Al tratarse de una columna, lo
- * que se ve nunca pasa de media, así que el desvío está acotado a la mitad de
- * lo que sube o baja esa primera hora.
+ * aparezca un codo justo en la primera hora. Es una sola columna, así que el
+ * desvío está acotado a lo que sube o baja esa primera hora.
  */
 internal fun extendToEdges(points: List<Offset>): List<Offset> {
     if (points.size < 2) return points

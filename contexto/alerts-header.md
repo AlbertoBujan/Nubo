@@ -23,8 +23,8 @@ El cuadro abierto sale de la fila y su tarjeta lo sustituye, con el símbolo, el
 - **El cuadro se convierte en la tarjeta**: comparten superficie (`AlertSurface`), que se redimensiona de uno a otro. El fondo es un `sharedElement` vacío, para que no se deformen las esquinas ni se fundan dos fondos translúcidos; el contenido va en un `sharedBounds` medido a su tamaño final, que el recorte va descubriendo.
 - **El símbolo y el nombre vuelan** del cuadro a la cabecera dentro del mismo `SharedTransitionLayout`, que los dibuja por encima de todo.
 - El símbolo usa `sharedElement`. **El nombre usa `sharedBounds`**: `sharedElement` vuelve a medir el texto con el ancho de cada fotograma y se comía la última letra.
-- El nombre viaja sin el nivel, porque el texto debe ser idéntico en los dos extremos. El nivel es otro texto que espera a que llegue (`ALERT_FLIGHT_MILLIS`); al cerrar no espera.
-- El vuelo tiene **duración fija** (`BoundsTransform`), no un muelle: un muelle no tiene un instante final al que atar la aparición del nivel.
+- El nombre viaja sin el nivel, porque el texto debe ser idéntico en los dos extremos. El nivel es otro texto que **viaja pegado al final del nombre** y se enciende en la segunda mitad del vuelo; sale de una copia invisible que hay en el cuadro. Fijo en su sitio, o aparece de golpe al final o el nombre le pasa por encima.
+- El vuelo tiene **duración fija** (`BoundsTransform`), no un muelle: con un muelle las piezas no llegan a la vez ni hay una mitad del camino en la que encender el nivel.
 - **El cuadro se encoge animando el tamaño de una caja que permanece en la fila**, no con `AnimatedVisibility`: al desaparecer se llevaría su separación de 8 dp y los demás darían un tirón al final.
 - Esa caja da **el tamaño final en la pasada de lookahead**: de ahí sale el destino del vuelo, y si cambia por el camino el vuelo vuelve a empezar.
 - **El alto se anima en una caja de ancho completo, nunca en la fila**: `animateContentSize` sobre la fila anima también su ancho y los cuadros se deslizan de lado a lado.

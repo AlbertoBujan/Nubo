@@ -13,7 +13,8 @@
 ## El gesto y los bordes
 
 - El gesto es de la tarjeta entera, porque la gráfica está fuera de la zona con scroll: la fila usa `horizontalScroll(enabled = false)` solo por su desplazamiento.
-- **`stayInsideCard` se queda con el scroll y el impulso sobrantes**, para que no pasen al paginador de ciudades. Ese sobrante alimenta `EdgeResistance`, que empuja un poco la tarjeta y la devuelve.
+- **`stayInsideCard` se queda con el scroll y el impulso sobrantes**, para que no pasen al paginador de ciudades. Ese sobrante alimenta `EdgeResistance`, que empuja un poco las horas y las devuelve.
+- **El empuje no mueve el lienzo de la gráfica**, solo lo que dibuja: moviéndolo entero se despegaba del borde y dejaba una franja vacía. El hueco lo tapa el tramo de `extendToEdges`, que llega media columna más allá; `MAX_EDGE_PULL` no puede pasar de ahí.
 - El efecto de overscroll de Android no sirve aquí: el sobrante llega antes a los padres, y dejarlo pasar es devolver el gesto al paginador.
 - `edgePull` amortigua con una tangente hiperbólica. Al volver sin levantar el dedo, **primero se deshace el empuje** (`onPreScroll` → `retraction`) y solo el resto mueve las horas. Se deshace en píxeles visibles (`rawForPull`, la inversa de `edgePull`); restando el arrastre bruto queda un tramo muerto.
 

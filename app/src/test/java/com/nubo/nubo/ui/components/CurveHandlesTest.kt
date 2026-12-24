@@ -164,4 +164,11 @@ class SmoothPolylineTest {
         assertEquals(uno, smoothPolyline(uno))
         assertEquals(emptyList<Offset>(), smoothPolyline(emptyList()))
     }
+
+    @Test
+    fun `el tramo prolongado cubre el empuje del tope con la columna mas estrecha`() {
+        // Llega media columna más allá del borde; si el empuje fuera mayor,
+        // volvería la franja vacía al tirar en los extremos.
+        org.junit.Assert.assertTrue(MAX_EDGE_PULL <= MIN_COLUMN_WIDTH / 2)
+    }
 }
