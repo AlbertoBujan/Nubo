@@ -2,7 +2,7 @@
 
 **Aplica a:** `app/src/test/**`, `gradle/libs.versions.toml`
 
-Estado: tests unitarios JVM en `app/src/test` (37 clases). Sin tests instrumentados ni de Compose todavía: es el hueco principal. Las pautas generales están en la skill `android-testing`; aquí solo lo propio de Nubo.
+Estado: tests unitarios JVM en `app/src/test`. Sin tests instrumentados ni de Compose todavía: es el hueco principal.
 
 **Dependencias de test** (`gradle/libs.versions.toml`):
 - `junit`, `kotlinx-coroutines-test`.
@@ -17,7 +17,7 @@ Estado: tests unitarios JVM en `app/src/test` (37 clases). Sin tests instrumenta
 | Clase a testear | Dependencia a sustituir |
 |---|---|
 | `WeatherViewModel` | `WeatherRepository`, `AlertRepository`, `LocationRepository`, `WeatherStorage` |
-| `WeatherRepositoryImpl` | `OpenMeteoApi`, `LocationRepository` |
+| `WeatherRepositoryImpl` | `OpenMeteoApi`, `AirQualityApi` (si falta, el test sale a la red real y el fallo queda oculto) |
 | `OpenMeteoApi` / `AemetApi` | `HttpClient` (o MockWebServer) |
 | `AlertService` | `AemetApi` |
 
