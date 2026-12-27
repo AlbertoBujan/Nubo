@@ -21,3 +21,7 @@ Al desplazar la página, **un único** nombre de ciudad sube de su sitio a la ba
 - En el ilustrado, cada ciudad a la vista tiene su propio fondo (`landscape.md`), con `key` por ciudad. Solo la de encima cambia de opacidad (`sceneWeight`); la de abajo sigue opaca, para que a medio gesto no se vea negro.
 - Cada página tiene su `ScrollState` en un mapa por encima del paginador, porque la barra necesita el de la página visible. Se crean a mano: el número de páginas varía y `remember` no admite un número variable de llamadas.
 - **Al dejar una ciudad vuelve a su estado inicial** (arriba, carrusel en «Ahora», ningún día abierto): se incrementa su entrada en `pageGenerations`, que es una `key()` alrededor de la página y descarta todos sus `remember`, también los que se añadan en el futuro. Ocurre en `settledPage`, con la página ya fuera de pantalla. El scroll vertical se reinicia aparte porque vive fuera de esa `key`.
+
+## Bordes de la página
+
+El contenedor con scroll recorta en seco. `fadeEdges` desvanece lo que pasa por arriba y por abajo, solo por el lado hacia el que quede algo por desplazar.

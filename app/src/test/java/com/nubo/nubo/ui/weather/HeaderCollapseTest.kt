@@ -79,3 +79,13 @@ class HeaderCollapseTest {
         assertEquals(1f, pinAlpha(3f), 0f)
     }
 }
+
+class EdgeFadeTest {
+
+    @Test
+    fun `en el tope no se desvanece nada y crece hasta su limite`() {
+        assertEquals(0f, edgeFade(0, 100f), 0f)
+        assertEquals(40f, edgeFade(40, 100f), 0f)
+        assertEquals(100f, edgeFade(5000, 100f), 0f)
+    }
+}

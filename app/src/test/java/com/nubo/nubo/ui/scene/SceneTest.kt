@@ -30,16 +30,23 @@ class SceneWeatherTest {
             null to SceneWeather.CLEAR, "abc" to SceneWeather.CLEAR,
             "0" to SceneWeather.CLEAR, "1n" to SceneWeather.CLEAR, "2" to SceneWeather.PARTLY,
             "3" to SceneWeather.CLOUDY, "45" to SceneWeather.FOG, "51" to SceneWeather.DRIZZLE,
-            "61n" to SceneWeather.RAIN, "80" to SceneWeather.RAIN, "65" to SceneWeather.HEAVY_RAIN,
-            "82" to SceneWeather.HEAVY_RAIN, "73" to SceneWeather.SNOW, "86" to SceneWeather.SNOW,
-            "95" to SceneWeather.THUNDER,
+            "61n" to SceneWeather.LIGHT_RAIN, "80" to SceneWeather.LIGHT_RAIN, "63" to SceneWeather.RAIN,
+            "81" to SceneWeather.RAIN, "65" to SceneWeather.HEAVY_RAIN,
+            "82" to SceneWeather.HEAVY_RAIN, "71" to SceneWeather.LIGHT_SNOW,
+            "77" to SceneWeather.LIGHT_SNOW, "85" to SceneWeather.LIGHT_SNOW, "73" to SceneWeather.SNOW,
+            "75" to SceneWeather.HEAVY_SNOW, "86" to SceneWeather.HEAVY_SNOW,
+            "95" to SceneWeather.THUNDER, "96" to SceneWeather.HAIL, "99n" to SceneWeather.HAIL,
         ).forEach { (code, weather) -> assertEquals("$code", weather, SceneWeather.fromSkyCode(code)) }
     }
 
     @Test
     fun `a mas intensidad cae mas, y la nieve cae despacio`() {
-        assertTrue(Fall.DRIZZLE.count < Fall.RAIN.count && Fall.RAIN.count < Fall.HEAVY.count)
-        assertTrue(Fall.SNOW.speed < Fall.DRIZZLE.speed)
+        val rain = listOf(Fall.DRIZZLE, Fall.LIGHT_RAIN, Fall.RAIN, Fall.HEAVY_RAIN)
+        val snow = listOf(Fall.LIGHT_SNOW, Fall.SNOW, Fall.HEAVY_SNOW)
+        for (scale in listOf(rain, snow)) scale.zipWithNext { weaker, stronger ->
+            assertTrue("$weaker y $stronger", weaker.count < stronger.count && weaker.speed < stronger.speed)
+        }
+        assertTrue(Fall.HEAVY_SNOW.speed < Fall.DRIZZLE.speed)
     }
 
     @Test

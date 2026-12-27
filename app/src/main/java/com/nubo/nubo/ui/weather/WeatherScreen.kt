@@ -58,6 +58,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -743,6 +747,47 @@ internal fun pinAlpha(collapse: Float): Float =
 internal fun nameScale(collapse: Float): Float =
     lerp(1f, TRAVEL_SCALE, nameTravel(collapse))
 
+/**
+ * Desvanece lo que entra y sale por los bordes de la página.
+ *
+ * El contenedor con scroll recorta en sus bordes, y sin nada que lo marque las
+ * tarjetas parecían cortadas por una línea invisible. Cada lado se desvanece
+ * según lo que quede por desplazar hacia él: en los topes no se toca nada.
+ */
+private fun Modifier.fadeEdges(scrollState: ScrollState): Modifier = this
+    // El borrado necesita su propia capa: sin ella agujerearía también el fondo.
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val limit = EDGE_FADE.toPx()
+        val top = edgeFade(scrollState.value, limit)
+        val bottom = edgeFade(scrollState.maxValue - scrollState.value, limit)
+        if (top > 0f) {
+            drawRect(
+                Brush.verticalGradient(listOf(Color.Transparent, Color.Black), endY = top),
+                size = Size(size.width, top),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+        if (bottom > 0f) {
+            val start = size.height - bottom
+            drawRect(
+                Brush.verticalGradient(
+                    listOf(Color.Black, Color.Transparent), startY = start, endY = size.height,
+                ),
+                topLeft = Offset(0f, start),
+                size = Size(size.width, bottom),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+    }
+
+/** Alto del desvanecido de un borde cuando hacia él quedan [remaining] píxeles. */
+internal fun edgeFade(remaining: Int, limit: Float): Float =
+    remaining.toFloat().coerceIn(0f, limit)
+
+private val EDGE_FADE = 36.dp
+
 @Composable
 private fun CityContent(
     city: CityWeather,
@@ -772,6 +817,7 @@ private fun CityContent(
     Column(
         Modifier
             .fillMaxSize()
+            .fadeEdges(scrollState)
             .verticalScroll(scrollState)
             .padding(bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

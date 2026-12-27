@@ -13,7 +13,7 @@ El fondo es una ilustración de estilo acogedor, con tinta y colores planos, ins
 `SceneSpec` = paisaje (entorno × lugar, nueve combinaciones) + fase del sol + tiempo + luna. Dos iguales son la misma imagen. Al cambiar, la nueva aparece en 1,5 s sobre la vieja, que sigue opaca; con un `Crossfade` se transparenta el negro de detrás.
 
 - **Los dibujos llevan los colores de mediodía** y `SceneLight.tint` los pasa a la hora y al tiempo. No pintes una variante nocturna a mano.
-- **El texto de la cabecera es blanco y manda.** Lo claro va a los lados; en el centro, tonos oscuros y sin tinta. `SceneContrastTest` dibuja las 324 combinaciones, también con letra grande y pantalla estrecha, y exige un contraste medio de 3.
+- **El texto de la cabecera es blanco y manda.** Lo claro va a los lados; en el centro, tonos oscuros y sin tinta. `SceneContrastTest` dibuja todas las combinaciones, también con letra grande y pantalla estrecha, y exige un contraste medio de 3.
 - **La luna sale en cuatro fases** (`SceneMoon`), agrupando las ocho de `MoonPhase`, y espejada en el hemisferio sur.
 - Las alturas van en dp desde el horizonte (`HeaderText.horizonDp`), que cae donde empieza el título «Próximas horas» y baja si crece la letra del sistema. Si cambia el alto de la cabecera, cambia `SCENE_HORIZON_DP`.
 - Las construcciones se colocan en dp desde cada borde, para que no se separen en pantallas anchas. En las estrechas `fits` quita las que quedarían bajo el texto.
@@ -21,6 +21,10 @@ El fondo es una ilustración de estilo acogedor, con tinta y colores planos, ins
 - **Dos relojes:** el paisaje va a 15 fps y lo que cae, a los de la pantalla; el rápido solo corre si llueve o nieva. El terreno y las casas tienen su propia capa y no se repintan.
 - Los movimientos dan vueltas enteras por ciclo (`cycleAngle`), para que no salten cuando el reloj vuelve a cero.
 - **Los relámpagos son contenidos a propósito:** uno cada 9-20 s y con un velo máximo de `MAX_FLASH_ALPHA`, por quien es sensible a los destellos. Lo fijan los tests.
+
+- **Cada código WMO de intensidad tiene su escena** (`SceneWeather.fromSkyCode`): llovizna, lluvia débil, normal y fuerte; nieve débil, normal y fuerte, que además cubre más o menos el suelo; tormenta sin y con granizo.
+- **La niebla no es un cielo nublado:** no lleva nubes ni degradado, el sol es un disco pálido, lo lejano se funde con el cielo y los bancos entran a ras de suelo por los lados.
+- **Bajo el horizonte solo hay un prado liso con degradado.** Tenía más perfiles, y el que caía tras «Próximas horas» parecía otra curva de su gráfica.
 
 ## Cómo se sabe el paisaje de una ciudad
 

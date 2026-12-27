@@ -86,7 +86,7 @@ private fun ScenePen.drawTree(base: Offset, height: Float, elapsed: Float, phase
         drawPine(base, height, elapsed, phase)
     }
 
-private val ScenePen.snowy get() = spec.weather == SceneWeather.SNOW
+private val ScenePen.snowy get() = spec.weather.isSnow
 
 // ── Ciudad ──────────────────────────────────────────────────────────────────
 

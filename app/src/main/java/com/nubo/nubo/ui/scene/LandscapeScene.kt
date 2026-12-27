@@ -162,7 +162,7 @@ private fun SceneLayers(
             Canvas(full.graphicsLayer()) {
                 val now = fast.floatValue
                 with(ScenePen(this, light, size.width, size.height, topInset, text)) {
-                    if (spec.weather == SceneWeather.THUNDER) {
+                    if (spec.weather.isStorm) {
                         val moment = now % FLASH_CYCLE_SECONDS
                         val strike = flashes.indexOfLast { it <= moment }
                         drawLightning(flashAlphaAt(moment, flashes), strike)
@@ -191,6 +191,7 @@ fun LandscapeThumbnail(spec: SceneSpec, modifier: Modifier = Modifier) {
                     drawTerrain()
                     drawBuildings()
                     drawForeground(THUMBNAIL_MOMENT)
+                    if (spec.weather == SceneWeather.FOG) drawFog(THUMBNAIL_MOMENT)
                 }
             }
         }

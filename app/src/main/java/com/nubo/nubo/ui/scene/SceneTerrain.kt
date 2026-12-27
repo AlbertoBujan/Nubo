@@ -2,10 +2,12 @@ package com.nubo.nubo.ui.scene
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import com.nubo.nubo.domain.landscape.Terrain
 import com.nubo.nubo.domain.weather.SunPhase
 import kotlin.random.Random
@@ -26,29 +28,48 @@ internal fun ScenePen.drawTerrain() {
 }
 
 private fun ScenePen.drawMeadows() {
-    val snowy = spec.weather == SceneWeather.SNOW
-    val colors = when {
+    val snowy = spec.weather.isSnow
+    val grass = if (spec.landscape.terrain == Terrain.INLAND) DRY_MEADOW else GREEN_MEADOW
+    val colors = when (spec.weather) {
         // Nieve en sombra, no blanca: encima van títulos y tarjetas con texto blanco.
-        snowy -> SNOWY_MEADOW
-        spec.landscape.terrain == Terrain.INLAND -> DRY_MEADOW
-        else -> GREEN_MEADOW
+        SceneWeather.SNOW, SceneWeather.HEAVY_SNOW -> SNOWY_MEADOW
+        // La débil aún deja ver la hierba.
+        SceneWeather.LIGHT_SNOW -> grass.zip(SNOWY_MEADOW) { a, b -> lerp(a, b, 0.4f) }
+        else -> grass
     }
-    (listOf(ground) + LOWER_RIDGES).forEachIndexed { index, offsets ->
-        val ridge = ridge(offsets)
-        if (index == 0 && spec.landscape.terrain == Terrain.COAST && !snowy && fits(100f)) {
-            // Una franja de arena entre el mar y la hierba. En pantallas
-            // estrechas subiría hasta las temperaturas, y no se pone.
-            val shore = ridge(SHORE)
-            fill(land(shore), SAND)
-            ink(shore)
-        }
-        fill(land(ridge), colors[index])
-        if (index == 0 && snowy) {
-            scope.drawPath(ridge, light.tint(SNOW), style = Stroke(9 * dp, cap = StrokeCap.Round))
-        }
-        // Los de abajo quedan tras las tarjetas, donde una línea estorba al leer.
-        if (index < 2 && !(index == 0 && snowy)) ink(ridge)
+
+    val first = ridge(ground)
+    if (spec.landscape.terrain == Terrain.COAST && !snowy && fits(100f)) {
+        // Una franja de arena entre el mar y la hierba. En pantallas
+        // estrechas subiría hasta las temperaturas, y no se pone.
+        val shore = ridge(SHORE)
+        fill(land(shore), SAND)
+        ink(shore)
     }
+    fill(land(first), colors[0])
+    if (snowy) {
+        val thickness = when (spec.weather) {
+            SceneWeather.LIGHT_SNOW -> 4f
+            SceneWeather.HEAVY_SNOW -> 13f
+            else -> 9f
+        }
+        scope.drawPath(first, light.tint(SNOW), style = Stroke(thickness * dp, cap = StrokeCap.Round))
+    } else {
+        ink(first)
+    }
+
+    // De aquí abajo, un solo prado que se oscurece poco a poco. Con más perfiles,
+    // el que caía tras «Próximas horas» se leía como otra curva de su gráfica.
+    val second = ridge(FRONT_RIDGE)
+    scope.drawPath(
+        land(second),
+        Brush.verticalGradient(
+            listOf(light.tint(colors[1]), light.tint(colors[2])),
+            startY = horizon,
+            endY = horizon + MEADOW_FADE_DP * dp,
+        ),
+    )
+    ink(second)
 }
 
 // ── Montaña ─────────────────────────────────────────────────────────────────
@@ -98,7 +119,7 @@ private fun ScenePen.drawPeak(peak: Peak, seed: Int) {
     fill(body, peak.lit, distance)
     fill(polygon(leftEdge.reversed() + summit + spine), peak.shade, distance)
 
-    if (peak.snow || (spec.weather == SceneWeather.SNOW && !peak.far)) {
+    if (peak.snow || (spec.weather.isSnow && !peak.far)) {
         val left = along(leftEdge, 0.26f)
         val right = along(rightEdge, 0.24f)
         val middle = along(spine, 0.32f)
@@ -147,7 +168,7 @@ private fun ScenePen.drawCoast() {
         SunPhase.SUNSET -> 0.745f
         else -> null
     }
-    if (sunX != null && !spec.weather.overcast) {
+    if (sunX != null && !spec.weather.overcast && spec.weather != SceneWeather.FOG) {
         for (step in 0 until 6) {
             val half = (17f - step * 2f) * dp
             val center = at(sunX, SEA_TOP + 6 + step * 7f) + Offset((if (step % 2 == 0) 4 else -4) * dp, 0f)
@@ -182,7 +203,7 @@ private fun ScenePen.drawHeadland(left: Boolean, reach: Float, top: Float) {
         ),
     )
     fill(shade, CLIFF_SHADE, 0.4f)
-    val snowy = spec.weather == SceneWeather.SNOW
+    val snowy = spec.weather.isSnow
     shape(
         polygon(
             listOf(
@@ -202,7 +223,7 @@ private fun ScenePen.drawHills() {
     fill(land(ridge(listOf(-40f, -58f, -86f, -62f, -44f))), Color(0xFF2B6A74), 0.9f)
 
     // Campos de labor a los lados, con sus surcos.
-    val snowy = spec.weather == SceneWeather.SNOW
+    val snowy = spec.weather.isSnow
     val fieldTop = listOf(-62f, -46f, 4f, 8f, 4f, -42f, -66f)
     val field = ridge(fieldTop)
     fill(land(field), if (snowy) SNOWY_FIELD else FIELD, 0.4f)
@@ -229,23 +250,20 @@ private val PEAKS = listOf(
     Peak(0.81f, 58f, 0.18f, 0.24f, Color(0xFFC27C62), Color(0xFF6C5A7C)),
 )
 
-/** Los prados que siguen al primero, que es `ScenePen.ground`. */
-private val LOWER_RIDGES = listOf(
-    listOf(-14f, -5f, 5f, -2f, -6f),
-    listOf(120f, 150f, 130f, 165f, 140f),
-    listOf(330f, 300f, 340f, 310f, 335f),
-    listOf(500f, 530f, 505f, 520f, 490f),
-)
+private val FRONT_RIDGE = listOf(-14f, -5f, 5f, -2f, -6f)
+private const val MEADOW_FADE_DP = 560f
+
 /** La arena se esconde en el centro, donde rozaría las temperaturas. */
 private val SHORE = listOf(-38f, -20f, 1f, -16f, -32f)
+/** El primer prado, y arriba y abajo del segundo. */
 private val GREEN_MEADOW = listOf(
-    Color(0xFF8DB866), Color(0xFF74A663), Color(0xFF5F9763), Color(0xFF4F8862), Color(0xFF43785E),
+    Color(0xFF8DB866), Color(0xFF74A663), Color(0xFF43785E),
 )
 private val DRY_MEADOW = listOf(
-    Color(0xFFA9B863), Color(0xFF8FA65C), Color(0xFF75955B), Color(0xFF62865A), Color(0xFF527657),
+    Color(0xFFA9B863), Color(0xFF8FA65C), Color(0xFF527657),
 )
 private val SNOWY_MEADOW = listOf(
-    Color(0xFFA9C2D3), Color(0xFF7FA0B8), Color(0xFF6E92AD), Color(0xFF6086A2), Color(0xFF547A96),
+    Color(0xFFA9C2D3), Color(0xFF7FA0B8), Color(0xFF547A96),
 )
 private val SNOW = Color(0xFFF3F4F2)
 private val SNOW_SHADE = Color(0xFFB9BFD6)

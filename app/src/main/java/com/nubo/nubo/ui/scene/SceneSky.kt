@@ -16,6 +16,7 @@ import com.nubo.nubo.domain.landscape.Settlement
 import com.nubo.nubo.domain.landscape.Terrain
 import com.nubo.nubo.domain.weather.SunPhase
 import kotlin.math.cos
+import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -31,6 +32,12 @@ internal fun ScenePen.drawSkyGradient() {
 /** Lo que hay en el cielo, de lo más lejano a lo más cercano. */
 internal fun ScenePen.drawSky(elapsed: Float) {
     val night = spec.phase == SunPhase.NIGHT
+    if (spec.weather == SceneWeather.FOG) {
+        // Un disco pálido sin rayos ni halo: se adivina detrás de la niebla.
+        val center = if (night) fromTop(0.85f, 134f) else sunCenter()
+        scope.drawCircle(lerp(light.sky.first(), CREAM, 0.38f), 23 * dp, center)
+        return
+    }
     if (!spec.weather.overcast) {
         if (night) {
             drawStars(elapsed)
@@ -238,18 +245,39 @@ private fun ScenePen.drawBirds(elapsed: Float) = with(scope) {
     }
 }
 
-/** Jirones de niebla a los lados; por el centro pasa el texto. */
-internal fun ScenePen.drawFog(elapsed: Float) = with(scope) {
-    val color = lerp(light.sky.last(), Color.White, 0.45f)
-    FOG_WISPS.forEachIndexed { index, (x, y, w) ->
-        val left = fromTop(x, y) + Offset(sway(elapsed, 16 + index, 12f, index.toFloat()), 0f)
-        val size = Size(w * dp, 13 * dp)
-        drawRoundRect(
-            color.copy(alpha = 0.5f), left - Offset(size.width / 2, 0f), size,
-            androidx.compose.ui.geometry.CornerRadius(size.height / 2),
-        )
+/**
+ * Bancos de niebla que entran por los lados, a ras de suelo.
+ *
+ * Son translúcidos para que asomen los tejados, y no llegan al centro, donde está
+ * el texto. Cada banco es un solo trazado: con las bolas sueltas se vería más
+ * oscuro donde se pisan.
+ */
+internal fun ScenePen.drawFog(elapsed: Float) {
+    val color = lerp(light.sky.last(), Color.White, 0.5f)
+    FOG_BANKS.forEachIndexed { index, bank ->
+        val drift = sin(cycleAngle(elapsed, 11 + index * 3) + index * 2f) * 6f
+        val tip = limited(bank.reach) + drift
+        for (left in listOf(true, false)) {
+            val random = Random(index * 2 + if (left) 1 else 0)
+            val path = Path()
+            var reached = -30f
+            while (reached < tip) {
+                // Se afila hacia la punta.
+                val near = ((tip - reached) / 60f).coerceIn(0.35f, 1f)
+                val radius = bank.size * near * (0.75f + random.nextFloat() * 0.5f)
+                val x = min(reached, tip - radius)
+                val y = bank.y - radius * 0.35f
+                val center = Offset(if (left) x * dp else width - x * dp, horizon + y * dp)
+                path.addOval(Rect(center - Offset(radius * 1.5f * dp, radius * dp), Size(3 * radius * dp, 2 * radius * dp)))
+                reached += radius * 1.3f
+            }
+            scope.drawPath(path, color.copy(alpha = bank.alpha))
+        }
     }
 }
+
+/** [reach]: hasta dónde entra desde el borde. [y]: desde el horizonte. En dp. */
+private class FogBank(val reach: Float, val y: Float, val size: Float, val alpha: Float)
 
 private val SUN = Color(0xFFFFD27A)
 private val MOON = Color(0xFFF6EBCB)
@@ -275,7 +303,9 @@ private val CLOUD_BANK_BACK = listOf(
 private val CLOUD_BANK_FRONT = listOf(
     Triple(0.15f, 6f, 2.9f), Triple(0.52f, -4f, 3.3f), Triple(0.88f, 8f, 3.0f),
 )
-private val FOG_WISPS = listOf(
-    Triple(0.08f, 128f, 120f), Triple(0.95f, 150f, 130f), Triple(0.02f, 172f, 150f),
-    Triple(0.90f, 190f, 140f), Triple(0.12f, 212f, 130f), Triple(1.0f, 222f, 150f),
+/** De atrás adelante; los de delante, más densos. */
+private val FOG_BANKS = listOf(
+    FogBank(reach = 104f, y = -84f, size = 9f, alpha = 0.28f),
+    FogBank(reach = 130f, y = -40f, size = 13f, alpha = 0.42f),
+    FogBank(reach = 120f, y = -4f, size = 15f, alpha = 0.62f),
 )

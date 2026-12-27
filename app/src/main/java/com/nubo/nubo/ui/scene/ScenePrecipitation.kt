@@ -11,20 +11,35 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** Lo que cae: cuántas partículas y cuántas pantallas recorren por segundo. */
-internal enum class Fall(val count: Int, val speed: Float, val length: Float) {
-    DRIZZLE(26, 0.45f, 9f),
-    RAIN(44, 0.75f, 14f),
-    HEAVY(66, 1.05f, 20f),
-    SNOW(46, 0.09f, 0f),
+/** Lo que cae: cuántas partículas, a cuántas pantallas por segundo y de qué tamaño. */
+internal enum class Fall(
+    val count: Int,
+    val speed: Float,
+    /** Largo de la gota en dp, o radio del copo mayor. */
+    val size: Float,
+    /** Charcos con ondas en el prado. */
+    val ripples: Int = 0,
+) {
+    DRIZZLE(22, 0.42f, 8f, ripples = 3),
+    LIGHT_RAIN(34, 0.62f, 11f, ripples = 5),
+    RAIN(54, 0.82f, 15f, ripples = 8),
+    HEAVY_RAIN(88, 1.12f, 22f, ripples = 13),
+    HAIL(80, 1.12f, 20f, ripples = 10),
+    LIGHT_SNOW(24, 0.06f, 2.6f),
+    SNOW(52, 0.09f, 3.6f),
+    HEAVY_SNOW(110, 0.15f, 4.4f),
 }
 
 internal val SceneWeather.fall: Fall?
     get() = when (this) {
         SceneWeather.DRIZZLE -> Fall.DRIZZLE
+        SceneWeather.LIGHT_RAIN -> Fall.LIGHT_RAIN
         SceneWeather.RAIN -> Fall.RAIN
-        SceneWeather.HEAVY_RAIN, SceneWeather.THUNDER -> Fall.HEAVY
+        SceneWeather.HEAVY_RAIN, SceneWeather.THUNDER -> Fall.HEAVY_RAIN
+        SceneWeather.HAIL -> Fall.HAIL
+        SceneWeather.LIGHT_SNOW -> Fall.LIGHT_SNOW
         SceneWeather.SNOW -> Fall.SNOW
+        SceneWeather.HEAVY_SNOW -> Fall.HEAVY_SNOW
         else -> null
     }
 
@@ -56,12 +71,16 @@ internal fun ScenePen.drawPrecipitation(elapsed: Float, slant: Float) {
         val y = travel * reach - 20 * dp
         val x = (x0 + slant * travel).mod(1f) * width
 
-        if (fall == Fall.SNOW) {
+        if (spec.weather.isSnow) {
             val sway = sin(travel * 3 * TWO_PI + phase * TWO_PI) * 9 * dp
-            drawFlake(Offset(x + sway, y), (1.4f + depth * 2.2f) * dp, index % 4 == 0)
+            drawFlake(Offset(x + sway, y), fall.size * depth * dp, index % 4 == 0)
+        } else if (fall == Fall.HAIL && index % 3 == 0) {
+            // Entre la lluvia, bolitas de hielo con su contorno.
+            scope.drawCircle(CREAM, 2.9f * depth * dp, Offset(x, y))
+            scope.drawCircle(light.ink.copy(alpha = 0.5f), 2.9f * depth * dp, Offset(x, y), style = Stroke(0.8f * dp))
         } else {
             // Gotas cortas y gordas: rayas finas serían lluvia de verdad, y triste.
-            val length = fall.length * depth * dp
+            val length = fall.size * depth * dp
             scope.drawLine(
                 RAINDROP.copy(alpha = 0.62f * depth),
                 Offset(x, y),
@@ -74,7 +93,8 @@ internal fun ScenePen.drawPrecipitation(elapsed: Float, slant: Float) {
 }
 
 private fun ScenePen.drawFlake(center: Offset, radius: Float, star: Boolean) {
-    val color = CREAM.copy(alpha = 0.85f)
+    // Por debajo del paisaje están los datos: ahí los copos se apartan.
+    val color = CREAM.copy(alpha = if (center.y > horizon) 0.5f else 0.85f)
     if (!star) {
         scope.drawCircle(color, radius, center)
         return
@@ -88,9 +108,9 @@ private fun ScenePen.drawFlake(center: Offset, radius: Float, star: Boolean) {
 
 /** Ondas de los charcos en el prado, a los lados. */
 internal fun ScenePen.drawRipples(elapsed: Float) {
-    if (spec.weather.fall == null || spec.weather == SceneWeather.SNOW) return
+    val ripples = spec.weather.fall?.ripples ?: return
     val random = Random(17)
-    repeat(8) { index ->
+    repeat(ripples) { index ->
         val x = random.nextFloat() * width
         val t = (elapsed / SCENE_CYCLE_SECONDS * 420 + random.nextFloat() + index * 0.13f).mod(1f)
         val size = Size((4 + 13 * t) * dp, (1.6f + 4.5f * t) * dp)
