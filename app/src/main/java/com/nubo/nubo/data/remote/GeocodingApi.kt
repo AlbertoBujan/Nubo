@@ -1,5 +1,8 @@
 package com.nubo.nubo.data.remote
 
+import com.nubo.nubo.domain.geo.distanceKm
+import com.nubo.nubo.domain.landscape.PlaceFacts
+import com.nubo.nubo.domain.model.ErrorReason
 import com.nubo.nubo.domain.model.SavedLocation
 import org.json.JSONArray
 import org.json.JSONObject
@@ -42,7 +45,60 @@ class GeocodingApi(private val http: HttpClient = HttpClient()) {
         }.getOrDefault(emptyList())
     }
 
+    /**
+     * Tipo de lugar, habitantes y altitud de una localización ya guardada.
+     *
+     * Las de Open-Meteo se piden por su id. Las de «mi ubicación» y las del
+     * código INE no lo tienen: se busca su nombre y vale el resultado más
+     * cercano. Lanza si no se ha podido preguntar; si no aparece, devuelve los
+     * datos vacíos.
+     */
+    suspend fun placeFacts(location: SavedLocation): PlaceFacts {
+        val id = location.locationId
+        val byId = isOwnId(id)
+        val url = if (byId) {
+            "$BASE_URL/get?id=${encode(id.removePrefix(ID_PREFIX))}"
+        } else {
+            "$BASE_URL/search?name=${encode(location.nombre)}&count=$MAX_RESULTS" +
+                "&language=${apiLanguage()}&format=json"
+        }
+
+        val response = http.get(url, timeoutSeconds = TIMEOUT_SECONDS)
+        if (!response.isSuccess) throw OpenMeteoException(ErrorReason.SERVER, response.code)
+        val json = JSONObject(response.decodeText())
+        if (byId) return factsOf(json)
+
+        return nearestFacts(json.optJSONArray("results"), location.lat, location.lon)
+    }
+
     internal companion object {
+        /** Más lejos que esto, el homónimo encontrado es otro sitio. */
+        private const val SAME_PLACE_KM = 15.0
+
+        /** Si el id lo dio este buscador y se le puede preguntar por él. */
+        fun isOwnId(locationId: String) = locationId.startsWith(ID_PREFIX)
+
+        fun factsOf(item: JSONObject) = PlaceFacts(
+            featureCode = item.optString("feature_code").takeIf { it.isNotBlank() },
+            population = item.optInt("population").takeIf { it > 0 },
+            elevation = item.optDouble("elevation").takeIf { !it.isNaN() },
+        )
+
+        fun nearestFacts(results: JSONArray?, lat: Double?, lon: Double?): PlaceFacts {
+            if (results == null || lat == null || lon == null) return PlaceFacts()
+            return (0 until results.length())
+                .mapNotNull { results.optJSONObject(it) }
+                .filter { it.has("latitude") && it.has("longitude") }
+                .map { it to distanceKm(lat, lon, it.getDouble("latitude"), it.getDouble("longitude")) }
+                .filter { it.second <= SAME_PLACE_KM }
+                // Antes una población: también hay arroyos y montes homónimos.
+                .minWithOrNull(
+                    compareBy({ !it.first.optString("feature_code").startsWith("PPL") }, { it.second }),
+                )
+                ?.let { factsOf(it.first) }
+                ?: PlaceFacts()
+        }
+
         const val BASE_URL = "https://geocoding-api.open-meteo.com/v1"
         const val TIMEOUT_SECONDS = 10L
         /**

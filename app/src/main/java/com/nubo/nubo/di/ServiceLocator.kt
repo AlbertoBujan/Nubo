@@ -8,6 +8,7 @@ import com.nubo.nubo.data.location.LocationService
 import com.nubo.nubo.data.remote.AemetApi
 import com.nubo.nubo.data.remote.AlertService
 import com.nubo.nubo.data.remote.HttpClient
+import com.nubo.nubo.data.remote.MarineApi
 import com.nubo.nubo.data.remote.AemetZoneService
 import com.nubo.nubo.data.remote.AirQualityApi
 import com.nubo.nubo.data.remote.GeocodingApi
@@ -16,6 +17,8 @@ import com.nubo.nubo.data.remote.OpenMeteoApi
 import com.nubo.nubo.data.remote.UpdateService
 import com.nubo.nubo.data.repository.AlertRepository
 import com.nubo.nubo.data.repository.AlertRepositoryImpl
+import com.nubo.nubo.data.repository.LandscapeRepository
+import com.nubo.nubo.data.repository.LandscapeRepositoryImpl
 import com.nubo.nubo.data.repository.LocationRepository
 import com.nubo.nubo.data.repository.LocationRepositoryImpl
 import com.nubo.nubo.data.repository.WeatherRepository
@@ -66,6 +69,9 @@ object ServiceLocator {
     fun weatherRepository(): WeatherRepository =
         WeatherRepositoryImpl(openMeteoApi, airQualityApi)
 
+    fun landscapeRepository(): LandscapeRepository =
+        LandscapeRepositoryImpl(geocodingApi, MarineApi(http))
+
     // Necesita el repositorio de ubicaciones para resolver la zona de aviso
     // del municipio, y ese sí depende del contexto.
     fun alertRepository(context: Context): AlertRepository = AlertRepositoryImpl(
@@ -86,6 +92,7 @@ object ServiceLocator {
                     weatherRepository = weatherRepository(),
                     alertRepository = alertRepository(appContext),
                     locationRepository = locationRepository(appContext),
+                    landscapeRepository = landscapeRepository(),
                     storage = weatherStorage(appContext),
                 ) as T
             }

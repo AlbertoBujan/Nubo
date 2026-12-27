@@ -10,6 +10,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.nubo.nubo.domain.astro.SunTimes
+import com.nubo.nubo.domain.landscape.Landscape
+import com.nubo.nubo.domain.landscape.LandscapeChoice
 import com.nubo.nubo.domain.model.AirQualityForecast
 import com.nubo.nubo.domain.model.DailyForecast
 import com.nubo.nubo.domain.model.HourlyForecast
@@ -146,6 +148,29 @@ class WeatherStorage(private val context: Context) {
         store.edit { prefs -> prefs.remove(weatherKey(locationId)) }
     }
 
+    // ── Paisaje de cada ciudad ──────────────────────────────────────────────
+
+    // En claves propias y no dentro de la localización guardada: así su formato
+    // no cambia y una versión anterior las sigue leyendo.
+    suspend fun loadLandscape(locationId: String): LandscapeChoice =
+        store.data.first().let { prefs ->
+            LandscapeChoice(
+                detected = Landscape.fromPrefsString(prefs[landscapeKey(locationId)]),
+                manual = Landscape.fromPrefsString(prefs[manualLandscapeKey(locationId)]),
+            )
+        }
+
+    suspend fun saveLandscape(locationId: String, choice: LandscapeChoice) {
+        store.edit { prefs ->
+            listOf(
+                landscapeKey(locationId) to choice.detected,
+                manualLandscapeKey(locationId) to choice.manual,
+            ).forEach { (key, value) ->
+                if (value == null) prefs.remove(key) else prefs[key] = value.toPrefsString()
+            }
+        }
+    }
+
     // ── Preferencia de actualización en segundo plano ────────────────────────
 
     /**
@@ -183,6 +208,15 @@ class WeatherStorage(private val context: Context) {
 
     suspend fun saveUiScaleIndex(index: Int) {
         store.edit { prefs -> prefs[UI_SCALE_KEY] = index }
+    }
+
+    // ── Fondo ───────────────────────────────────────────────────────────────
+
+    suspend fun loadIllustratedBackground(): Boolean =
+        store.data.first()[ILLUSTRATED_BACKGROUND_KEY] ?: true
+
+    suspend fun saveIllustratedBackground(enabled: Boolean) {
+        store.edit { prefs -> prefs[ILLUSTRATED_BACKGROUND_KEY] = enabled }
     }
 
     // ── Unidades ────────────────────────────────────────────────────────────
@@ -226,6 +260,7 @@ class WeatherStorage(private val context: Context) {
 
     private companion object {
         val UI_SCALE_KEY = intPreferencesKey("ui_scale")
+        val ILLUSTRATED_BACKGROUND_KEY = booleanPreferencesKey("illustrated_background")
         val TEMPERATURE_UNIT_KEY = intPreferencesKey("temperature_unit")
         val SPEED_UNIT_KEY = intPreferencesKey("speed_unit")
         val DISTANCE_UNIT_KEY = intPreferencesKey("distance_unit")
@@ -237,6 +272,11 @@ class WeatherStorage(private val context: Context) {
 
         fun weatherKey(locationId: String) =
             stringPreferencesKey("weather_data_$locationId")
+
+        fun landscapeKey(locationId: String) = stringPreferencesKey("landscape_$locationId")
+
+        fun manualLandscapeKey(locationId: String) =
+            stringPreferencesKey("landscape_manual_$locationId")
 
         fun JSONArray?.toAlerts(): List<WeatherAlert> {
             if (this == null) return emptyList()

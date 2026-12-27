@@ -118,6 +118,32 @@ class SceneAlphaTest {
     }
 }
 
+class SceneWeightTest {
+
+    private fun spanAt(blend: Float) = PageSpan(lower = 0, upper = 1, blend = blend)
+
+    @Test
+    fun `la pagina de encima aparece con el dedo y la de abajo no se apaga`() {
+        (0..10).forEach { step ->
+            val span = spanAt(step / 10f)
+            assertEquals(1f, sceneWeight(span, page = 0), 0f)
+            assertEquals(step / 10f, sceneWeight(span, page = 1), 0.001f)
+        }
+    }
+
+    @Test
+    fun `quieto en una pagina solo se dibuja esa, entera`() {
+        val settled = pageSpanAt(1f, lastIndex = 2)
+        assertEquals(listOf(1), settled.pages)
+        assertEquals(1f, sceneWeight(settled, page = 1), 0f)
+    }
+
+    @Test
+    fun `a medio gesto se dibujan las dos`() {
+        assertEquals(listOf(0, 1), pageSpanAt(0.4f, lastIndex = 2).pages)
+    }
+}
+
 /**
  * Fase solar por ciudad.
  *

@@ -30,6 +30,7 @@ import com.nubo.nubo.data.remote.AvailableUpdate
 import com.nubo.nubo.di.ServiceLocator
 import com.nubo.nubo.ui.theme.NuboTheme
 import com.nubo.nubo.ui.weather.AppDrawer
+import com.nubo.nubo.ui.weather.LandscapeSheet
 import com.nubo.nubo.ui.weather.SearchLocationSheet
 import com.nubo.nubo.ui.weather.UpdateDialog
 import com.nubo.nubo.data.remote.UpdateService
@@ -115,6 +116,7 @@ private fun NuboApp(
 
     var showSearch by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
+    var landscapeCityId by remember { mutableStateOf<String?>(null) }
     var drawerSettings by remember { mutableStateOf(false) }
     var update by remember { mutableStateOf<AvailableUpdate?>(null) }
     // Solo la comprobación **manual** informa de que no hay novedades: la del
@@ -179,6 +181,11 @@ private fun NuboApp(
                 state = state,
                 uiScale = state.uiScale,
                 onUiScaleChange = viewModel::setUiScale,
+                onIllustratedBackgroundChange = viewModel::setIllustratedBackground,
+                onChooseLandscape = {
+                    landscapeCityId = state.currentCity?.locationId
+                    scope.launch { drawerState.close() }
+                },
                 units = state.units,
                 onUnitsChange = viewModel::setUnits,
                 interval = state.backgroundInterval,
@@ -261,6 +268,14 @@ private fun NuboApp(
                 viewModel.clearSearch()
                 showSearch = false
             },
+        )
+    }
+
+    landscapeCityId?.let { state.cities[it] }?.let { city ->
+        LandscapeSheet(
+            city = city,
+            onChoose = { viewModel.setLandscape(city.locationId, it) },
+            onDismiss = { landscapeCityId = null },
         )
     }
 

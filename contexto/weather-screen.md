@@ -1,6 +1,6 @@
 # Pantalla principal: cabecera y paginador de ciudades
 
-**Aplica a:** `…/ui/weather/WeatherScreen.kt`, `…/ui/theme/SkyGradients.kt`, `…/ui/components/SkyEffects.kt`  (`…/` = `app/src/main/java/com/nubo/nubo/`)
+**Aplica a:** `…/ui/weather/WeatherScreen.kt`  (`…/` = `app/src/main/java/com/nubo/nubo/`)
 
 ## El nombre que viaja a la barra
 
@@ -16,7 +16,8 @@ Al desplazar la página, **un único** nombre de ciudad sube de su sitio a la ba
 
 ## Pasar de una ciudad a otra
 
-- El degradado se interpola sobre la posición **absoluta** (`currentPage + currentPageOffsetFraction`): las dos partes saltan a la vez a mitad del gesto y solo sumadas son continuas.
-- Las animaciones del cielo no se pueden mezclar: `sceneAlpha` las lleva a cero en el punto medio, las cambia ahí y las devuelve. Si las dos páginas comparten animación, no se apaga nada.
+- El fondo se funde según la posición **absoluta** (`currentPage + currentPageOffsetFraction`): las dos partes saltan a la vez a mitad del gesto y solo sumadas son continuas.
+- En el fondo clásico el degradado se interpola, pero las animaciones no se pueden mezclar: `sceneAlpha` las lleva a cero en el punto medio, las cambia ahí y las devuelve. Si las dos páginas comparten animación, no se apaga nada.
+- En el ilustrado, cada ciudad a la vista tiene su propio fondo (`landscape.md`), con `key` por ciudad. Solo la de encima cambia de opacidad (`sceneWeight`); la de abajo sigue opaca, para que a medio gesto no se vea negro.
 - Cada página tiene su `ScrollState` en un mapa por encima del paginador, porque la barra necesita el de la página visible. Se crean a mano: el número de páginas varía y `remember` no admite un número variable de llamadas.
 - **Al dejar una ciudad vuelve a su estado inicial** (arriba, carrusel en «Ahora», ningún día abierto): se incrementa su entrada en `pageGenerations`, que es una `key()` alrededor de la página y descarta todos sus `remember`, también los que se añadan en el futuro. Ocurre en `settledPage`, con la página ya fuera de pantalla. El scroll vertical se reinicia aparte porque vive fuera de esa `key`.

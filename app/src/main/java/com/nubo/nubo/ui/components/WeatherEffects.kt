@@ -235,6 +235,9 @@ private const val SWAY_WIDTH = 0.02f
 /** Periodo del ciclo del ticker; los destellos se reparten dentro. */
 private const val CYCLE_SECONDS = 60f
 
+/** El mismo periodo, para los relámpagos del fondo ilustrado. */
+internal const val FLASH_CYCLE_SECONDS = CYCLE_SECONDS
+
 /**
  * Ritmo e intensidad de los relámpagos.
  *

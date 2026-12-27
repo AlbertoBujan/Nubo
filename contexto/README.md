@@ -12,11 +12,12 @@ Detalle del proyecto por tema. Al empezar una tarea, lee solo los ficheros de lo
 | Sol y luna | [astro.md](astro.md) | toques `domain/astro/`, la tarjeta de sol y luna, la fase lunar o su icono |
 | Hora a hora y días | [hourly-daily.md](hourly-daily.md) | toques el carrusel horario, su gesto o su gráfica, o las filas de días |
 | Animación de datos | [data-animation.md](data-animation.md) | toques el conteo de cifras (`CountUp`), el trazado de la curva o el relleno de las barras |
-| Pantalla principal | [weather-screen.md](weather-screen.md) | toques la cabecera que se pliega, el paso entre ciudades, el degradado del cielo o el reinicio de una página |
+| Pantalla principal | [weather-screen.md](weather-screen.md) | toques la cabecera que se pliega, el paso entre ciudades, el reinicio de una página |
+| Paisaje del fondo | [landscape.md](landscape.md) | toques el fondo ilustrado o el clásico, la luna, la lluvia o la nieve, el alto de la cabecera, o cómo se detecta y se elige el paisaje de una ciudad |
 | Avisos en la cabecera | [alerts-header.md](alerts-header.md) | toques los cuadros de aviso de la cabecera, cómo se agrupan o su animación al abrirse |
 | Avisos en los días | [alerts-days.md](alerts-days.md) | toques la franja de color o los discos de aviso de las filas de días |
 | Notificaciones | [alerts-notifications.md](alerts-notifications.md) | toques las notificaciones de avisos o su permiso |
-| Resto de la interfaz | [ui.md](ui.md) | toques tarjetas, efectos de lluvia y nieve, iconos, tamaño de la interfaz, vibración, el cajón de ciudades o las unidades |
+| Resto de la interfaz | [ui.md](ui.md) | toques tarjetas, efectos de lluvia y nieve del fondo clásico, iconos, tamaño de la interfaz, vibración, el cajón de ciudades o las unidades |
 | Ajustes y segundo plano | [settings-background.md](settings-background.md) | toques el panel de ajustes, la comprobación de actualizaciones o el refresco periódico (`BackgroundUpdateWorker`) |
 | Tests | [tests.md](tests.md) | escribas o arregles tests |
 | Release | [release.md](release.md) | prepares una versión, toques `deploy.sh`, la versión o el workflow de GitHub Actions |

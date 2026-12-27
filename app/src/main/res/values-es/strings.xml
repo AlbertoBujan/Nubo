@@ -217,4 +217,22 @@
     <string name="size_medium">Grande</string>
     <string name="size_large">Más grande</string>
     <string name="size_huge">Máximo</string>
+
+    <!-- Paisaje del fondo -->
+    <string name="illustrated_background">Fondo ilustrado</string>
+    <string name="illustrated_background_on">Un paisaje para cada ciudad</string>
+    <string name="illustrated_background_off">Clásico: degradado del cielo</string>
+    <string name="appearance">Aspecto</string>
+    <string name="landscape_of">Paisaje de %1$s</string>
+    <string name="landscape_auto_is">Automático · %1$s</string>
+    <string name="landscape_auto">Automático</string>
+    <string name="landscape_auto_hint">Según lo que se sabe del sitio: si hay mar, su altitud y sus habitantes.</string>
+    <string name="landscape_title">Paisaje</string>
+    <string name="landscape_name">%1$s · %2$s</string>
+    <string name="terrain_coast">Costa</string>
+    <string name="terrain_mountain">Montaña</string>
+    <string name="terrain_inland">Interior</string>
+    <string name="settlement_city">Ciudad</string>
+    <string name="settlement_village">Pueblo</string>
+    <string name="settlement_wild">Aislado</string>
 </resources>

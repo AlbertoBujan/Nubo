@@ -10,10 +10,14 @@ import com.nubo.nubo.domain.model.HourlyForecast
 import com.nubo.nubo.domain.model.SavedLocation
 import com.nubo.nubo.domain.model.zoneOf
 import com.nubo.nubo.domain.model.WeatherAlert
-import com.nubo.nubo.domain.weather.SkyCondition
 import com.nubo.nubo.domain.weather.WeatherCode
 import com.nubo.nubo.domain.weather.WeatherDescription
+import com.nubo.nubo.domain.landscape.LandscapeChoice
+import com.nubo.nubo.domain.weather.SkyCondition
 import com.nubo.nubo.domain.weather.SunPhase
+import com.nubo.nubo.ui.scene.SceneMoon
+import com.nubo.nubo.ui.scene.SceneSpec
+import com.nubo.nubo.ui.scene.SceneWeather
 import com.nubo.nubo.domain.weather.sunPhaseAt
 import java.time.Duration
 import java.time.LocalDate
@@ -46,6 +50,8 @@ data class CityWeather(
      */
     val airQuality: List<AirQualityForecast> = emptyList(),
     val sunTimes: SunTimes? = null,
+    /** Paisaje del fondo: el detectado y el elegido a mano. */
+    val landscape: LandscapeChoice = LandscapeChoice(),
     val moonData: MoonData? = null,
     /** Cuánto dura el día de hoy y cuánto ha cambiado desde ayer. */
     val dayLength: DayLength? = null,
@@ -88,11 +94,11 @@ data class CityWeather(
         }
 
     val currentTemperature: Int? get() = closestHour?.temperature
+    val skyCondition: SkyCondition get() = SkyCondition.fromCode(skyCode)
     val skyCode: String get() = closestHour?.skyStateCode.orEmpty()
     /** Fenómeno de la hora en curso; su texto lo resuelve la interfaz. */
     val skyDescription: WeatherDescription
         get() = WeatherCode.fromCode(skyCode).description
-    val skyCondition: SkyCondition get() = SkyCondition.fromCode(skyCode)
 
     /**
      * Fase solar **de este sitio**, con su propio reloj.
@@ -105,7 +111,24 @@ data class CityWeather(
      */
     val sunPhase: SunPhase get() = sunPhaseAt(sunTimes, nowThere)
 
-    /** Viento de la hora en curso; mueve las nubes del fondo. */
+    /** Lo que decide el dibujo del fondo. */
+    val scene: SceneSpec
+        get() {
+            val phase = sunPhase
+            return SceneSpec(
+                landscape = landscape.shown,
+                phase = phase,
+                weather = SceneWeather.fromSkyCode(skyCode),
+                // De día no se ve: sin esto, cambiar de fase fundiría dos dibujos iguales.
+                moon = if (phase == SunPhase.NIGHT) {
+                    SceneMoon.of(moonData?.phase, southernSky)
+                } else {
+                    SceneMoon.FULL
+                },
+            )
+        }
+
+    /** Viento de la hora en curso; mueve las nubes o inclina la lluvia del fondo. */
     val windSpeed: Int? get() = closestHour?.windSpeed
     val windDegrees: Int? get() = closestHour?.windDirectionDegrees
 
@@ -274,6 +297,8 @@ data class WeatherUiState(
     val units: Units = Units(),
     /** Cuánto se agranda la interfaz. */
     val uiScale: UiScale = UiScale.SMALL,
+    /** Paisajes ilustrados de fondo, o el degradado clásico. */
+    val illustratedBackground: Boolean = true,
     val isInitialized: Boolean = false,
 ) {
     val currentLocation: SavedLocation? get() = locations.getOrNull(currentIndex)

@@ -74,8 +74,6 @@ import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.util.lerp
 import com.nubo.nubo.R
 import com.nubo.nubo.domain.model.CityError
-import com.nubo.nubo.domain.weather.SkyCondition
-import com.nubo.nubo.domain.weather.SunPhase
 import com.nubo.nubo.domain.weather.WeatherCode
 import com.nubo.nubo.ui.components.AlertBox
 import com.nubo.nubo.ui.components.DailyView
@@ -83,16 +81,10 @@ import com.nubo.nubo.ui.components.HourlyView
 import com.nubo.nubo.ui.components.LocalUnits
 import com.nubo.nubo.ui.components.countUpTo
 import java.time.LocalDateTime
-import com.nubo.nubo.ui.components.SkyLayer
-import com.nubo.nubo.ui.components.SkyLayerOverlay
 import com.nubo.nubo.ui.components.SunMoonCard
-import com.nubo.nubo.ui.components.WeatherEffect
-import com.nubo.nubo.ui.components.WeatherEffectsOverlay
 import com.nubo.nubo.ui.components.describe
 import com.nubo.nubo.ui.components.labelRes
 import com.nubo.nubo.ui.components.toImageVector
-import com.nubo.nubo.ui.theme.SkyGradient
-import com.nubo.nubo.ui.theme.SkyGradients
 import kotlin.math.roundToInt
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -209,21 +201,6 @@ fun WeatherScreen(
         derivedStateOf { pagerState.currentPage + pagerState.currentPageOffsetFraction }
     }
 
-    val gradient by remember(state) {
-        derivedStateOf { interpolatedGradient(state, position) }
-    }
-
-    // La ciudad cuyo cielo se pinta de fondo: la más cercana a asentarse.
-    val backgroundCity by remember(state) {
-        derivedStateOf {
-            state.cityAt(position.roundToInt().coerceIn(0, maxOf(0, state.locations.lastIndex)))
-        }
-    }
-
-    val effect by remember(state) {
-        derivedStateOf { WeatherEffect.fromSkyCode(backgroundCity?.skyCode) }
-    }
-
     // Los dos extremos del viaje del nombre, medidos en la pantalla en vez de
     // calculados: el de salida se mueve con el desplazamiento de la página y el
     // de llegada depende del ancho del menú, así que cualquier número escrito a
@@ -254,51 +231,24 @@ fun WeatherScreen(
     val animatedStamps = remember { mutableStateMapOf<String, LocalDateTime>() }
     var overlayOrigin by remember { mutableStateOf(Offset.Zero) }
 
-    val effectAlpha by remember(state) {
-        derivedStateOf {
-            val span = state.pageSpan(position)
-            sceneAlpha(
-                span,
-                WeatherEffect.fromSkyCode(state.cityAt(span.lower)?.skyCode) ==
-                    WeatherEffect.fromSkyCode(state.cityAt(span.upper)?.skyCode),
-            )
-        }
-    }
-
-    val skyLayer by remember(state) {
-        derivedStateOf { SkyLayer.fromSkyCode(backgroundCity?.skyCode) }
-    }
-
-    val skyLayerAlpha by remember(state) {
-        derivedStateOf {
-            val span = state.pageSpan(position)
-            sceneAlpha(
-                span,
-                SkyLayer.fromSkyCode(state.cityAt(span.lower)?.skyCode) ==
-                    SkyLayer.fromSkyCode(state.cityAt(span.upper)?.skyCode),
-            )
-        }
-    }
-
     Box(
         modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(gradient.colors)),
+            .background(Color.Black),
     ) {
-        // Orden de capas: primero el cielo —nubes, estrellas, niebla— y encima
-        // lo que cae. Las dos van entre el gradiente y el contenido, así que
-        // las tarjetas las ocultan con su velo.
-        SkyLayerOverlay(
-            layer = skyLayer,
-            windSpeed = backgroundCity?.windSpeed,
-            windDegrees = backgroundCity?.windDegrees,
-            alpha = skyLayerAlpha,
-            modifier = Modifier.fillMaxSize(),
-        )
+        // Hasta leer los ajustes no se sabe cuál toca: el degradado es neutro y
+        // evita enseñar un paisaje que igual no es.
+        if (state.isInitialized && state.illustratedBackground) {
+            LandscapeBackground(
+                state = state,
+                position = { position },
+                scrollOf = { id -> pageScrolls[id]?.value ?: 0 },
+            )
+        } else {
+            ClassicBackground(state, position = { position })
+        }
 
-        WeatherEffectsOverlay(effect, effectAlpha, Modifier.fillMaxSize())
-
-        // El gradiente y la lluvia ocupan toda la pantalla; el contenido se
+        // El fondo ocupa toda la pantalla; el contenido se
         // aparta de las barras del sistema para no quedar bajo el reloj.
         Column(
             Modifier
@@ -541,40 +491,16 @@ private fun LayoutCoordinates.unclippedBounds(): Rect =
     Rect(positionInWindow(), size.toSize())
 
 /**
- * Gradiente del cielo, mezclando el de las dos páginas entre las que se está.
- *
- * La fase solar sale de **cada ciudad**, no del estado global. Con una fase
- * única, deslizar de A Coruña a Toronto pintaba Toronto con el azul de
- * mediodía porque la fase seguía siendo la de A Coruña hasta que el pager se
- * asentaba.
- */
-private fun interpolatedGradient(state: WeatherUiState, position: Float): SkyGradient {
-    fun gradientFor(index: Int): SkyGradient {
-        val city = state.cityAt(index)
-        return SkyGradients.forPhase(
-            city?.sunPhase ?: SunPhase.DAY,
-            city?.skyCondition ?: SkyCondition.CLEAR,
-        )
-    }
-
-    if (state.locations.isEmpty()) {
-        return SkyGradients.forPhase(SunPhase.DAY, SkyCondition.CLEAR)
-    }
-
-    val span = state.pageSpan(position)
-    if (span.lower == span.upper) return gradientFor(span.lower)
-
-    return SkyGradients.lerp(gradientFor(span.lower), gradientFor(span.upper), span.blend)
-}
-
-/**
  * Las dos páginas entre las que se está y cuánto pesa la segunda.
  *
  * Se calcula sobre la posición absoluta del pager —página más desplazamiento—
  * porque `currentPage` salta a mitad de gesto y `currentPageOffsetFraction`
  * salta con él: encadenados dan un valor continuo, por separado no.
  */
-internal data class PageSpan(val lower: Int, val upper: Int, val blend: Float)
+internal data class PageSpan(val lower: Int, val upper: Int, val blend: Float) {
+    /** Las que asoman, de abajo arriba. */
+    val pages: List<Int> get() = if (lower == upper) listOf(lower) else listOf(lower, upper)
+}
 
 internal fun pageSpanAt(position: Float, lastIndex: Int): PageSpan {
     val maxIndex = lastIndex.coerceAtLeast(0)
@@ -586,28 +512,8 @@ internal fun pageSpanAt(position: Float, lastIndex: Int): PageSpan {
     )
 }
 
-private fun WeatherUiState.pageSpan(position: Float): PageSpan =
+internal fun WeatherUiState.pageSpan(position: Float): PageSpan =
     pageSpanAt(position, locations.lastIndex)
-
-/**
- * Opacidad de una animación durante el arrastre entre dos páginas.
- *
- * Las animaciones no se pueden mezclar como el gradiente —no existe media
- * lluvia ni media estrella—, así que en vez de interpolarlas se **apagan y se
- * vuelven a encender siguiendo el dedo**: baja a cero justo en la mitad del
- * gesto, que es donde el efecto cambia, y sube otra vez al acercarse a la
- * página nueva. El cambio ocurre invisible.
- *
- * Antes el efecto saltaba de golpe al cruzar esa mitad, sin relación con lo
- * que hacía el dedo, y era el "cambian espontáneamente" que se veía.
- *
- * Si las dos páginas comparten animación no se apaga nada: desvanecer la
- * lluvia para volver a traer la misma lluvia sería peor que no hacer nada.
- */
-internal fun sceneAlpha(span: PageSpan, sameOnBothSides: Boolean): Float {
-    if (sameOnBothSides || span.lower == span.upper) return 1f
-    return kotlin.math.abs(1f - 2f * span.blend)
-}
 
 @Composable
 private fun TopBar(

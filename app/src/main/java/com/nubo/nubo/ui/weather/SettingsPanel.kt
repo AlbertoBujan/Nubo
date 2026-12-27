@@ -20,6 +20,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Air
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Landscape
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -63,6 +65,11 @@ import kotlin.math.roundToInt
 fun SettingsPanel(
     uiScale: UiScale,
     onUiScaleChange: (UiScale) -> Unit,
+    illustratedBackground: Boolean,
+    onIllustratedBackgroundChange: (Boolean) -> Unit,
+    /** Ciudad cuyo paisaje se elige; nula si no hay ninguna guardada. */
+    landscapeCity: CityWeather?,
+    onChooseLandscape: () -> Unit,
     units: Units,
     onUnitsChange: (Units) -> Unit,
     interval: BackgroundInterval,
@@ -125,6 +132,45 @@ fun SettingsPanel(
         ) {
             Text("A", color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp)
             Text("A", color = Color.White.copy(alpha = 0.75f), fontSize = 20.sp)
+        }
+
+        Spacer(Modifier.height(12.dp))
+        HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
+        Spacer(Modifier.height(12.dp))
+
+        SectionLabel(stringResource(R.string.appearance))
+        SettingsRow(
+            icon = Icons.Outlined.Palette,
+            label = stringResource(R.string.illustrated_background),
+            onClick = { onIllustratedBackgroundChange(!illustratedBackground) },
+            subtitle = stringResource(
+                if (illustratedBackground) {
+                    R.string.illustrated_background_on
+                } else {
+                    R.string.illustrated_background_off
+                },
+            ),
+            trailing = {
+                Switch(
+                    checked = illustratedBackground,
+                    onCheckedChange = onIllustratedBackgroundChange,
+                )
+            },
+        )
+        // El clásico no tiene paisaje que elegir.
+        if (illustratedBackground && landscapeCity != null) {
+            SettingsRow(
+                icon = Icons.Outlined.Landscape,
+                label = stringResource(R.string.landscape_of, landscapeCity.name),
+                onClick = onChooseLandscape,
+                subtitle = landscapeCity.landscape.let { choice ->
+                    if (choice.manual == null) {
+                        stringResource(R.string.landscape_auto_is, choice.shown.label())
+                    } else {
+                        choice.shown.label()
+                    }
+                },
+            )
         }
 
         Spacer(Modifier.height(12.dp))

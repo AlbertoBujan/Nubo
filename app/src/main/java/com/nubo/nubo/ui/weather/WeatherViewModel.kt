@@ -7,6 +7,7 @@ import com.nubo.nubo.data.location.LocationException
 import com.nubo.nubo.data.remote.OpenMeteoException
 import com.nubo.nubo.data.repository.AlertRepository
 import com.nubo.nubo.data.repository.AlertsResult
+import com.nubo.nubo.data.repository.LandscapeRepository
 import com.nubo.nubo.data.repository.LocationRepository
 import com.nubo.nubo.data.repository.WeatherRepository
 import com.nubo.nubo.data.repository.WeatherRepositoryException
@@ -22,6 +23,8 @@ import com.nubo.nubo.data.remote.Coordinates
 import com.nubo.nubo.domain.geo.distanceKm
 import com.nubo.nubo.domain.model.SavedLocation
 import com.nubo.nubo.domain.model.zoneOf
+import com.nubo.nubo.domain.landscape.Landscape
+import com.nubo.nubo.domain.landscape.LandscapeChoice
 import com.nubo.nubo.domain.weather.SunPhase
 import com.nubo.nubo.domain.weather.sunPhaseAt
 import kotlinx.coroutines.Job
@@ -48,6 +51,7 @@ class WeatherViewModel(
     private val weatherRepository: WeatherRepository,
     private val alertRepository: AlertRepository,
     private val locationRepository: LocationRepository,
+    private val landscapeRepository: LandscapeRepository,
     private val storage: WeatherStorage,
 ) : ViewModel() {
 
@@ -96,6 +100,7 @@ class WeatherViewModel(
                 alerts = cached?.alerts.orEmpty(),
                 airQuality = cached?.airQuality.orEmpty(),
                 sunTimes = cached?.sunTimes,
+                landscape = storage.loadLandscape(location.locationId),
                 lastUpdated = cached?.lastUpdated,
             )
         }
@@ -110,6 +115,7 @@ class WeatherViewModel(
                     storage.loadLegacyBackgroundIntervalIndex(),
                 ),
                 alertNotifications = storage.loadAlertNotifications(),
+                illustratedBackground = storage.loadIllustratedBackground(),
                 units = storage.loadUnits(),
                 uiScale = UiScale.entries.getOrElse(storage.loadUiScaleIndex()) { UiScale.SMALL },
                 isInitialized = true,
@@ -121,7 +127,10 @@ class WeatherViewModel(
 
         // Las ciudades sin caché se cargan de red; las que la tienen se
         // muestran ya y se refrescan al vuelo.
-        locations.forEach { location -> loadWeather(location.locationId) }
+        locations.forEach { location ->
+            loadWeather(location.locationId)
+            detectLandscape(location)
+        }
     }
 
     /**
@@ -151,12 +160,16 @@ class WeatherViewModel(
     /**
      * Recalcula la fase solar cada minuto.
      *
-     * Solo la fase, que es una comparación de horas: los datos solares y
-     * lunares se recalculan al cambiar el día, porque encontrar el orto lunar
+     * La fase es una comparación de horas; los datos solares y lunares solo se
+     * recalculan al cambiar el día, porque encontrar el orto lunar
      * exige un barrido iterativo y no vale la pena repetirlo cada minuto.
      */
     private suspend fun trackSunPhase() {
         while (true) {
+            // Si allí ha cambiado el día hacen falta su orto y su ocaso nuevos: con
+            // los de ayer, todo lo posterior al ocaso se queda en noche. El resto
+            // de las veces vuelve enseguida.
+            _uiState.value.locations.forEach { refreshAstro(it.locationId) }
             updateSunPhase()
             delay(SUN_PHASE_REFRESH_MILLIS)
         }
@@ -287,6 +300,38 @@ class WeatherViewModel(
         }
     }
 
+    // ── Paisaje ─────────────────────────────────────────────────────────────
+
+    /**
+     * Averigua el paisaje de una ciudad, una sola vez.
+     *
+     * Si falla no se guarda nada y se vuelve a intentar en el siguiente arranque.
+     */
+    private fun detectLandscape(location: SavedLocation) {
+        val id = location.locationId
+        if (_uiState.value.cities[id]?.landscape?.detected != null) return
+
+        viewModelScope.launch {
+            val detected = landscapeRepository.detect(location) ?: return@launch
+            changeLandscape(id) { it.copy(detected = detected) }
+        }
+    }
+
+    /** Elige el paisaje a mano; `null` devuelve la ciudad al automático. */
+    fun setLandscape(locationId: String, landscape: Landscape?) {
+        viewModelScope.launch { changeLandscape(locationId) { it.copy(manual = landscape) } }
+    }
+
+    private suspend fun changeLandscape(
+        locationId: String,
+        change: (LandscapeChoice) -> LandscapeChoice,
+    ) {
+        // La ciudad puede haberse borrado mientras se preguntaba.
+        if (locationOf(locationId) == null) return
+        updateCity(locationId) { it.copy(landscape = change(it.landscape)) }
+        _uiState.value.cities[locationId]?.let { storage.saveLandscape(locationId, it.landscape) }
+    }
+
     // ── Datos solares y lunares ─────────────────────────────────────────────
 
     /** Recalcula sol y luna del sitio si aún no se hizo hoy. */
@@ -384,6 +429,7 @@ class WeatherViewModel(
             storage.saveLocations(locations)
             refreshAstro(location.locationId)
             loadWeather(location.locationId)
+            detectLandscape(location)
         }
     }
 
@@ -411,6 +457,7 @@ class WeatherViewModel(
 
             storage.saveLocations(locations)
             storage.removeWeather(location.locationId)
+            storage.saveLandscape(location.locationId, LandscapeChoice())
             updateSunPhase()
         }
     }
@@ -455,6 +502,10 @@ class WeatherViewModel(
             // La caché en disco se borró al eliminar: este `loadWeather` es lo
             // que la vuelve a escribir.
             loadWeather(removed.location.locationId)
+            removed.weather?.let {
+                storage.saveLandscape(removed.location.locationId, it.landscape)
+            }
+            detectLandscape(removed.location)
             updateSunPhase()
         }
     }
@@ -631,6 +682,13 @@ class WeatherViewModel(
         viewModelScope.launch {
             storage.saveUiScaleIndex(scale.ordinal)
             _uiState.update { it.copy(uiScale = scale) }
+        }
+    }
+
+    fun setIllustratedBackground(enabled: Boolean) {
+        viewModelScope.launch {
+            storage.saveIllustratedBackground(enabled)
+            _uiState.update { it.copy(illustratedBackground = enabled) }
         }
     }
 
