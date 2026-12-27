@@ -32,8 +32,8 @@ android {
         //
         // 1.0.0 es la primera versión nativa en Kotlin, sucesora de la 0.1.36
         // en Flutter.
-        versionCode = 23
-        versionName = "1.4.11"
+        versionCode = 24
+        versionName = "1.5.0"
     }
 
     signingConfigs {
