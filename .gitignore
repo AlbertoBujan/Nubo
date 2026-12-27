@@ -63,3 +63,6 @@ output.json
 .pub-cache/
 .pub/
 pubspec.lock
+
+# --- Contexto de trabajo: solo en local ---
+/contexto/
