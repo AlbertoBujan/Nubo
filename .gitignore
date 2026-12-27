@@ -64,5 +64,6 @@ output.json
 .pub/
 pubspec.lock
 
-# --- Contexto de trabajo: solo en local ---
-/contexto/
+# --- Instrucciones y contexto de trabajo: solo en local ---
+/CLAUDE.md
+/contexto
