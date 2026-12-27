@@ -23,6 +23,8 @@ data class HourlyForecast(
     val apparentTemperature: Int? = null,
     /** Índice ultravioleta, con decimales tal y como lo da Open-Meteo. */
     val uvIndex: Double? = null,
+    /** Racha máxima, en km/h. Falta en las cachés antiguas. */
+    val windGusts: Int? = null,
 ) {
     companion object {
 
@@ -65,6 +67,7 @@ data class HourlyForecast(
             val dewPoint = hourly.optJSONArray("dew_point_2m")
             val apparent = hourly.optJSONArray("apparent_temperature")
             val uvIndex = hourly.optJSONArray("uv_index")
+            val gusts = hourly.optJSONArray("wind_gusts_10m")
 
             val forecasts = mutableListOf<HourlyForecast>()
 
@@ -91,6 +94,7 @@ data class HourlyForecast(
                     dewPoint = dewPoint?.optDoubleOrNull(i)?.roundToInt(),
                     apparentTemperature = apparent?.optDoubleOrNull(i)?.roundToInt(),
                     uvIndex = uvIndex?.optDoubleOrNull(i),
+                    windGusts = gusts?.optDoubleOrNull(i)?.roundToInt(),
                 )
             }
 

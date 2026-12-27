@@ -232,6 +232,8 @@
     <string name="terrain_coast">Costa</string>
     <string name="terrain_mountain">Montaña</string>
     <string name="terrain_inland">Interior</string>
+    <string name="settlement_metropolis">Metrópolis</string>
+    <string name="settlement_town">Ciudad pequeña</string>
     <string name="settlement_city">Ciudad</string>
     <string name="settlement_village">Pueblo</string>
     <string name="settlement_wild">Aislado</string>

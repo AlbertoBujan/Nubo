@@ -48,7 +48,9 @@ private val Terrain.labelRes: Int
 @get:StringRes
 private val Settlement.labelRes: Int
     get() = when (this) {
+        Settlement.METROPOLIS -> R.string.settlement_metropolis
         Settlement.CITY -> R.string.settlement_city
+        Settlement.TOWN -> R.string.settlement_town
         Settlement.VILLAGE -> R.string.settlement_village
         Settlement.WILD -> R.string.settlement_wild
     }
@@ -115,24 +117,38 @@ fun LandscapeSheet(
             }
 
             Terrain.entries.forEach { terrain ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Settlement.entries.forEach { settlement ->
-                        val option = Landscape(terrain, settlement)
-                        Option(
-                            label = option.label(),
-                            selected = option == city.landscape.shown,
-                            onClick = { onChoose(option) },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            LandscapeThumbnail(city.scene.copy(landscape = option), it)
+                Text(
+                    stringResource(terrain.labelRes),
+                    color = Color.White.copy(alpha = 0.8f),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.W600,
+                    modifier = Modifier.padding(bottom = 6.dp),
+                )
+                Settlement.entries.chunked(COLUMNS).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { settlement ->
+                            val option = Landscape(terrain, settlement)
+                            Option(
+                                label = stringResource(settlement.labelRes),
+                                selected = option == city.landscape.shown,
+                                onClick = { onChoose(option) },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                LandscapeThumbnail(city.scene.copy(landscape = option), it)
+                            }
                         }
+                        // La última fila no se estira: sus miniaturas miden como las demás.
+                        repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
                     }
+                    Spacer(Modifier.height(8.dp))
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
             }
         }
     }
 }
+
+private const val COLUMNS = 3
 
 @Composable
 private fun Option(

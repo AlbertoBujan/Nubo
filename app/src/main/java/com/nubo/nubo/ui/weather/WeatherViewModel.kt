@@ -309,11 +309,11 @@ class WeatherViewModel(
      */
     private fun detectLandscape(location: SavedLocation) {
         val id = location.locationId
-        if (_uiState.value.cities[id]?.landscape?.detected != null) return
+        if (_uiState.value.cities[id]?.landscape?.needsDetection == false) return
 
         viewModelScope.launch {
             val detected = landscapeRepository.detect(location) ?: return@launch
-            changeLandscape(id) { it.copy(detected = detected) }
+            changeLandscape(id) { it.copy(detected = detected, outdated = false) }
         }
     }
 

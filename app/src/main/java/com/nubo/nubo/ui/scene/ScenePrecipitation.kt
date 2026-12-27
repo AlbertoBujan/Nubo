@@ -33,9 +33,10 @@ internal enum class Fall(
 internal val SceneWeather.fall: Fall?
     get() = when (this) {
         SceneWeather.DRIZZLE -> Fall.DRIZZLE
-        SceneWeather.LIGHT_RAIN -> Fall.LIGHT_RAIN
-        SceneWeather.RAIN -> Fall.RAIN
-        SceneWeather.HEAVY_RAIN, SceneWeather.THUNDER -> Fall.HEAVY_RAIN
+        SceneWeather.FREEZING_DRIZZLE -> Fall.DRIZZLE
+        SceneWeather.LIGHT_RAIN, SceneWeather.LIGHT_SHOWERS -> Fall.LIGHT_RAIN
+        SceneWeather.RAIN, SceneWeather.SHOWERS, SceneWeather.FREEZING_RAIN -> Fall.RAIN
+        SceneWeather.HEAVY_RAIN, SceneWeather.HEAVY_SHOWERS, SceneWeather.THUNDER -> Fall.HEAVY_RAIN
         SceneWeather.HAIL -> Fall.HAIL
         SceneWeather.LIGHT_SNOW -> Fall.LIGHT_SNOW
         SceneWeather.SNOW -> Fall.SNOW
@@ -57,7 +58,7 @@ internal fun windSlant(windSpeed: Int?, windDegrees: Int?): Float {
     return -sin(Math.toRadians(degrees.toDouble())).toFloat() * speed * 0.6f
 }
 
-internal fun ScenePen.drawPrecipitation(elapsed: Float, slant: Float) {
+internal fun ScenePen.drawPrecipitation(elapsed: Float) {
     val fall = spec.weather.fall ?: return
     val random = Random(7)
     val reach = height + 40 * dp
@@ -108,6 +109,8 @@ private fun ScenePen.drawFlake(center: Offset, radius: Float, star: Boolean) {
 
 /** Ondas de los charcos en el prado, a los lados. */
 internal fun ScenePen.drawRipples(elapsed: Float) {
+    // Sobre el hielo no hay charcos.
+    if (spec.weather.isFreezing) return
     val ripples = spec.weather.fall?.ripples ?: return
     val random = Random(17)
     repeat(ripples) { index ->

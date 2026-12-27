@@ -12,6 +12,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.nubo.nubo.domain.astro.SunTimes
 import com.nubo.nubo.domain.landscape.Landscape
 import com.nubo.nubo.domain.landscape.LandscapeChoice
+import com.nubo.nubo.domain.landscape.detectedFromPrefs
+import com.nubo.nubo.domain.landscape.detectedToPrefs
 import com.nubo.nubo.domain.model.AirQualityForecast
 import com.nubo.nubo.domain.model.DailyForecast
 import com.nubo.nubo.domain.model.HourlyForecast
@@ -154,19 +156,22 @@ class WeatherStorage(private val context: Context) {
     // no cambia y una versión anterior las sigue leyendo.
     suspend fun loadLandscape(locationId: String): LandscapeChoice =
         store.data.first().let { prefs ->
+            val (detected, outdated) = detectedFromPrefs(prefs[landscapeKey(locationId)])
             LandscapeChoice(
-                detected = Landscape.fromPrefsString(prefs[landscapeKey(locationId)]),
+                detected = detected,
                 manual = Landscape.fromPrefsString(prefs[manualLandscapeKey(locationId)]),
+                outdated = outdated,
             )
         }
 
     suspend fun saveLandscape(locationId: String, choice: LandscapeChoice) {
         store.edit { prefs ->
             listOf(
-                landscapeKey(locationId) to choice.detected,
-                manualLandscapeKey(locationId) to choice.manual,
+                landscapeKey(locationId) to
+                    choice.detected?.let { detectedToPrefs(it, choice.outdated) },
+                manualLandscapeKey(locationId) to choice.manual?.toPrefsString(),
             ).forEach { (key, value) ->
-                if (value == null) prefs.remove(key) else prefs[key] = value.toPrefsString()
+                if (value == null) prefs.remove(key) else prefs[key] = value
             }
         }
     }

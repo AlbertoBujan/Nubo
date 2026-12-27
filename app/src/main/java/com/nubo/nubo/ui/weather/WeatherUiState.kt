@@ -15,9 +15,12 @@ import com.nubo.nubo.domain.weather.WeatherDescription
 import com.nubo.nubo.domain.landscape.LandscapeChoice
 import com.nubo.nubo.domain.weather.SkyCondition
 import com.nubo.nubo.domain.weather.SunPhase
+import com.nubo.nubo.ui.scene.SceneAir
 import com.nubo.nubo.ui.scene.SceneMoon
 import com.nubo.nubo.ui.scene.SceneSpec
 import com.nubo.nubo.ui.scene.SceneWeather
+import com.nubo.nubo.ui.scene.isWindy
+import com.nubo.nubo.ui.scene.windSlant
 import com.nubo.nubo.domain.weather.sunPhaseAt
 import java.time.Duration
 import java.time.LocalDate
@@ -111,14 +114,31 @@ data class CityWeather(
      */
     val sunPhase: SunPhase get() = sunPhaseAt(sunTimes, nowThere)
 
+    /** Polvo en suspensión de la hora en curso, si se sabe. */
+    private val dustNow: Double?
+        get() {
+            val now = nowThere
+            return airQuality.minByOrNull { Duration.between(it.dateTime, now).abs() }
+                // El modelo se acaba antes que la previsión: un dato de otro día no vale.
+                ?.takeIf { Duration.between(it.dateTime, now).abs() <= Duration.ofHours(2) }
+                ?.dust
+        }
+
     /** Lo que decide el dibujo del fondo. */
     val scene: SceneSpec
         get() {
             val phase = sunPhase
+            val weather = SceneWeather.fromSkyCode(skyCode)
+            val hour = closestHour
+            val windy = isWindy(hour?.windSpeed, hour?.windGusts)
             return SceneSpec(
                 landscape = landscape.shown,
                 phase = phase,
-                weather = SceneWeather.fromSkyCode(skyCode),
+                weather = weather,
+                air = SceneAir.of(weather, phase, hour?.temperature, dustNow),
+                windy = windy,
+                // Sin viento fuerte no se nota, y fundiría dos dibujos iguales.
+                windToLeft = windy && windSlant(hour?.windSpeed, hour?.windDirectionDegrees) < 0f,
                 // De día no se ve: sin esto, cambiar de fase fundiría dos dibujos iguales.
                 moon = if (phase == SunPhase.NIGHT) {
                     SceneMoon.of(moonData?.phase, southernSky)

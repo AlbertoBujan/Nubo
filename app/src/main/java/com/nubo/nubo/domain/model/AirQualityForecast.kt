@@ -16,6 +16,8 @@ import kotlin.math.roundToInt
 data class AirQualityForecast(
     val dateTime: LocalDateTime,
     val europeanAqi: Int,
+    /** Polvo del desierto en µg/m³. Falta en las cachés antiguas. */
+    val dust: Double? = null,
 ) {
     companion object {
 
@@ -30,11 +32,13 @@ data class AirQualityForecast(
             val time = hourly.optJSONArray("time") ?: return emptyList()
             val aqi = hourly.optJSONArray("european_aqi") ?: return emptyList()
 
+            val dust = hourly.optJSONArray("dust")
+
             val samples = mutableListOf<AirQualityForecast>()
             for (i in 0 until time.length()) {
                 val date = HourlyForecast.parseLocalDateTime(time.optString(i)) ?: continue
                 if (i >= aqi.length() || aqi.isNull(i)) continue
-                samples += AirQualityForecast(date, aqi.optDouble(i).roundToInt())
+                samples += AirQualityForecast(date, aqi.optDouble(i).roundToInt(), dust?.optDoubleOrNull(i))
             }
             return samples
         }

@@ -32,10 +32,14 @@ internal fun ScenePen.drawSkyGradient() {
 /** Lo que hay en el cielo, de lo más lejano a lo más cercano. */
 internal fun ScenePen.drawSky(elapsed: Float) {
     val night = spec.phase == SunPhase.NIGHT
-    if (spec.weather == SceneWeather.FOG) {
+    if (spec.weather.isFog) {
         // Un disco pálido sin rayos ni halo: se adivina detrás de la niebla.
-        val center = if (night) fromTop(0.85f, 134f) else sunCenter()
-        scope.drawCircle(lerp(light.sky.first(), CREAM, 0.38f), 23 * dp, center)
+        // La luna conserva su fase, y la nueva no alumbra lo bastante para verse.
+        val pale = lerp(light.sky.first(), CREAM, 0.38f)
+        when {
+            !night -> scope.drawCircle(pale, 23 * dp, sunCenter())
+            spec.moon != SceneMoon.NEW -> scope.drawPath(litMoon(fromTop(0.85f, 134f), 23 * dp), pale)
+        }
         return
     }
     if (!spec.weather.overcast) {
@@ -43,12 +47,18 @@ internal fun ScenePen.drawSky(elapsed: Float) {
             drawStars(elapsed)
             drawMoon()
         } else {
-            drawSun(sunCenter(), elapsed)
+            if (spec.air == SceneAir.DUST) drawVeiledSun() else drawSun(sunCenter(), elapsed)
         }
     }
     if (spec.weather == SceneWeather.DRIZZLE && !night) drawRainbow()
-    if (!night && spec.weather.gloom < 0.6f) drawBirds(elapsed)
-    if (spec.weather.overcast) drawCloudBank(elapsed) else drawLooseClouds(elapsed)
+    // Con calima o temporal los pájaros no salen.
+    if (!night && spec.weather.gloom < 0.6f && spec.air != SceneAir.DUST && !spec.windy) drawBirds(elapsed)
+    when {
+        spec.weather.overcast -> drawCloudBank(elapsed)
+        // El claro queda a la derecha, donde están el sol y la luna.
+        spec.weather.isShower -> drawCloudBank(elapsed, until = 0.6f)
+        else -> drawLooseClouds(elapsed)
+    }
 }
 
 /** Bajo y a un lado al salir y al ponerse; alto a mediodía. */
@@ -67,8 +77,10 @@ private fun ScenePen.drawSun(center: Offset, elapsed: Float) = with(scope) {
         SunPhase.SUNSET -> Color(0xFFFFB45E)
         else -> SUN
     }
-    val radius = 25 * dp
-    val breath = 1f + 0.03f * sin(cycleAngle(elapsed, 120))
+    // Con mucho calor, un sol mayor y que late más.
+    val hot = spec.air == SceneAir.HEAT
+    val radius = (if (hot) 29 else 25) * dp
+    val breath = 1f + (if (hot) 0.07f else 0.03f) * sin(cycleAngle(elapsed, 120))
     // Halos planos, con borde, en vez de un resplandor difuso: es lo que hace
     // que se lea como dibujo.
     drawCircle(color.copy(alpha = 0.14f), radius * 2.1f * breath, center)
@@ -90,6 +102,13 @@ private fun ScenePen.drawSun(center: Offset, elapsed: Float) = with(scope) {
     }
     drawCircle(color, radius, center)
     drawCircle(light.ink, radius, center, style = outline)
+}
+
+/** Sol a través del polvo: un disco apagado, sin rayos. */
+private fun ScenePen.drawVeiledSun() = with(scope) {
+    val color = lerp(light.sky.last(), Color(0xFFFFE2A8), 0.62f)
+    drawCircle(color.copy(alpha = 0.22f), 38 * dp, sunCenter())
+    drawCircle(color, 23 * dp, sunCenter())
 }
 
 private fun ScenePen.drawMoon() = with(scope) {
@@ -182,7 +201,7 @@ private fun ScenePen.drawLooseClouds(elapsed: Float) {
  * Pasa por detrás del nombre de la ciudad, que es blanco: por eso es de un azul
  * medio y no crema, y su contorno es tenue.
  */
-private fun ScenePen.drawCloudBank(elapsed: Float) {
+private fun ScenePen.drawCloudBank(elapsed: Float, until: Float = 2f) {
     val base = lerp(light.sky.first(), Color.White, 0.12f)
     // De noche el cielo ya es casi negro: más oscuras, las nubes no se verían.
     val front = if (spec.phase == SunPhase.NIGHT) {
@@ -191,9 +210,11 @@ private fun ScenePen.drawCloudBank(elapsed: Float) {
         lerp(light.sky.first(), Color.Black, 0.10f + 0.12f * spec.weather.gloom)
     }
     for ((x, y, scale) in CLOUD_BANK_BACK) {
+        if (x > until) continue
         drawCloud(Offset(x * width, topInset + y * dp) + Offset(sway(elapsed, 9, 7f, x * 9), 0f), scale, base, 0.25f, raw = true)
     }
     for ((x, y, scale) in CLOUD_BANK_FRONT) {
+        if (x > until) continue
         drawCloud(Offset(x * width, topInset + y * dp) + Offset(sway(elapsed, 12, 9f, x * 7), 0f), scale, front, 0.3f, raw = true)
     }
 }

@@ -25,12 +25,12 @@ El fondo es una ilustración que cambia con el lugar, la hora y el tiempo que ha
   </tr>
 </table>
 
-- **Nueve paisajes:** costa, montaña o interior, con ciudad, pueblo o lugar aislado. Nubo elige el que le toca a cada sitio.
+- **Quince paisajes:** costa, montaña o interior, con metrópolis, ciudad, ciudad pequeña, pueblo o lugar aislado. Nubo elige el que le toca a cada sitio.
 - **La hora de allí:** amanecer, día, atardecer y noche, con la fase de la luna.
-- **El tiempo de allí:** varias intensidades de lluvia y de nieve, niebla, tormenta y granizo.
+- **El tiempo de allí:** varias intensidades de lluvia y de nieve, niebla, tormenta, granizo, hielo, viento fuerte, calima, calor y escarcha.
 
 <p align="center">
-  <img src="assets/capturas/selector.webp" width="240" alt="Selector de paisaje con las nueve opciones"/>
+  <img src="assets/capturas/selector.webp" width="240" alt="Selector de paisaje con sus opciones"/>
 </p>
 
 ¿No te cuadra el paisaje? En **Ajustes → Aspecto** puedes elegir otro para cada ciudad o volver al fondo clásico, un degradado del cielo.

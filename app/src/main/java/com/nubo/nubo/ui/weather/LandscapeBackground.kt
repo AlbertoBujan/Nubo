@@ -25,10 +25,12 @@ internal fun LandscapeBackground(
     /** Desplazamiento vertical de la página de una ciudad, en píxeles. */
     scrollOf: (String) -> Int,
 ) {
-    // Llueve o nieva en alguna de las ciudades que asoman: hace falta el reloj rápido.
+    // Llueve, nieva o sopla fuerte en alguna de las ciudades que asoman.
     val falling by remember(state) {
         derivedStateOf {
-            state.pageSpan(position()).pages.any { state.sceneAt(it).weather.isFalling }
+            state.pageSpan(position()).pages.any { page ->
+                state.sceneAt(page).let { it.weather.isFalling || it.windy }
+            }
         }
     }
     val visiblePages by remember(state) { derivedStateOf { state.pageSpan(position()).pages } }

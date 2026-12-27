@@ -4,9 +4,9 @@ package com.nubo.nubo.domain.landscape
 enum class Terrain { COAST, MOUNTAIN, INLAND }
 
 /** Lo que hay en el sitio: decide el primer plano. */
-enum class Settlement { CITY, VILLAGE, WILD }
+enum class Settlement { METROPOLIS, CITY, TOWN, VILLAGE, WILD }
 
-/** Un paisaje. Los dos ejes son independientes, así que salen nueve. */
+/** Un paisaje. Los dos ejes son independientes, así que salen quince. */
 data class Landscape(val terrain: Terrain, val settlement: Settlement) {
 
     /** Se guardan los nombres, no las posiciones, para poder añadir en medio. */
@@ -31,9 +31,31 @@ data class Landscape(val terrain: Terrain, val settlement: Settlement) {
 data class LandscapeChoice(
     val detected: Landscape? = null,
     val manual: Landscape? = null,
+    /**
+     * Si lo detectado es de cuando solo había un tamaño de ciudad.
+     *
+     * Vale mientras tanto, pero hay que volver a preguntar.
+     */
+    val outdated: Boolean = false,
 ) {
+    val needsDetection: Boolean get() = detected == null || outdated
+
     val shown: Landscape get() = manual ?: detected ?: Landscape.DEFAULT
 }
+
+/** Lo detectado se guarda con su versión, para saber de qué reglas salió. */
+fun detectedToPrefs(landscape: Landscape, outdated: Boolean): String =
+    landscape.toPrefsString() + if (outdated) "" else DETECTION_VERSION
+
+/** Lo contrario de [detectedToPrefs]: el paisaje y si se ha quedado viejo. */
+fun detectedFromPrefs(raw: String?): Pair<Landscape?, Boolean> {
+    val current = raw?.endsWith(DETECTION_VERSION) == true
+    val landscape = Landscape.fromPrefsString(raw?.removeSuffix(DETECTION_VERSION))
+    // Los tamaños nuevos solo parten las ciudades; un pueblo sigue siendo pueblo.
+    return landscape to (!current && landscape?.settlement == Settlement.CITY)
+}
+
+private const val DETECTION_VERSION = "/2"
 
 /** Lo que se sabe de un sitio; todo puede faltar. */
 data class PlaceFacts(
@@ -54,7 +76,9 @@ fun classifyLandscape(facts: PlaceFacts, seaNearby: Boolean): Landscape {
     val code = facts.featureCode
     val population = facts.population ?: 0
     val settlement = when {
+        population >= METROPOLIS_POPULATION -> Settlement.METROPOLIS
         population >= CITY_POPULATION -> Settlement.CITY
+        population >= TOWN_POPULATION -> Settlement.TOWN
         population > 0 -> Settlement.VILLAGE
         code == null -> Settlement.VILLAGE
         // Capitales y barrios de ciudad vienen a veces sin habitantes.
@@ -66,4 +90,6 @@ fun classifyLandscape(facts: PlaceFacts, seaNearby: Boolean): Landscape {
 }
 
 internal const val MOUNTAIN_METRES = 1000.0
-internal const val CITY_POPULATION = 50_000
+internal const val TOWN_POPULATION = 50_000
+internal const val CITY_POPULATION = 300_000
+internal const val METROPOLIS_POPULATION = 1_500_000

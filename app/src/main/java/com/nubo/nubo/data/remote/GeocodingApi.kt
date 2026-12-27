@@ -81,7 +81,8 @@ class GeocodingApi(private val http: HttpClient = HttpClient()) {
         fun factsOf(item: JSONObject) = PlaceFacts(
             featureCode = item.optString("feature_code").takeIf { it.isNotBlank() },
             population = item.optInt("population").takeIf { it > 0 },
-            elevation = item.optDouble("elevation").takeIf { !it.isNaN() },
+            // Sin dato, el buscador pone -9999.
+            elevation = item.optDouble("elevation").takeIf { it > -1000 },
         )
 
         fun nearestFacts(results: JSONArray?, lat: Double?, lon: Double?): PlaceFacts {

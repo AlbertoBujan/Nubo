@@ -62,7 +62,7 @@ class OpenMeteoApi(private val http: HttpClient = HttpClient()) {
         const val HOURLY_FIELDS =
             "temperature_2m,relative_humidity_2m,precipitation_probability," +
                 "weather_code,wind_speed_10m,wind_direction_10m,is_day,dew_point_2m," +
-                "apparent_temperature,uv_index"
+                "apparent_temperature,uv_index,wind_gusts_10m"
 
         // Los cuatro últimos alimentan el desplegable de cada día. Cubren los
         // siete días y viajan en esta misma petición: el resumen diario sí

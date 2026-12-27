@@ -12,8 +12,9 @@ class LandscapeTest {
 
     @Test
     fun `sitios conocidos`() {
-        assertEquals(Terrain.INLAND to Settlement.CITY, classify("PPLC", 3_255_944, 665.0, false)) // Madrid
-        assertEquals(Terrain.COAST to Settlement.CITY, classify("PPLA3", 70_450, 30.0, true)) // Benidorm
+        assertEquals(Terrain.INLAND to Settlement.METROPOLIS, classify("PPLC", 3_255_944, 665.0, false)) // Madrid
+        assertEquals(Terrain.COAST to Settlement.TOWN, classify("PPLA3", 70_450, 30.0, true)) // Benidorm
+        assertEquals(Terrain.COAST to Settlement.CITY, classify("PPLA", 653_833, 14.0, true)) // Boston
         assertEquals(Terrain.COAST to Settlement.VILLAGE, classify("PPLA3", 5_078, 27.0, true)) // Cudillero
         assertEquals(Terrain.MOUNTAIN to Settlement.VILLAGE, classify("PPLA3", 2_231, 1140.0, false)) // Benasque
     }
@@ -37,6 +38,19 @@ class LandscapeTest {
         assertEquals(manual, LandscapeChoice(detected, manual).shown)
         assertEquals(detected, LandscapeChoice(detected, null).shown)
         assertEquals(Landscape.DEFAULT, LandscapeChoice().shown)
+    }
+
+    @Test
+    fun `una ciudad detectada con las reglas viejas se vuelve a preguntar`() {
+        // Entonces solo había un tamaño de ciudad.
+        assertEquals(Landscape(Terrain.COAST, Settlement.CITY) to true, detectedFromPrefs("COAST/CITY"))
+        assertEquals(Landscape(Terrain.COAST, Settlement.VILLAGE) to false, detectedFromPrefs("COAST/VILLAGE"))
+        assertEquals(null to false, detectedFromPrefs(null))
+
+        val city = Landscape(Terrain.INLAND, Settlement.CITY)
+        assertEquals(city to false, detectedFromPrefs(detectedToPrefs(city, outdated = false)))
+        // Elegir a mano antes de volver a preguntar no la da por buena.
+        assertEquals(city to true, detectedFromPrefs(detectedToPrefs(city, outdated = true)))
     }
 
     @Test

@@ -32,9 +32,14 @@ internal class ScenePen(
     val topInset: Float,
     /** Cuánto ha crecido el texto con la letra del sistema. */
     val text: HeaderText = HeaderText(),
+    /** Inclinación de lo que cae. Ver [windSlant]. */
+    val slant: Float = 0f,
 ) {
     val dp = scope.density
     val spec get() = light.spec
+
+    /** 1 si el viento va a la derecha y -1 si va a la izquierda. */
+    val windward = if (spec.windToLeft) -1f else 1f
     val horizon = topInset + text.horizonDp * dp
 
     /** Dp libres desde cada borde hasta el texto del centro. */
@@ -63,7 +68,7 @@ internal class ScenePen(
         scope.drawPath(
             path,
             androidx.compose.ui.graphics.lerp(
-                light.ink, light.sky.last(), light.spec.weather.haze * distance,
+                light.ink, light.sky.last(), light.inkFade(distance),
             ).copy(alpha = alpha),
             style = outline,
         )

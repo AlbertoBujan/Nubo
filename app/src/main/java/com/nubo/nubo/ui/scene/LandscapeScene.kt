@@ -40,7 +40,7 @@ class SceneClock internal constructor() {
  *
  * El paisaje va a pocos fotogramas a propósito: ahorra batería y da aire de
  * animación dibujada. Lo que cae sí necesita ir fluido, y por eso el reloj rápido
- * solo corre cuando [falling] dice que hay algo cayendo.
+ * solo corre cuando [falling] dice que hay algo cayendo o que sopla fuerte.
  */
 @Composable
 fun rememberSceneClock(falling: Boolean): SceneClock {
@@ -130,7 +130,7 @@ private fun SceneLayers(
     // con el reloj, ni al desplazar la página.
     val full = Modifier.fillMaxSize()
     Box(full) {
-        Canvas(full) { ScenePen(this, light, size.width, size.height, topInset, text).drawSkyGradient() }
+        Canvas(full) { ScenePen(this, light, size.width, size.height, topInset, text, slant).drawSkyGradient() }
 
         // El paisaje sube con la página hasta esconderse tras la barra: si se
         // quedara quieto, las tarjetas pasarían por encima del sol y las casas.
@@ -141,33 +141,42 @@ private fun SceneLayers(
             },
         ) {
             Canvas(full.graphicsLayer()) {
-                ScenePen(this, light, size.width, size.height, topInset, text).drawSky(slow.floatValue)
+                ScenePen(this, light, size.width, size.height, topInset, text, slant).drawSky(slow.floatValue)
             }
             Canvas(full.graphicsLayer()) {
-                with(ScenePen(this, light, size.width, size.height, topInset, text)) {
+                with(ScenePen(this, light, size.width, size.height, topInset, text, slant)) {
                     drawTerrain()
                     drawBuildings()
                 }
             }
             Canvas(full.graphicsLayer()) {
-                with(ScenePen(this, light, size.width, size.height, topInset, text)) {
+                with(ScenePen(this, light, size.width, size.height, topInset, text, slant)) {
                     drawForeground(slow.floatValue)
-                    if (spec.weather == SceneWeather.FOG) drawFog(slow.floatValue)
+                    drawHeatShimmer(slow.floatValue)
+                    drawFrostSparkles(slow.floatValue)
+                    if (spec.weather.isFog) drawFog(slow.floatValue)
                     drawRipples(slow.floatValue)
                 }
+            }
+        }
+
+        // El viento cruza rápido: va en la capa fluida, aunque no llueva.
+        if (spec.windy) {
+            Canvas(full.graphicsLayer { translationY = -min(scroll().toFloat(), size.height) }) {
+                ScenePen(this, light, size.width, size.height, topInset, text, slant).drawWind(fast.floatValue)
             }
         }
 
         if (spec.weather.fall != null) {
             Canvas(full.graphicsLayer()) {
                 val now = fast.floatValue
-                with(ScenePen(this, light, size.width, size.height, topInset, text)) {
+                with(ScenePen(this, light, size.width, size.height, topInset, text, slant)) {
                     if (spec.weather.isStorm) {
                         val moment = now % FLASH_CYCLE_SECONDS
                         val strike = flashes.indexOfLast { it <= moment }
                         drawLightning(flashAlphaAt(moment, flashes), strike)
                     }
-                    drawPrecipitation(now, slant)
+                    drawPrecipitation(now)
                 }
             }
         }
@@ -191,7 +200,7 @@ fun LandscapeThumbnail(spec: SceneSpec, modifier: Modifier = Modifier) {
                     drawTerrain()
                     drawBuildings()
                     drawForeground(THUMBNAIL_MOMENT)
-                    if (spec.weather == SceneWeather.FOG) drawFog(THUMBNAIL_MOMENT)
+                    if (spec.weather.isFog) drawFog(THUMBNAIL_MOMENT)
                 }
             }
         }

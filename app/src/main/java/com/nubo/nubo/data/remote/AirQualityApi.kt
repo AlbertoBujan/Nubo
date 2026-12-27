@@ -22,7 +22,7 @@ class AirQualityApi(private val http: HttpClient = HttpClient()) {
             append(BASE_URL)
             append("?latitude=").append(lat)
             append("&longitude=").append(lon)
-            append("&hourly=european_aqi")
+            append("&hourly=european_aqi,dust")
             append("&forecast_days=").append(FORECAST_DAYS)
             append("&timezone=auto")
         }

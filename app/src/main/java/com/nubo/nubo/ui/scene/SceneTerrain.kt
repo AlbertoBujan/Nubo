@@ -35,7 +35,13 @@ private fun ScenePen.drawMeadows() {
         SceneWeather.SNOW, SceneWeather.HEAVY_SNOW -> SNOWY_MEADOW
         // La débil aún deja ver la hierba.
         SceneWeather.LIGHT_SNOW -> grass.zip(SNOWY_MEADOW) { a, b -> lerp(a, b, 0.4f) }
-        else -> grass
+        else -> when {
+            spec.frosted -> grass.zip(SNOWY_MEADOW) { a, b -> lerp(a, b, 0.5f) }
+            spec.weather.isFreezing -> grass.zip(SNOWY_MEADOW) { a, b -> lerp(a, b, 0.25f) }
+            // Con calor o calima, hierba agostada.
+            spec.air == SceneAir.HEAT || spec.air == SceneAir.DUST -> grass.zip(PARCHED) { a, b -> lerp(a, b, 0.55f) }
+            else -> grass
+        }
     }
 
     val first = ridge(ground)
@@ -70,6 +76,7 @@ private fun ScenePen.drawMeadows() {
         ),
     )
     ink(second)
+    drawIcePatches()
 }
 
 // ── Montaña ─────────────────────────────────────────────────────────────────
@@ -168,7 +175,7 @@ private fun ScenePen.drawCoast() {
         SunPhase.SUNSET -> 0.745f
         else -> null
     }
-    if (sunX != null && !spec.weather.overcast && spec.weather != SceneWeather.FOG) {
+    if (sunX != null && !spec.weather.overcast && !spec.weather.isFog) {
         for (step in 0 until 6) {
             val half = (17f - step * 2f) * dp
             val center = at(sunX, SEA_TOP + 6 + step * 7f) + Offset((if (step % 2 == 0) 4 else -4) * dp, 0f)
@@ -265,11 +272,12 @@ private val DRY_MEADOW = listOf(
 private val SNOWY_MEADOW = listOf(
     Color(0xFFA9C2D3), Color(0xFF7FA0B8), Color(0xFF547A96),
 )
+private val PARCHED = listOf(Color(0xFFD9B45F), Color(0xFFB59450), Color(0xFF7D6A42))
 private val SNOW = Color(0xFFF3F4F2)
 private val SNOW_SHADE = Color(0xFFB9BFD6)
 private val SAND = Color(0xFFEBCB95)
 private val SEA_FAR = Color(0xFF2A7A98)
-private val SEA_NEAR = Color(0xFF256E8C)
+private val SEA_NEAR = Color(0xFF216683)
 private val CLIFF = Color(0xFFB98A6E)
 private val CLIFF_SHADE = Color(0xFF7D6680)
 private val FIELD = Color(0xFFE0B862)

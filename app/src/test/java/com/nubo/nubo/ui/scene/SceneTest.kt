@@ -30,9 +30,10 @@ class SceneWeatherTest {
             null to SceneWeather.CLEAR, "abc" to SceneWeather.CLEAR,
             "0" to SceneWeather.CLEAR, "1n" to SceneWeather.CLEAR, "2" to SceneWeather.PARTLY,
             "3" to SceneWeather.CLOUDY, "45" to SceneWeather.FOG, "51" to SceneWeather.DRIZZLE,
-            "61n" to SceneWeather.LIGHT_RAIN, "80" to SceneWeather.LIGHT_RAIN, "63" to SceneWeather.RAIN,
-            "81" to SceneWeather.RAIN, "65" to SceneWeather.HEAVY_RAIN,
-            "82" to SceneWeather.HEAVY_RAIN, "71" to SceneWeather.LIGHT_SNOW,
+            "61n" to SceneWeather.LIGHT_RAIN, "80" to SceneWeather.LIGHT_SHOWERS, "48" to SceneWeather.ICY_FOG,
+            "57" to SceneWeather.FREEZING_DRIZZLE, "66" to SceneWeather.FREEZING_RAIN, "67n" to SceneWeather.FREEZING_RAIN, "63" to SceneWeather.RAIN,
+            "81" to SceneWeather.SHOWERS, "65" to SceneWeather.HEAVY_RAIN,
+            "82" to SceneWeather.HEAVY_SHOWERS, "71" to SceneWeather.LIGHT_SNOW,
             "77" to SceneWeather.LIGHT_SNOW, "85" to SceneWeather.LIGHT_SNOW, "73" to SceneWeather.SNOW,
             "75" to SceneWeather.HEAVY_SNOW, "86" to SceneWeather.HEAVY_SNOW,
             "95" to SceneWeather.THUNDER, "96" to SceneWeather.HAIL, "99n" to SceneWeather.HAIL,
@@ -47,6 +48,32 @@ class SceneWeatherTest {
             assertTrue("$weaker y $stronger", weaker.count < stronger.count && weaker.speed < stronger.speed)
         }
         assertTrue(Fall.HEAVY_SNOW.speed < Fall.DRIZZLE.speed)
+    }
+
+    @Test
+    fun `calima, calor y escarcha salen solo cuando toca`() {
+        fun air(weather: SceneWeather, temperature: Int?, dust: Double? = null, phase: SunPhase = SunPhase.DAY) =
+            SceneAir.of(weather, phase, temperature, dust)
+
+        assertEquals(SceneAir.NORMAL, air(SceneWeather.CLEAR, 20, 30.0))
+        assertEquals(SceneAir.DUST, air(SceneWeather.CLEAR, 38, 150.0))
+        assertEquals(SceneAir.DUST, air(SceneWeather.CLOUDY, 20, 150.0))
+        assertEquals(SceneAir.HEAT, air(SceneWeather.PARTLY, 35))
+        assertEquals(SceneAir.NORMAL, air(SceneWeather.CLEAR, 36, phase = SunPhase.NIGHT))
+        assertEquals(SceneAir.FROST, air(SceneWeather.CLEAR, 0, phase = SunPhase.NIGHT))
+        assertEquals(SceneAir.NORMAL, air(SceneWeather.CLOUDY, -5))
+        // Con lluvia, nieve o niebla manda eso, y sin datos no se inventa nada.
+        listOf(SceneWeather.RAIN, SceneWeather.SNOW, SceneWeather.FOG).forEach {
+            assertEquals(SceneAir.NORMAL, air(it, -5, 300.0))
+        }
+        assertEquals(SceneAir.NORMAL, air(SceneWeather.CLEAR, null, null))
+    }
+
+    @Test
+    fun `el viento fuerte cuenta por media o por rachas`() {
+        assertTrue(isWindy(40, null))
+        assertTrue(isWindy(25, 60))
+        assertTrue(!isWindy(39, 59) && !isWindy(null, null))
     }
 
     @Test
@@ -93,24 +120,51 @@ class SceneContrastTest {
         Zone("máxima y mínima", 219, 235, 60, 0.6f),
     )
 
+    /** Cada tiempo, más lo que el aire y el viento añaden a un cielo abierto. */
+    private val skies = SceneWeather.entries.map { SceneSpec(weather = it) } +
+        listOf(SceneWeather.CLEAR, SceneWeather.PARTLY).flatMap { weather ->
+            SceneAir.entries.drop(1).map { SceneSpec(weather = weather, air = it) }
+        } + SceneSpec(windy = true) + SceneSpec(weather = SceneWeather.RAIN, windy = true) +
+        SceneSpec(windy = true, windToLeft = true) + SceneSpec(weather = SceneWeather.CLOUDY, air = SceneAir.DUST)
+
     @Test
     fun `la cabecera se lee en todas las combinaciones`() {
         val worst = zones.associate { it.name to (99.0 to "") }.toMutableMap()
         // Móvil normal, letra al 130 % y la interfaz al máximo en un móvil estrecho.
-        for ((widthDp, textScale) in listOf(411 to 1f, 411 to 1.3f, 360 to 1.15f, 248 to 1f))
-        for (terrain in Terrain.entries) for (settlement in Settlement.entries)
-            for (phase in SunPhase.entries) for (weather in SceneWeather.entries) {
-                val spec = SceneSpec(Landscape(terrain, settlement), phase, weather)
-                val image = render(spec, widthDp, textScale)
-                for (zone in zones) {
-                    val contrast = contrast(image, zone, textScale)
-                    if (contrast < worst.getValue(zone.name).first) {
-                        worst[zone.name] = contrast to "$widthDp dp, letra $textScale, $spec"
+        for ((widthDp, textScale) in listOf(411 to 1f, 411 to 1.3f, 360 to 1.15f, 248 to 1f)) {
+            // Las cuatro fases en el móvil normal; en los demás, de día, que es
+            // siempre el peor caso porque el fondo es más claro.
+            val phases = if (widthDp == 411 && textScale == 1f) SunPhase.entries else listOf(SunPhase.DAY)
+            for (terrain in Terrain.entries) for (settlement in Settlement.entries)
+                for (phase in phases) for (sky in skies) {
+                    val spec = sky.copy(landscape = Landscape(terrain, settlement), phase = phase)
+                    val image = render(spec, widthDp, textScale)
+                    for (zone in zones) {
+                        val contrast = contrast(image, zone, textScale)
+                        if (contrast < worst.getValue(zone.name).first) {
+                            worst[zone.name] = contrast to "$widthDp dp, letra $textScale, $spec"
+                        }
                     }
                 }
-            }
+        }
         println("PEOR CONTRASTE $worst")
         worst.forEach { (zone, value) -> assertTrue("$zone: $value", value.first >= MIN_CONTRAST) }
+    }
+
+    @Test
+    fun `la luna conserva su fase tambien con niebla`() {
+        val landscape = Landscape(Terrain.COAST, Settlement.WILD)
+        for (weather in listOf(SceneWeather.CLEAR, SceneWeather.FOG)) {
+            fun brightness(moon: SceneMoon, sideDp: Int): Double {
+                val image = render(SceneSpec(landscape, SunPhase.NIGHT, weather, moon), 411, 1f)
+                val pixel = image.getPixel(((411 * 0.85f + sideDp) * SCALE).toInt(), (134 * SCALE).toInt())
+                return luminance(listOf(pixel shr 16 and 255, pixel shr 8 and 255, pixel and 255).map { it / 255.0 })
+            }
+            val dark = brightness(SceneMoon.NEW, 0)
+            assertTrue("$weather llena", brightness(SceneMoon.FULL, 0) > dark * 2)
+            assertTrue("$weather creciente", brightness(SceneMoon.LIT_RIGHT, 14) > brightness(SceneMoon.LIT_RIGHT, -14) * 2)
+            assertTrue("$weather menguante", brightness(SceneMoon.LIT_LEFT, -14) > brightness(SceneMoon.LIT_LEFT, 14) * 2)
+        }
     }
 
     private fun render(spec: SceneSpec, widthDp: Int, textScale: Float): Bitmap {
@@ -123,7 +177,10 @@ class SceneContrastTest {
                 drawTerrain()
                 drawBuildings()
                 drawForeground(2f)
-                if (spec.weather == SceneWeather.FOG) drawFog(2f)
+                drawHeatShimmer(2f)
+                drawFrostSparkles(2f)
+                if (spec.weather.isFog) drawFog(2f)
+                drawWind(2f)
             }
         }
         return bitmap

@@ -18,7 +18,13 @@ enum class SceneWeather(
     PARTLY(0.18f),
     CLOUDY(0.55f),
     FOG(0.5f, haze = 0.8f),
+    ICY_FOG(0.5f, haze = 0.8f),
     DRIZZLE(0.45f),
+    FREEZING_DRIZZLE(0.5f),
+    LIGHT_SHOWERS(0.3f),
+    SHOWERS(0.42f),
+    HEAVY_SHOWERS(0.58f),
+    FREEZING_RAIN(0.65f),
     LIGHT_RAIN(0.55f),
     RAIN(0.68f),
     HEAVY_RAIN(0.85f, haze = 0.08f),
@@ -30,7 +36,16 @@ enum class SceneWeather(
     ;
 
     /** Si las nubes cubren el cielo y tapan sol, luna y estrellas. */
-    val overcast: Boolean get() = this != CLEAR && this != PARTLY && this != FOG
+    val overcast: Boolean get() = this != CLEAR && this != PARTLY && !isFog && !isShower
+
+    val isFog: Boolean get() = this == FOG || this == ICY_FOG
+
+    /** Chubascos: llueve, pero con un claro entre las nubes. */
+    val isShower: Boolean
+        get() = this == LIGHT_SHOWERS || this == SHOWERS || this == HEAVY_SHOWERS
+
+    /** Lluvia o llovizna que se hiela al caer. */
+    val isFreezing: Boolean get() = this == FREEZING_DRIZZLE || this == FREEZING_RAIN
 
     val isSnow: Boolean get() = this == LIGHT_SNOW || this == SNOW || this == HEAVY_SNOW
 
@@ -44,11 +59,15 @@ enum class SceneWeather(
                 // El 1 es «poco nuboso»: sigue siendo un día de sol.
                 WeatherCodeGroup.PARTLY_CLOUDY -> if (numeric <= 1) CLEAR else PARTLY
                 WeatherCodeGroup.CLOUDY -> CLOUDY
-                WeatherCodeGroup.FOG -> FOG
-                WeatherCodeGroup.DRIZZLE -> DRIZZLE
+                WeatherCodeGroup.FOG -> if (numeric == 48) ICY_FOG else FOG
+                WeatherCodeGroup.DRIZZLE -> if (numeric >= 56) FREEZING_DRIZZLE else DRIZZLE
                 WeatherCodeGroup.RAIN -> when (numeric) {
-                    61, 66, 80 -> LIGHT_RAIN
-                    65, 67, 82 -> HEAVY_RAIN
+                    61 -> LIGHT_RAIN
+                    65 -> HEAVY_RAIN
+                    66, 67 -> FREEZING_RAIN
+                    80 -> LIGHT_SHOWERS
+                    81 -> SHOWERS
+                    82 -> HEAVY_SHOWERS
                     else -> RAIN
                 }
                 WeatherCodeGroup.SNOW -> when (numeric) {
@@ -61,6 +80,33 @@ enum class SceneWeather(
         }
     }
 }
+
+/** Lo que tiene el aire además del tiempo que hace. */
+enum class SceneAir {
+    NORMAL, DUST, HEAT, FROST;
+
+    companion object {
+        /** De más a menos raro; solo sale uno. [dust] en µg/m³. */
+        fun of(weather: SceneWeather, phase: SunPhase, temperature: Int?, dust: Double?): SceneAir {
+            // Lloviendo o con niebla ya hay bastante que contar.
+            if (weather.isFalling || weather.isFog) return NORMAL
+            val open = weather == SceneWeather.CLEAR || weather == SceneWeather.PARTLY
+            return when {
+                (dust ?: 0.0) >= DUST_LIMIT -> DUST
+                open && phase == SunPhase.DAY && temperature != null && temperature >= HEAT_LIMIT -> HEAT
+                open && temperature != null && temperature <= 0 -> FROST
+                else -> NORMAL
+            }
+        }
+
+        /** Por encima, el polvo ya se nota en el color del cielo. */
+        private const val DUST_LIMIT = 100.0
+        private const val HEAT_LIMIT = 35
+    }
+}
+
+/** Viento fuerte: fuerza 6 sostenida, o rachas que se notan aunque la media no llegue. */
+fun isWindy(speed: Int?, gusts: Int?): Boolean = (speed ?: 0) >= 40 || (gusts ?: 0) >= 60
 
 /** La luna del fondo, en cuatro fases: a este tamaño más matices no se distinguen. */
 enum class SceneMoon {
@@ -85,7 +131,17 @@ data class SceneSpec(
     val phase: SunPhase = SunPhase.DAY,
     val weather: SceneWeather = SceneWeather.CLEAR,
     val moon: SceneMoon = SceneMoon.FULL,
-)
+    val air: SceneAir = SceneAir.NORMAL,
+    val windy: Boolean = false,
+    /**
+     * Hacia dónde dobla las cosas el viento fuerte. Va aquí para que, si rola, se
+     * funda un dibujo con otro en vez de saltar los árboles de lado.
+     */
+    val windToLeft: Boolean = false,
+) {
+    /** Escarcha en la hierba y los árboles, sin haber nevado. */
+    val frosted: Boolean get() = air == SceneAir.FROST || weather == SceneWeather.ICY_FOG
+}
 
 /**
  * La luz de una escena.
@@ -95,9 +151,11 @@ data class SceneSpec(
  */
 class SceneLight(val spec: SceneSpec) {
     private val gloom = spec.weather.gloom
+    private val dusty = spec.air == SceneAir.DUST
+    private val haze = if (dusty) DUST_HAZE else spec.weather.haze
 
     /** Cielo de arriba abajo, hasta el horizonte. */
-    val sky: List<Color> = if (spec.weather == SceneWeather.FOG) {
+    val sky: List<Color> = if (spec.weather.isFog) {
         // Con niebla no hay degradado: todo es del mismo tono, y no muy claro
         // porque lo lejano se funde con él justo detrás del texto.
         when (spec.phase) {
@@ -113,7 +171,15 @@ class SceneLight(val spec: SceneSpec) {
             SunPhase.SUNSET -> SUNSET_SKY to SUNSET_GREY
             SunPhase.NIGHT -> NIGHT_SKY to NIGHT_GREY
         }
-        clear.zip(grey) { a, b -> lerp(a, b, gloom) }
+        val open = clear.zip(grey) { a, b -> lerp(a, b, gloom) }
+        when (spec.air) {
+            // La calima tiñe todo de ocre; de noche apenas se nota.
+            SceneAir.DUST -> open.zip(DUST_SKY) { a, b ->
+                lerp(a, b, if (spec.phase == SunPhase.NIGHT) 0.2f else 0.85f)
+            }
+            SceneAir.HEAT -> open.zip(DUST_SKY) { a, b -> lerp(a, b, 0.22f) }
+            else -> open
+        }
     }
 
     private val ambient = when (spec.phase) {
@@ -141,11 +207,14 @@ class SceneLight(val spec: SceneSpec) {
         val lit = Color(
             channel(color.red, ambient.first),
             channel(color.green, ambient.second),
-            channel(color.blue, ambient.third),
+            channel(color.blue, ambient.third * if (dusty) 0.9f else 1f),
             color.alpha,
         )
-        return lerp(lit, sky.last().copy(alpha = color.alpha), spec.weather.haze * distance)
+        return lerp(lit, sky.last().copy(alpha = color.alpha), haze * distance)
     }
+
+    /** Cuánto se funde la tinta con el cielo a esa distancia. */
+    fun inkFade(distance: Float): Float = haze * distance
 
     private companion object {
         fun sky(vararg rgb: Long) = rgb.map { Color(it) }
@@ -158,6 +227,8 @@ class SceneLight(val spec: SceneSpec) {
         val SUNSET_SKY = sky(0xFF4A3E7E, 0xFFA2527C, 0xFFE98A58)
         val SUNSET_GREY = sky(0xFF463F68, 0xFF735577, 0xFFAB7470)
         val NIGHT_SKY = sky(0xFF131B3C, 0xFF1D2D5A, 0xFF335080)
+        const val DUST_HAZE = 0.22f
+        val DUST_SKY = sky(0xFF8C7352, 0xFF97794F, 0xFFA8824F)
         val DAY_FOG = sky(0xFF5B7F8F, 0xFF547686, 0xFF4B6B7B)
         val SUNRISE_FOG = sky(0xFF67607F, 0xFF6C637F, 0xFF6E6079)
         val SUNSET_FOG = sky(0xFF665272, 0xFF6E5674, 0xFF70586C)

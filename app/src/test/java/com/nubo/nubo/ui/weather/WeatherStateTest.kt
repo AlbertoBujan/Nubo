@@ -111,6 +111,20 @@ class WeatherEffectTest {
 
 class CityWeatherTest {
 
+    @Test
+    fun `el sentido del viento solo cambia la escena si sopla fuerte`() {
+        fun scene(speed: Int, degrees: Int) = CityWeather(
+            locationId = "x",
+            name = "X",
+            hourly = listOf(hour(0, 20).copy(windSpeed = speed, windDirectionDegrees = degrees)),
+        ).scene
+
+        // 90° es viento del este: empuja hacia la izquierda.
+        assertTrue(scene(45, 90).windToLeft)
+        assertTrue(!scene(45, 270).windToLeft)
+        assertEquals(scene(10, 90), scene(10, 270))
+    }
+
     private fun hour(offsetHours: Long, temp: Int, code: String = "0") = HourlyForecast(
         dateTime = LocalDateTime.now().plusHours(offsetHours),
         temperature = temp,

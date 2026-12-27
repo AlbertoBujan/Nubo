@@ -20,6 +20,8 @@ class PlaceFactsTest {
         val madrid = JSONObject("""{"feature_code":"PPLC","population":3255944,"elevation":665.0}""")
         assertEquals(PlaceFacts("PPLC", 3_255_944, 665.0), GeocodingApi.factsOf(madrid))
         assertEquals(PlaceFacts(), GeocodingApi.factsOf(JSONObject("{}")))
+        // Así marca el buscador que no sabe la altitud.
+        assertEquals(PlaceFacts(), GeocodingApi.factsOf(JSONObject("""{"elevation":-9999.0}""")))
     }
 
     @Test
