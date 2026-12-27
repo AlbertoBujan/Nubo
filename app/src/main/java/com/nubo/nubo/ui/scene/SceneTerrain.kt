@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import com.nubo.nubo.domain.landscape.Terrain
-import com.nubo.nubo.domain.weather.SunPhase
 import kotlin.random.Random
 
 /**
@@ -40,7 +39,12 @@ private fun ScenePen.drawMeadows() {
             spec.weather.isFreezing -> grass.zip(SNOWY_MEADOW) { a, b -> lerp(a, b, 0.25f) }
             // Con calor o calima, hierba agostada.
             spec.air == SceneAir.HEAT || spec.air == SceneAir.DUST -> grass.zip(PARCHED) { a, b -> lerp(a, b, 0.55f) }
-            else -> grass
+            else -> when (life.season) {
+                Season.SUMMER -> grass.zip(PARCHED) { a, b -> lerp(a, b, 0.22f) }
+                Season.AUTUMN -> grass.map { lerp(it, Color(0xFFB08A45), 0.22f) }
+                Season.WINTER -> grass.map { lerp(it, Color(0xFF6F8F86), 0.28f) }
+                else -> grass
+            }
         }
     }
 
@@ -77,6 +81,7 @@ private fun ScenePen.drawMeadows() {
     )
     ink(second)
     drawIcePatches()
+    drawGroundcover()
 }
 
 // ── Montaña ─────────────────────────────────────────────────────────────────
@@ -168,23 +173,6 @@ private fun ScenePen.drawCoast() {
     val sea = at(0f, SEA_TOP)
     scope.drawRect(light.tint(SEA_FAR, 0.8f), sea, Size(width, 80 * dp))
     scope.drawRect(light.tint(SEA_NEAR, 0.4f), at(0f, -36f), Size(width, 60 * dp))
-
-    // El sol bajo deja su camino en el agua.
-    val sunX = when (spec.phase) {
-        SunPhase.SUNRISE -> 0.255f
-        SunPhase.SUNSET -> 0.745f
-        else -> null
-    }
-    if (sunX != null && !spec.weather.overcast && !spec.weather.isFog) {
-        for (step in 0 until 6) {
-            val half = (17f - step * 2f) * dp
-            val center = at(sunX, SEA_TOP + 6 + step * 7f) + Offset((if (step % 2 == 0) 4 else -4) * dp, 0f)
-            scope.drawLine(
-                Color(0xFFFFC27C).copy(alpha = 0.75f),
-                center - Offset(half, 0f), center + Offset(half, 0f), 2.6f * dp, StrokeCap.Round,
-            )
-        }
-    }
 
     drawHeadland(left = true, reach = limited(122f), top = 74f)
     drawHeadland(left = false, reach = limited(74f), top = 52f)

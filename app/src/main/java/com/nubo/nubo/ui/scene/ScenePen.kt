@@ -34,9 +34,11 @@ internal class ScenePen(
     val text: HeaderText = HeaderText(),
     /** Inclinación de lo que cae. Ver [windSlant]. */
     val slant: Float = 0f,
+    val sky: SkyPosition = SkyPosition(),
 ) {
     val dp = scope.density
     val spec get() = light.spec
+    val life get() = light.spec.life
 
     /** 1 si el viento va a la derecha y -1 si va a la izquierda. */
     val windward = if (spec.windToLeft) -1f else 1f
@@ -104,6 +106,9 @@ internal class ScenePen(
             CornerRadius(0.8f * dp),
         )
     }
+
+    /** Si la ventana está encendida: cada una se apaga a su hora, según [seed] de 0 a 1. */
+    fun lit(seed: Float) = light.lampsOn && seed * 100 < life.lights
 
     /** Altura del primer prado en [x] píxeles: donde se apoyan las cosas. */
     fun groundAt(x: Float): Float {

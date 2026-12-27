@@ -17,6 +17,7 @@ import com.nubo.nubo.domain.astro.dayLengthOf
 import com.nubo.nubo.domain.astro.MoonCalculator
 import com.nubo.nubo.domain.astro.MoonPhases
 import com.nubo.nubo.domain.astro.SkyPath
+import com.nubo.nubo.domain.astro.SunCalc
 import com.nubo.nubo.domain.astro.SunCalculator
 import com.nubo.nubo.domain.astro.SunTimes
 import com.nubo.nubo.data.remote.Coordinates
@@ -27,6 +28,7 @@ import com.nubo.nubo.domain.landscape.Landscape
 import com.nubo.nubo.domain.landscape.LandscapeChoice
 import com.nubo.nubo.domain.weather.SunPhase
 import com.nubo.nubo.domain.weather.sunPhaseAt
+import com.nubo.nubo.ui.scene.SkyPass
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -101,6 +103,7 @@ class WeatherViewModel(
                 airQuality = cached?.airQuality.orEmpty(),
                 sunTimes = cached?.sunTimes,
                 landscape = storage.loadLandscape(location.locationId),
+                latitude = location.lat,
                 lastUpdated = cached?.lastUpdated,
             )
         }
@@ -351,6 +354,16 @@ class WeatherViewModel(
         // dispositivo, y entonces el orto de Tokio salía en hora de Madrid.
         val sunTimes = SunCalculator.calculateTimes(now, lat, lon, zone)
         val moonData = MoonCalculator.calculate(now, lat, lon, zone)
+        // Al empezar y al acabar el día: la que sale esta noche no es la que se
+        // está poniendo por la mañana.
+        val moonPasses = listOf(today.atStartOfDay(), today.atTime(23, 59))
+            .map { MoonCalculator.calculate(it, lat, lon, zone) }
+            .mapNotNull { moon ->
+                val rise = moon.moonrise ?: return@mapNotNull null
+                // Sin puesta en la ventana buscada, sigue arriba más de un día.
+                SkyPass(rise, moon.moonset ?: rise.plusDays(1))
+            }
+            .distinct()
 
         // El día de ayer sale de la misma función con otra fecha: no cuesta una
         // petición, y es la única cifra de la tarjeta del sol que cuenta algo
@@ -381,12 +394,17 @@ class WeatherViewModel(
         val nextFull = MoonPhases.nextFullMoon(now, zone)
         val nextNew = MoonPhases.nextNewMoon(now, zone)
 
+        val instant = now.atZone(zone).toInstant()
         astroDay[locationId] = today
         updateCity(locationId) {
             it.copy(
                 sunTimes = sunTimes,
                 dayLength = dayLength,
                 moonData = moonData,
+                moonPasses = moonPasses,
+                sunAloft = SunCalc.sunAltitude(instant, lat, lon) > 0,
+                moonAloft = SunCalc.moonAltitude(instant, lat, lon) > 0,
+                latitude = lat,
                 sunPath = sunPath,
                 moonPath = moonPath,
                 nextFullMoon = nextFull,

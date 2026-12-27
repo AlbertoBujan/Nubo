@@ -120,12 +120,18 @@ class SceneContrastTest {
         Zone("máxima y mínima", 219, 235, 60, 0.6f),
     )
 
+    private val busy = SceneLife(
+        lights = 82, smoke = 3, people = true, traffic = 3, beach = true, fishing = true,
+    )
+
     /** Cada tiempo, más lo que el aire y el viento añaden a un cielo abierto. */
     private val skies = SceneWeather.entries.map { SceneSpec(weather = it) } +
         listOf(SceneWeather.CLEAR, SceneWeather.PARTLY).flatMap { weather ->
             SceneAir.entries.drop(1).map { SceneSpec(weather = weather, air = it) }
         } + SceneSpec(windy = true) + SceneSpec(weather = SceneWeather.RAIN, windy = true) +
-        SceneSpec(windy = true, windToLeft = true) + SceneSpec(weather = SceneWeather.CLOUDY, air = SceneAir.DUST)
+        SceneSpec(windy = true, windToLeft = true) + SceneSpec(weather = SceneWeather.CLOUDY, air = SceneAir.DUST) +
+        Season.entries.drop(1).map { SceneSpec(life = busy.copy(season = it)) } +
+        SceneSpec(weather = SceneWeather.RAIN, life = busy)
 
     @Test
     fun `la cabecera se lee en todas las combinaciones`() {
@@ -152,12 +158,37 @@ class SceneContrastTest {
     }
 
     @Test
+    fun `el sol no estorba al texto en ningun momento del dia`() {
+        val spec = SceneSpec(Landscape(Terrain.COAST, Settlement.TOWN))
+        for (percent in 0..100 step 2) {
+            val image = render(spec, 411, 1f, SkyPosition(sun = percent / 100f))
+            for (zone in zones) {
+                val contrast = contrast(image, zone, 1f)
+                assertTrue("sol al $percent %, ${zone.name}: $contrast", contrast >= MIN_CONTRAST)
+            }
+        }
+    }
+
+    @Test
+    fun `de noche tampoco estorban la luna ni los fuegos`() {
+        val spec = SceneSpec(Landscape(Terrain.COAST, Settlement.CITY), SunPhase.NIGHT, life = SceneLife(fireworks = true))
+        for (percent in 0..100 step 4) {
+            val image = render(spec, 411, 1f, SkyPosition(moon = percent / 100f), elapsed = percent * 0.37f)
+            for (zone in zones) {
+                val contrast = contrast(image, zone, 1f)
+                assertTrue("luna al $percent %, ${zone.name}: $contrast", contrast >= MIN_CONTRAST)
+            }
+        }
+    }
+
+    @Test
     fun `la luna conserva su fase tambien con niebla`() {
         val landscape = Landscape(Terrain.COAST, Settlement.WILD)
+        val spot = skySpot(SkyPosition().moon!!)
         for (weather in listOf(SceneWeather.CLEAR, SceneWeather.FOG)) {
             fun brightness(moon: SceneMoon, sideDp: Int): Double {
                 val image = render(SceneSpec(landscape, SunPhase.NIGHT, weather, moon), 411, 1f)
-                val pixel = image.getPixel(((411 * 0.85f + sideDp) * SCALE).toInt(), (134 * SCALE).toInt())
+                val pixel = image.getPixel(((411 * spot.x + sideDp) * SCALE).toInt(), (spot.y * SCALE).toInt())
                 return luminance(listOf(pixel shr 16 and 255, pixel shr 8 and 255, pixel and 255).map { it / 255.0 })
             }
             val dark = brightness(SceneMoon.NEW, 0)
@@ -167,20 +198,28 @@ class SceneContrastTest {
         }
     }
 
-    private fun render(spec: SceneSpec, widthDp: Int, textScale: Float): Bitmap {
+    private fun render(
+        spec: SceneSpec,
+        widthDp: Int,
+        textScale: Float,
+        sky: SkyPosition = SkyPosition(),
+        elapsed: Float = 2f,
+    ): Bitmap {
         val bitmap = Bitmap.createBitmap((widthDp * SCALE).toInt(), (320 * SCALE).toInt(), Bitmap.Config.ARGB_8888)
         val size = Size(bitmap.width.toFloat(), bitmap.height.toFloat())
         CanvasDrawScope().draw(Density(SCALE), LayoutDirection.Ltr, Canvas(bitmap.asImageBitmap()), size) {
-            with(ScenePen(this, SceneLight(spec), size.width, size.height, 0f, HeaderText(textScale, textScale))) {
+            with(ScenePen(this, SceneLight(spec), size.width, size.height, 0f, HeaderText(textScale, textScale), sky = sky)) {
                 drawSkyGradient()
-                drawSky(2f)
+                drawSky(elapsed)
                 drawTerrain()
                 drawBuildings()
-                drawForeground(2f)
-                drawHeatShimmer(2f)
-                drawFrostSparkles(2f)
-                if (spec.weather.isFog) drawFog(2f)
-                drawWind(2f)
+                drawForeground(elapsed)
+                drawStreetLife(elapsed)
+                drawHeatShimmer(elapsed)
+                drawFrostSparkles(elapsed)
+                if (spec.weather.isFog) drawFog(elapsed)
+                drawWind(elapsed)
+                if (spec.life.fireworks) drawFireworks(elapsed)
             }
         }
         return bitmap

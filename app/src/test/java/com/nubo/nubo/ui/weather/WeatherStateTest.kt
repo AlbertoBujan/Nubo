@@ -112,6 +112,33 @@ class WeatherEffectTest {
 class CityWeatherTest {
 
     @Test
+    fun `sin orto ni ocaso, la noche polar es noche y el verano polar es dia`() {
+        val city = CityWeather(locationId = "x", name = "X", hourly = listOf(hour(0, -8)))
+        assertEquals(SunPhase.NIGHT, city.copy(sunAloft = false).sunPhase)
+        assertEquals(null, city.copy(sunAloft = false).skyPosition.sun)
+        assertEquals(SunPhase.DAY, city.copy(sunAloft = true).sunPhase)
+        // Mientras no se sabe, de día, que es el fondo más neutro.
+        assertEquals(SunPhase.DAY, city.sunPhase)
+    }
+
+    @Test
+    fun `la luna que no se pone se ve aunque no tenga paso`() {
+        val city = CityWeather(locationId = "x", name = "X")
+        assertEquals(null, city.skyPosition.moon)
+        assertTrue(city.copy(moonAloft = true).skyPosition.moon != null)
+    }
+
+    @Test
+    fun `la playa solo sale en los paisajes con mar`() {
+        val city = CityWeather(locationId = "x", name = "X", hourly = listOf(hour(0, 30)), sunAloft = true)
+        val village = com.nubo.nubo.domain.landscape.Settlement.VILLAGE
+        fun beach(terrain: com.nubo.nubo.domain.landscape.Terrain) =
+            city.sceneFor(com.nubo.nubo.domain.landscape.Landscape(terrain, village)).life.beach
+        assertTrue(beach(com.nubo.nubo.domain.landscape.Terrain.COAST))
+        assertTrue(!beach(com.nubo.nubo.domain.landscape.Terrain.INLAND))
+    }
+
+    @Test
     fun `el sentido del viento solo cambia la escena si sopla fuerte`() {
         fun scene(speed: Int, degrees: Int) = CityWeather(
             locationId = "x",

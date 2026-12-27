@@ -26,7 +26,8 @@ El fondo es una ilustración que cambia con el lugar, la hora y el tiempo que ha
 </table>
 
 - **Quince paisajes:** costa, montaña o interior, con metrópolis, ciudad, ciudad pequeña, pueblo o lugar aislado. Nubo elige el que le toca a cada sitio.
-- **La hora de allí:** amanecer, día, atardecer y noche, con la fase de la luna.
+- **La hora de allí:** amanecer, día, atardecer y noche, con el sol y la luna donde les toca y su fase.
+- **La vida de allí:** ventanas que se van apagando de madrugada, chimeneas que humean a la hora de comer o con frío, coches, paseantes con paraguas y las cuatro estaciones.
 - **El tiempo de allí:** varias intensidades de lluvia y de nieve, niebla, tormenta, granizo, hielo, viento fuerte, calima, calor y escarcha.
 
 <p align="center">

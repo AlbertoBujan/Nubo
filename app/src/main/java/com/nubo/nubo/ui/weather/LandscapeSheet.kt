@@ -134,7 +134,7 @@ fun LandscapeSheet(
                                 onClick = { onChoose(option) },
                                 modifier = Modifier.weight(1f),
                             ) {
-                                LandscapeThumbnail(city.scene.copy(landscape = option), it)
+                                LandscapeThumbnail(city.sceneFor(option), it)
                             }
                         }
                         // La última fila no se estira: sus miniaturas miden como las demás.

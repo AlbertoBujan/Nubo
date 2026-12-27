@@ -37,17 +37,20 @@ internal fun ScenePen.drawSky(elapsed: Float) {
         // La luna conserva su fase, y la nueva no alumbra lo bastante para verse.
         val pale = lerp(light.sky.first(), CREAM, 0.38f)
         when {
-            !night -> scope.drawCircle(pale, 23 * dp, sunCenter())
-            spec.moon != SceneMoon.NEW -> scope.drawPath(litMoon(fromTop(0.85f, 134f), 23 * dp), pale)
+            !night -> sunSpot?.let { scope.drawCircle(pale.copy(alpha = it.alpha), 23 * dp, centerOf(it)) }
+            spec.moon != SceneMoon.NEW -> moonSpot?.let {
+                scope.drawPath(litMoon(centerOf(it), 23 * dp), pale.copy(alpha = it.alpha))
+            }
         }
         return
     }
     if (!spec.weather.overcast) {
         if (night) {
             drawStars(elapsed)
-            drawMoon()
+            if (spec.weather == SceneWeather.CLEAR) drawShootingStar(elapsed)
+            moonSpot?.let { drawMoon(it) }
         } else {
-            if (spec.air == SceneAir.DUST) drawVeiledSun() else drawSun(sunCenter(), elapsed)
+            sunSpot?.let { if (spec.air == SceneAir.DUST) drawVeiledSun(it) else drawSun(it, elapsed) }
         }
     }
     if (spec.weather == SceneWeather.DRIZZLE && !night) drawRainbow()
@@ -55,23 +58,27 @@ internal fun ScenePen.drawSky(elapsed: Float) {
     if (!night && spec.weather.gloom < 0.6f && spec.air != SceneAir.DUST && !spec.windy) drawBirds(elapsed)
     when {
         spec.weather.overcast -> drawCloudBank(elapsed)
-        // El claro queda a la derecha, donde están el sol y la luna.
-        spec.weather.isShower -> drawCloudBank(elapsed, until = 0.6f)
+        // El claro queda del lado del sol o de la luna.
+        spec.weather.isShower -> drawCloudBank(elapsed, gapOnRight = spec.lightOnRight)
         else -> drawLooseClouds(elapsed)
     }
 }
 
-/** Bajo y a un lado al salir y al ponerse; alto a mediodía. */
-private fun ScenePen.sunCenter(): Offset = when (spec.phase) {
-    SunPhase.SUNRISE -> fromTop(0.255f, 158f)
-    SunPhase.SUNSET -> fromTop(0.745f, 164f)
-    else -> fromTop(0.85f, 134f)
-}
+internal val ScenePen.sunSpot: SkySpot? get() = sky.sun?.let { skySpot(it, sky.mirrored) }
+internal val ScenePen.moonSpot: SkySpot? get() = sky.moon?.let { skySpot(it, sky.mirrored) }
+
+/** El astro que alumbra ahora. */
+internal val ScenePen.lightSpot: SkySpot?
+    get() = if (spec.phase == SunPhase.NIGHT) moonSpot else sunSpot
+
+internal fun ScenePen.centerOf(spot: SkySpot) = fromTop(spot.x, spot.y)
 
 private fun ScenePen.sway(elapsed: Float, turns: Int, amplitude: Float, phase: Float = 0f) =
     sin(cycleAngle(elapsed, turns) + phase) * amplitude * dp
 
-private fun ScenePen.drawSun(center: Offset, elapsed: Float) = with(scope) {
+private fun ScenePen.drawSun(spot: SkySpot, elapsed: Float) = with(scope) {
+    val center = centerOf(spot)
+    val seen = spot.alpha
     val color = when (spec.phase) {
         SunPhase.SUNRISE -> Color(0xFFFFC58F)
         SunPhase.SUNSET -> Color(0xFFFFB45E)
@@ -83,8 +90,8 @@ private fun ScenePen.drawSun(center: Offset, elapsed: Float) = with(scope) {
     val breath = 1f + (if (hot) 0.07f else 0.03f) * sin(cycleAngle(elapsed, 120))
     // Halos planos, con borde, en vez de un resplandor difuso: es lo que hace
     // que se lea como dibujo.
-    drawCircle(color.copy(alpha = 0.14f), radius * 2.1f * breath, center)
-    drawCircle(color.copy(alpha = 0.20f), radius * 1.75f * breath, center)
+    drawCircle(color.copy(alpha = 0.14f * seen), radius * 2.1f * breath, center)
+    drawCircle(color.copy(alpha = 0.20f * seen), radius * 1.75f * breath, center)
 
     rotate(degrees = 360f * 6 * elapsed / SCENE_CYCLE_SECONDS, pivot = center) {
         for (ray in 0 until SUN_RAYS) {
@@ -92,7 +99,7 @@ private fun ScenePen.drawSun(center: Offset, elapsed: Float) = with(scope) {
             val length = if (ray % 2 == 0) 1.62f else 1.48f
             val direction = Offset(cos(angle), sin(angle))
             drawLine(
-                color,
+                color.copy(alpha = seen),
                 center + direction * (radius * 1.3f),
                 center + direction * (radius * length * breath),
                 strokeWidth = 3.5f * dp,
@@ -100,35 +107,36 @@ private fun ScenePen.drawSun(center: Offset, elapsed: Float) = with(scope) {
             )
         }
     }
-    drawCircle(color, radius, center)
-    drawCircle(light.ink, radius, center, style = outline)
+    drawCircle(color.copy(alpha = seen), radius, center)
+    drawCircle(light.ink.copy(alpha = seen * seen), radius, center, style = outline)
 }
 
 /** Sol a través del polvo: un disco apagado, sin rayos. */
-private fun ScenePen.drawVeiledSun() = with(scope) {
+private fun ScenePen.drawVeiledSun(spot: SkySpot) = with(scope) {
     val color = lerp(light.sky.last(), Color(0xFFFFE2A8), 0.62f)
-    drawCircle(color.copy(alpha = 0.22f), 38 * dp, sunCenter())
-    drawCircle(color, 23 * dp, sunCenter())
+    drawCircle(color.copy(alpha = 0.22f * spot.alpha), 38 * dp, centerOf(spot))
+    drawCircle(color.copy(alpha = spot.alpha), 23 * dp, centerOf(spot))
 }
 
-private fun ScenePen.drawMoon() = with(scope) {
-    val center = fromTop(0.85f, 134f)
+private fun ScenePen.drawMoon(spot: SkySpot) = with(scope) {
+    val center = centerOf(spot)
+    val seen = spot.alpha
     val radius = 22 * dp
     // La nueva se queda en un disco oscuro y sin halo: está, pero no alumbra.
     if (spec.moon != SceneMoon.NEW) {
-        drawCircle(CREAM.copy(alpha = 0.07f), radius * 2.2f, center)
-        drawCircle(CREAM.copy(alpha = 0.09f), radius * 1.65f, center)
+        drawCircle(CREAM.copy(alpha = 0.07f * seen), radius * 2.2f, center)
+        drawCircle(CREAM.copy(alpha = 0.09f * seen), radius * 1.65f, center)
     }
-    drawCircle(MOON_DARK, radius, center)
+    drawCircle(MOON_DARK.copy(alpha = seen), radius, center)
     if (spec.moon != SceneMoon.NEW) {
         clipPath(litMoon(center, radius)) {
-            drawCircle(MOON, radius, center)
+            drawCircle(MOON.copy(alpha = seen), radius, center)
             for ((x, y, r) in MOON_CRATERS) {
-                drawCircle(MOON_SHADE, r * dp, center + Offset(x * dp, y * dp))
+                drawCircle(MOON_SHADE.copy(alpha = seen), r * dp, center + Offset(x * dp, y * dp))
             }
         }
     }
-    drawCircle(light.ink, radius, center, style = outline)
+    drawCircle(light.ink.copy(alpha = seen * seen), radius, center, style = outline)
 }
 
 /** Parte iluminada: el disco entero, o un gajo entre el borde y la línea de sombra. */
@@ -168,6 +176,25 @@ private fun ScenePen.drawStars(elapsed: Float) = with(scope) {
     }
 }
 
+/** Una estrella fugaz de vez en cuando, en lo alto y hacia un lado. */
+private fun ScenePen.drawShootingStar(elapsed: Float) {
+    val slot = (elapsed / SHOOTING_SLOT_SECONDS).toInt()
+    val random = Random(100 + slot)
+    val start = random.nextFloat() * (SHOOTING_SLOT_SECONDS - 2f)
+    val t = (elapsed - slot * SHOOTING_SLOT_SECONDS - start) / SHOOTING_SECONDS
+    if (t !in 0f..1f) return
+    val side = if (random.nextBoolean()) 1f else -1f
+    val from = Offset(width * (0.5f + side * (0.1f + random.nextFloat() * 0.2f)), topInset + (-20f + random.nextFloat() * 40f) * dp)
+    val head = from + Offset(side * 95 * t * dp, 42 * t * dp)
+    val tail = head - Offset(side * 34 * dp, 15 * dp) * (1f - t * 0.4f)
+    val fade = sin(t * TWO_PI / 2)
+    scope.drawLine(
+        Brush.linearGradient(listOf(Color.Transparent, CREAM.copy(alpha = 0.95f * fade)), tail, head),
+        tail, head, 1.8f * dp, StrokeCap.Round,
+    )
+    scope.drawCircle(CREAM.copy(alpha = fade), 1.7f * dp, head)
+}
+
 /** Arcoíris de llovizna, pequeño y a un lado para no cruzar el texto. */
 private fun ScenePen.drawRainbow() = with(scope) {
     val center = at(0.96f, 0f)
@@ -186,12 +213,17 @@ private fun ScenePen.drawRainbow() = with(scope) {
 private fun ScenePen.drawLooseClouds(elapsed: Float) {
     // Se aparta del faro, que está justo debajo.
     val lighthouse = spec.landscape == Landscape(Terrain.COAST, Settlement.WILD)
-    drawCloud((if (lighthouse) fromTop(0.235f, 106f) else fromTop(0.13f, 105f)) + Offset(sway(elapsed, 14, 5f), 0f), 1f, CREAM)
+    drawCloud((if (lighthouse) fromTop(0.90f, 98f) else fromTop(0.11f, 101f)) + Offset(sway(elapsed, 14, 5f), 0f), 1f, CREAM)
     drawCloud(fromTop(0.97f, 152f) + Offset(sway(elapsed, 11, 6f), 0f), 0.8f, CREAM)
     if (spec.weather == SceneWeather.PARTLY) {
         // Una delante del sol: es lo que distingue los intervalos del despejado.
-        drawCloud(fromTop(0.80f, 146f) + Offset(sway(elapsed, 12, 7f, 1f), 0f), 1.15f, CREAM)
-        drawCloud(fromTop(0.24f, 132f) + Offset(sway(elapsed, 10, 6f, 2f), 0f), 0.75f, CREAM)
+        // Cuando el astro cruza el centro, la nube se queda en su lado: el cambio de
+        // lado viene en la escena y se funde.
+        val outward = if (spec.lightOnRight) 1f else -1f
+        val spot = lightSpot?.takeIf { it.alpha == 1f && (it.x > 0.5f) == spec.lightOnRight }
+            ?: SkySpot(0.5f + outward * 0.275f, 132f, 1f)
+        drawCloud(centerOf(spot) + Offset((outward * 9 * dp) + sway(elapsed, 12, 7f, 1f), 13 * dp), 1.05f, CREAM)
+        drawCloud(fromTop(0.5f + outward * 0.40f, 124f) + Offset(sway(elapsed, 10, 6f, 2f), 0f), 0.75f, CREAM)
     }
 }
 
@@ -201,7 +233,13 @@ private fun ScenePen.drawLooseClouds(elapsed: Float) {
  * Pasa por detrás del nombre de la ciudad, que es blanco: por eso es de un azul
  * medio y no crema, y su contorno es tenue.
  */
-private fun ScenePen.drawCloudBank(elapsed: Float, until: Float = 2f) {
+private fun ScenePen.drawCloudBank(elapsed: Float, gapOnRight: Boolean? = null) {
+    fun inGap(x: Float) = when (gapOnRight) {
+        null -> false
+        true -> x > 0.6f
+        false -> x < 0.4f
+    }
+
     val base = lerp(light.sky.first(), Color.White, 0.12f)
     // De noche el cielo ya es casi negro: más oscuras, las nubes no se verían.
     val front = if (spec.phase == SunPhase.NIGHT) {
@@ -210,11 +248,11 @@ private fun ScenePen.drawCloudBank(elapsed: Float, until: Float = 2f) {
         lerp(light.sky.first(), Color.Black, 0.10f + 0.12f * spec.weather.gloom)
     }
     for ((x, y, scale) in CLOUD_BANK_BACK) {
-        if (x > until) continue
+        if (inGap(x)) continue
         drawCloud(Offset(x * width, topInset + y * dp) + Offset(sway(elapsed, 9, 7f, x * 9), 0f), scale, base, 0.25f, raw = true)
     }
     for ((x, y, scale) in CLOUD_BANK_FRONT) {
-        if (x > until) continue
+        if (inGap(x)) continue
         drawCloud(Offset(x * width, topInset + y * dp) + Offset(sway(elapsed, 12, 9f, x * 7), 0f), scale, front, 0.3f, raw = true)
     }
 }
@@ -306,6 +344,10 @@ private val MOON_DARK = Color(0xFF3A4670)
 private val MOON_SHADE = Color(0xFFD9CDB4)
 private val CLOUD_SHADE = Color(0xFFEBCDB4)
 private const val SUN_RAYS = 12
+
+/** Una por tramo; el ciclo entero tiene que ser múltiplo. */
+private const val SHOOTING_SLOT_SECONDS = 40f
+private const val SHOOTING_SECONDS = 0.9f
 
 private val MOON_CRATERS = listOf(
     Triple(-7f, -6f, 4.5f), Triple(6f, 4f, 5.5f), Triple(-6f, 9f, 3f), Triple(8f, -9f, 2.4f),

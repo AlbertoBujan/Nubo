@@ -28,13 +28,16 @@ internal fun ScenePen.drawBuildings() {
         Settlement.TOWN -> {
             if (fits(76f)) drawChurch(ground(true, 66f))
             drawBlocks(TOWN_LEFT, TOWN_RIGHT, coast)
+            for ((left, chimney) in TOWN_CHIMNEYS) {
+                if (fits(chimney.reach)) box(ground(left, chimney.x), 2.6f, -chimney.h - 16f, 5f, 10f, STONE)
+            }
         }
         Settlement.VILLAGE -> {
             if (fits(70f)) drawChurch(ground(true, 60f))
-            drawHouse(ground(true, 24f), 30f, 19f, WALLS[0], coast)
-            if (fits(110f)) drawHouse(ground(true, 93f), 27f, 16f, WALLS[1], coast)
-            if (fits(93f)) drawHouse(ground(false, 76f), 28f, 17f, WALLS[2], coast)
-            drawHouse(ground(false, 36f), 33f, 20f, WALLS[3], coast)
+            drawHouse(ground(true, 24f), 30f, 19f, WALLS[0], coast, VILLAGE_LAMPS[0])
+            if (fits(110f)) drawHouse(ground(true, 93f), 27f, 16f, WALLS[1], coast, VILLAGE_LAMPS[1])
+            if (fits(93f)) drawHouse(ground(false, 76f), 28f, 17f, WALLS[2], coast, VILLAGE_LAMPS[2])
+            drawHouse(ground(false, 36f), 33f, 20f, WALLS[3], coast, VILLAGE_LAMPS[3])
         }
         Settlement.WILD -> if (coast) {
             drawLighthouse()
@@ -43,6 +46,8 @@ internal fun ScenePen.drawBuildings() {
             if (fits(99f)) drawTent(ground(false, 82f))
         }
     }
+    // Por delante de los edificios: tapa sus bajos y hace de acera.
+    drawRoad()
 }
 
 /** Lo que se mece, humea o flota; se repinta con el reloj. */
@@ -50,12 +55,18 @@ internal fun ScenePen.drawForeground(elapsed: Float) {
     val terrain = spec.landscape.terrain
     if (terrain == Terrain.COAST) {
         drawWaves(elapsed)
+        drawGlitter(elapsed)
+        if (life.fishing && fits(100f)) drawFishingBoat(elapsed)
         // El velero va entre el texto y la orilla: si no hay hueco, no sale.
         if (fits(width / dp * 0.295f + 14f)) drawSailboat(elapsed)
     }
     when (spec.landscape.settlement) {
         Settlement.METROPOLIS -> drawBeacons(elapsed)
         Settlement.TOWN -> {
+            for ((left, chimney) in TOWN_CHIMNEYS) {
+                if (!fits(chimney.reach)) continue
+                drawSmoke(ground(left, chimney.x) + Offset(5 * dp, (-chimney.h - 18f) * dp), elapsed, if (left) 0.1f else 0.5f)
+            }
             if (fits(120f)) drawTree(ground(true, 112f), 24f, elapsed, 0.4f)
             if (fits(112f)) drawTree(ground(false, 104f), 28f, elapsed, 1.7f)
         }
@@ -66,6 +77,9 @@ internal fun ScenePen.drawForeground(elapsed: Float) {
         Settlement.VILLAGE -> {
             drawSmoke(ground(true, 24f) + Offset(8 * dp, -37 * dp), elapsed, 0f)
             drawSmoke(ground(false, 36f) + Offset(8 * dp, -39 * dp), elapsed, 0.4f)
+            // Las otras dos chimeneas, solo cuando aprieta el frío.
+            if (life.smoke >= 2 && fits(110f)) drawSmoke(ground(true, 93f) + Offset(7 * dp, -34 * dp), elapsed, 0.7f)
+            if (life.smoke >= 3 && fits(93f)) drawSmoke(ground(false, 76f) + Offset(7 * dp, -35 * dp), elapsed, 0.2f)
             drawTree(ground(false, 11f), 32f, elapsed, 0.6f)
             if (fits(120f)) drawTree(ground(true, 114f), 20f, elapsed, 2f)
         }
@@ -89,7 +103,8 @@ internal fun ScenePen.drawForeground(elapsed: Float) {
 }
 
 private fun ScenePen.drawTree(base: Offset, height: Float, elapsed: Float, phase: Float) =
-    if (spec.landscape.terrain == Terrain.INLAND) {
+    // En la montaña, pinos; donde hay estaciones que ver, árboles de hoja.
+    if (spec.landscape.terrain != Terrain.MOUNTAIN) {
         drawRoundTree(base, height, elapsed, phase)
     } else {
         drawPine(base, height, elapsed, phase)
@@ -135,8 +150,10 @@ private fun ScenePen.drawSkyline() {
             val random = Random(x.toInt() + if (left) 0 else 50)
             var y = -h + 6f
             while (y < -30f) {
-                if (random.nextFloat() < 0.4f) {
-                    scope.drawCircle(LAMP.copy(alpha = 0.7f), 1f * dp, base + Offset((random.nextFloat() - 0.5f) * (w - 6f) * dp, y * dp))
+                val seed = random.nextFloat()
+                val across = random.nextFloat() - 0.5f
+                if (seed * 200 < life.lights) {
+                    scope.drawCircle(LAMP.copy(alpha = 0.7f), 1f * dp, base + Offset(across * (w - 6f) * dp, y * dp))
                 }
                 y += 6f
             }
@@ -206,8 +223,8 @@ private fun ScenePen.drawBlock(base: Offset, block: Block, coast: Boolean, seed:
             // Cada planta, en dos tramos: con luz unos sí y otros no.
             val split = 0.35f + random.nextFloat() * 0.3f
             val inner = block.w - 6f
-            window(base, -half + 3f, y, inner * split - 1f, 3.4f, light.lampsOn && random.nextFloat() < 0.55f)
-            window(base, -half + 3f + inner * split, y, inner * (1 - split), 3.4f, light.lampsOn && random.nextFloat() < 0.55f)
+            window(base, -half + 3f, y, inner * split - 1f, 3.4f, lit(random.nextFloat()))
+            window(base, -half + 3f + inner * split, y, inner * (1 - split), 3.4f, lit(random.nextFloat()))
             y += 6.6f
         }
         return
@@ -220,7 +237,7 @@ private fun ScenePen.drawBlock(base: Offset, block: Block, coast: Boolean, seed:
             val x = -half + step * (column + 0.5f)
             // En la costa, galerías: ventanas anchas con el marco blanco.
             if (coast) box(base, x - 3.2f, y - 1f, 6.4f, 8f, CREAM, inked = false)
-            window(base, x - 2.2f, y, 4.4f, 6f, light.lampsOn && random.nextFloat() < 0.62f)
+            window(base, x - 2.2f, y, 4.4f, 6f, lit(random.nextFloat()))
         }
         y += 11f
     }
@@ -237,7 +254,10 @@ private fun ScenePen.roofColor() = when {
     else -> ROOF
 }
 
-private fun ScenePen.drawHouse(base: Offset, w: Float, h: Float, wall: Color, coast: Boolean) {
+/** [lamps]: cuándo se apaga cada ventana; ver [VILLAGE_LAMPS]. */
+private fun ScenePen.drawHouse(
+    base: Offset, w: Float, h: Float, wall: Color, coast: Boolean, lamps: Pair<Float, Float>,
+) {
     val half = w / 2
     val roof = roofColor()
     box(base, half * 0.35f, -h - 16f, 5.5f, 12f, STONE)
@@ -247,8 +267,8 @@ private fun ScenePen.drawHouse(base: Offset, w: Float, h: Float, wall: Color, co
     scope.drawRect(light.ink, base + Offset(-half * dp, -h * dp), Size(w * dp, (h + 5f) * dp), style = outline)
     shape(poly(base, -half - 3.5f, -h + 1f, -half * 0.55f, -h - 12f, half * 0.55f, -h - 12f, half + 3.5f, -h + 1f), roof)
     drawIcicles(base, -half - 3f, half + 3f, -h + 1.5f)
-    window(base, -half + 4f, -h + 5f, 6f, 6.5f, light.lampsOn)
-    window(base, half - 10f, -h + 5f, 6f, 6.5f, light.lampsOn)
+    window(base, -half + 4f, -h + 5f, 6f, 6.5f, lit(lamps.first))
+    window(base, half - 10f, -h + 5f, 6f, 6.5f, lit(lamps.second))
     box(base, -2.6f, -9f, 5.2f, 11f, DOOR)
 }
 
@@ -259,19 +279,21 @@ private fun ScenePen.drawChurch(base: Offset) {
     drawIcicles(base, -9f, 9f, -47.5f)
     scope.drawLine(light.ink, base + Offset(0f, -66 * dp), base + Offset(0f, -73 * dp), 1.6f * dp, StrokeCap.Round)
     scope.drawLine(light.ink, base + Offset(-2.4f * dp, -70.5f * dp), base + Offset(2.4f * dp, -70.5f * dp), 1.6f * dp, StrokeCap.Round)
-    window(base, -2.8f, -42f, 5.6f, 9f, light.lampsOn)
+    window(base, -2.8f, -42f, 5.6f, 9f, lit(0.3f))
     scope.drawCircle(light.tint(LAMP), 2f * dp, base + Offset(0f, -36 * dp))
 }
 
 private fun ScenePen.drawSmoke(base: Offset, elapsed: Float, phase: Float) {
-    for (puff in 0 until 4) {
-        val t = (elapsed / SCENE_CYCLE_SECONDS * 110 + phase + puff / 4f).mod(1f)
+    if (life.smoke == 0) return
+    val puffs = 2 + life.smoke
+    for (puff in 0 until puffs) {
+        val t = (elapsed / SCENE_CYCLE_SECONDS * 110 + phase + puff / puffs.toFloat()).mod(1f)
         // Con viento fuerte se tumba.
         val drift = if (spec.windy) windward * t * 34f else sin(t * 4f + puff) * 3f + t * 7f
         val rise = if (spec.windy) 14 else 34
         scope.drawCircle(
             light.tint(CREAM).copy(alpha = 0.6f * (1f - t)),
-            (2f + t * 4.5f) * dp,
+            (1.6f + life.smoke * 0.35f + t * (3f + life.smoke)) * dp,
             base + Offset(drift * dp, -t * rise * dp),
         )
     }
@@ -301,7 +323,7 @@ private fun ScenePen.drawTent(base: Offset) {
     val front = poly(base, -4f, -20f, 8f, 1f, -17f, 1f)
     fill(front, Color(0xFFF08A4B))
     // Con mal tiempo o de noche hay un farol dentro.
-    scope.drawPath(poly(base, -4f, -13f, 1f, 1f, -9f, 1f), if (light.lampsOn) LAMP else light.ink)
+    scope.drawPath(poly(base, -4f, -13f, 1f, 1f, -9f, 1f), if (lit(0.1f)) LAMP else light.ink)
     ink(front)
 }
 
@@ -311,7 +333,7 @@ private fun ScenePen.drawLighthouse() {
     val base = lighthouseBase
     box(base, -26f, -9f, 17f, 12f, CREAM)
     shape(poly(base, -28f, -9f, -17.5f, -17f, -7f, -9f), ROOF)
-    window(base, -20f, -6f, 4.5f, 5f, light.lampsOn)
+    window(base, -20f, -6f, 4.5f, 5f, lit(0.35f))
 
     shape(poly(base, -8f, 4f, -5.5f, -36f, 5.5f, -36f, 8f, 4f), CREAM)
     fill(poly(base, -7.4f, -5f, -6.7f, -15f, 6.7f, -15f, 7.4f, -5f), Color(0xFFD9604F))
@@ -398,6 +420,10 @@ private fun ScenePen.drawRoundTree(base: Offset, heightDp: Float, elapsed: Float
     val height = heightDp * dp
     rotate(scope, treeSway(elapsed, 130, 1.4f, phase), base) {
         scope.drawLine(light.ink, base, base - Offset(0f, height * 0.5f), strokeWidth = heightDp * 0.11f * dp)
+        if (life.season == Season.WINTER) {
+            drawBranches(base, height)
+            return@rotate
+        }
         fun puffs(color: Color, grow: Float, shift: Offset) {
             for ((x, y, r) in TREE_PUFFS) {
                 scope.drawCircle(
@@ -406,9 +432,15 @@ private fun ScenePen.drawRoundTree(base: Offset, heightDp: Float, elapsed: Float
             }
         }
         puffs(light.ink, INK_DP * dp, Offset.Zero)
-        puffs(light.tint(Color(0xFF4F7F4C)), 0f, Offset.Zero)
+        val (dark, bright) = when (life.season) {
+            Season.AUTUMN -> Color(0xFFB2602F) to Color(0xFFE2933F)
+            Season.SUMMER -> Color(0xFF47763F) to Color(0xFF6D9B47)
+            else -> Color(0xFF4F7F4C) to Color(0xFF7BA653)
+        }
+        puffs(light.tint(dark), 0f, Offset.Zero)
         val shine = Offset(height * 0.03f, -height * 0.035f)
-        puffs(light.tint(if (snowy) CREAM else if (spec.frosted) FROST_LEAF else Color(0xFF7BA653)), -height * 0.05f, shine)
+        puffs(light.tint(if (snowy) CREAM else if (spec.frosted) FROST_LEAF else bright), -height * 0.05f, shine)
+        if (life.season == Season.SPRING && !snowy) drawBlossom(base, height)
     }
 }
 
@@ -506,6 +538,16 @@ private val TOWN_RIGHT = listOf(
     Block(66f, 23f, 41f, Color(0xFF8FBFB4), Roof.GABLE),
     Block(87f, 20f, 31f, WALLS[1], Roof.GABLE),
 )
+
+/**
+ * Orden en que se apagan las ventanas de las cuatro casas del pueblo.
+ *
+ * A mano y no al azar: son tan pocas que podían quedar todas a oscuras a las once.
+ */
+internal val VILLAGE_LAMPS = listOf(0.30f to 0.72f, 0.05f to 0.55f, 0.88f to 0.18f, 0.40f to 0.62f)
+
+/** Los dos edificios con chimenea, uno por lado. */
+private val TOWN_CHIMNEYS = listOf(true to TOWN_LEFT[1], false to TOWN_RIGHT[1])
 
 private val CITY_LEFT = listOf(
     Block(14f, 28f, 72f, Color(0xFFE9A07C), Roof.TANK),

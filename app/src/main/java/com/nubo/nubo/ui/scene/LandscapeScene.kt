@@ -79,6 +79,7 @@ fun rememberSceneClock(falling: Boolean): SceneClock {
 @Composable
 fun LandscapeScene(
     spec: SceneSpec,
+    sky: SkyPosition,
     clock: SceneClock,
     slant: Float,
     /** Peso de la escena; se lee al dibujar, porque cambia en cada fotograma del gesto. */
@@ -106,7 +107,7 @@ fun LandscapeScene(
                         this.alpha = if (shown == settled) 1f else arrival.value
                     },
                 ) {
-                    SceneLayers(shown, clock.slow, clock.fast, slant, scroll)
+                    SceneLayers(shown, sky, clock.slow, clock.fast, slant, scroll)
                 }
             }
         }
@@ -116,6 +117,7 @@ fun LandscapeScene(
 @Composable
 private fun SceneLayers(
     spec: SceneSpec,
+    sky: SkyPosition,
     slow: FloatState,
     fast: FloatState,
     slant: Float,
@@ -130,7 +132,7 @@ private fun SceneLayers(
     // con el reloj, ni al desplazar la página.
     val full = Modifier.fillMaxSize()
     Box(full) {
-        Canvas(full) { ScenePen(this, light, size.width, size.height, topInset, text, slant).drawSkyGradient() }
+        Canvas(full) { ScenePen(this, light, size.width, size.height, topInset, text, slant, sky).drawSkyGradient() }
 
         // El paisaje sube con la página hasta esconderse tras la barra: si se
         // quedara quieto, las tarjetas pasarían por encima del sol y las casas.
@@ -141,17 +143,18 @@ private fun SceneLayers(
             },
         ) {
             Canvas(full.graphicsLayer()) {
-                ScenePen(this, light, size.width, size.height, topInset, text, slant).drawSky(slow.floatValue)
+                ScenePen(this, light, size.width, size.height, topInset, text, slant, sky).drawSky(slow.floatValue)
             }
             Canvas(full.graphicsLayer()) {
-                with(ScenePen(this, light, size.width, size.height, topInset, text, slant)) {
+                with(ScenePen(this, light, size.width, size.height, topInset, text, slant, sky)) {
                     drawTerrain()
                     drawBuildings()
                 }
             }
             Canvas(full.graphicsLayer()) {
-                with(ScenePen(this, light, size.width, size.height, topInset, text, slant)) {
+                with(ScenePen(this, light, size.width, size.height, topInset, text, slant, sky)) {
                     drawForeground(slow.floatValue)
+                    drawStreetLife(slow.floatValue)
                     drawHeatShimmer(slow.floatValue)
                     drawFrostSparkles(slow.floatValue)
                     if (spec.weather.isFog) drawFog(slow.floatValue)
@@ -163,14 +166,20 @@ private fun SceneLayers(
         // El viento cruza rápido: va en la capa fluida, aunque no llueva.
         if (spec.windy) {
             Canvas(full.graphicsLayer { translationY = -min(scroll().toFloat(), size.height) }) {
-                ScenePen(this, light, size.width, size.height, topInset, text, slant).drawWind(fast.floatValue)
+                ScenePen(this, light, size.width, size.height, topInset, text, slant, sky).drawWind(fast.floatValue)
+            }
+        }
+
+        if (spec.life.fireworks) {
+            Canvas(full.graphicsLayer { translationY = -min(scroll().toFloat(), size.height) }) {
+                ScenePen(this, light, size.width, size.height, topInset, text, slant, sky).drawFireworks(fast.floatValue)
             }
         }
 
         if (spec.weather.fall != null) {
             Canvas(full.graphicsLayer()) {
                 val now = fast.floatValue
-                with(ScenePen(this, light, size.width, size.height, topInset, text, slant)) {
+                with(ScenePen(this, light, size.width, size.height, topInset, text, slant, sky)) {
                     if (spec.weather.isStorm) {
                         val moment = now % FLASH_CYCLE_SECONDS
                         val strike = flashes.indexOfLast { it <= moment }
@@ -200,6 +209,7 @@ fun LandscapeThumbnail(spec: SceneSpec, modifier: Modifier = Modifier) {
                     drawTerrain()
                     drawBuildings()
                     drawForeground(THUMBNAIL_MOMENT)
+                    drawStreetLife(THUMBNAIL_MOMENT)
                     if (spec.weather.isFog) drawFog(THUMBNAIL_MOMENT)
                 }
             }

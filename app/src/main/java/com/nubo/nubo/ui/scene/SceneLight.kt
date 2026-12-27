@@ -138,7 +138,14 @@ data class SceneSpec(
      * funda un dibujo con otro en vez de saltar los árboles de lado.
      */
     val windToLeft: Boolean = false,
+    val life: SceneLife = SceneLife(),
+    /** De qué lado se abren las nubes para dejar ver el sol o la luna. */
+    val lightOnRight: Boolean = true,
 ) {
+    /** Si hay algo que a 15 fotogramas por segundo iría a tirones. */
+    val needsFastClock: Boolean
+        get() = weather.isFalling || windy || life.fireworks
+
     /** Escarcha en la hierba y los árboles, sin haber nevado. */
     val frosted: Boolean get() = air == SceneAir.FROST || weather == SceneWeather.ICY_FOG
 }
@@ -189,9 +196,8 @@ class SceneLight(val spec: SceneSpec) {
         SunPhase.NIGHT -> Triple(0.32f, 0.40f, 0.64f)
     }
 
-    /** Ventanas y faroles encendidos: de noche, al caer el sol o si está oscuro. */
-    val lampsOn: Boolean =
-        spec.phase == SunPhase.NIGHT || spec.phase == SunPhase.SUNSET || gloom >= 0.45f
+    /** Faros y faroles encendidos. Las ventanas van además por horas; ver [SceneLife.lights]. */
+    val lampsOn: Boolean = needsLamps(spec.phase, spec.weather)
 
     val ink: Color = if (spec.phase == SunPhase.NIGHT) INK_NIGHT else INK
 

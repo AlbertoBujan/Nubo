@@ -12,13 +12,17 @@ import com.nubo.nubo.domain.model.zoneOf
 import com.nubo.nubo.domain.model.WeatherAlert
 import com.nubo.nubo.domain.weather.WeatherCode
 import com.nubo.nubo.domain.weather.WeatherDescription
+import com.nubo.nubo.domain.landscape.Landscape
 import com.nubo.nubo.domain.landscape.LandscapeChoice
 import com.nubo.nubo.domain.weather.SkyCondition
 import com.nubo.nubo.domain.weather.SunPhase
 import com.nubo.nubo.ui.scene.SceneAir
+import com.nubo.nubo.ui.scene.SceneLife
 import com.nubo.nubo.ui.scene.SceneMoon
 import com.nubo.nubo.ui.scene.SceneSpec
 import com.nubo.nubo.ui.scene.SceneWeather
+import com.nubo.nubo.ui.scene.SkyPass
+import com.nubo.nubo.ui.scene.SkyPosition
 import com.nubo.nubo.ui.scene.isWindy
 import com.nubo.nubo.ui.scene.windSlant
 import com.nubo.nubo.domain.weather.sunPhaseAt
@@ -55,6 +59,21 @@ data class CityWeather(
     val sunTimes: SunTimes? = null,
     /** Paisaje del fondo: el detectado y el elegido a mano. */
     val landscape: LandscapeChoice = LandscapeChoice(),
+    /** Latitud, para saber en qué estación está. */
+    val latitude: Double? = null,
+    /**
+     * Pasos de la luna que tocan hoy: el que venía de ayer y el que empieza hoy.
+     *
+     * [moonData] solo lleva uno, el que estaba en curso al calcularlo.
+     */
+    val moonPasses: List<SkyPass> = emptyList(),
+    /**
+     * Si el sol está sobre el horizonte los días en que ni sale ni se pone: distingue
+     * el verano polar de la noche polar. Nulo mientras no se haya calculado.
+     */
+    val sunAloft: Boolean? = null,
+    /** Lo mismo para la luna, que cerca de los polos pasa días sin ponerse. */
+    val moonAloft: Boolean = false,
     val moonData: MoonData? = null,
     /** Cuánto dura el día de hoy y cuánto ha cambiado desde ayer. */
     val dayLength: DayLength? = null,
@@ -112,7 +131,12 @@ data class CityWeather(
      * activa— mientras las estrellas salían del código horario de Toronto, que
      * sí es por sitio. Dos fuentes distintas para lo mismo.
      */
-    val sunPhase: SunPhase get() = sunPhaseAt(sunTimes, nowThere)
+    val sunPhase: SunPhase
+        get() = if (sunTimes == null && sunAloft == false) {
+            SunPhase.NIGHT
+        } else {
+            sunPhaseAt(sunTimes, nowThere)
+        }
 
     /** Polvo en suspensión de la hora en curso, si se sabe. */
     private val dustNow: Double?
@@ -125,14 +149,17 @@ data class CityWeather(
         }
 
     /** Lo que decide el dibujo del fondo. */
-    val scene: SceneSpec
-        get() {
+    val scene: SceneSpec get() = sceneFor(landscape.shown)
+
+    /** La escena con otro paisaje: qué gente, humo o playa hay depende de él. */
+    fun sceneFor(place: Landscape): SceneSpec {
             val phase = sunPhase
             val weather = SceneWeather.fromSkyCode(skyCode)
             val hour = closestHour
             val windy = isWindy(hour?.windSpeed, hour?.windGusts)
             return SceneSpec(
-                landscape = landscape.shown,
+                life = SceneLife.of(nowThere, place, phase, weather, hour?.temperature, latitude),
+                landscape = place,
                 phase = phase,
                 weather = weather,
                 air = SceneAir.of(weather, phase, hour?.temperature, dustNow),
@@ -145,6 +172,24 @@ data class CityWeather(
                 } else {
                     SceneMoon.FULL
                 },
+                // Solo con nubes que se apartan del astro: si no, fundiría lo mismo.
+                lightOnRight = !(weather == SceneWeather.PARTLY || weather.isShower) ||
+                    skyPosition.isLightOnRight(night = phase == SunPhase.NIGHT),
+            )
+    }
+
+    /** Por dónde van el sol y la luna. Aparte de [scene] porque se mueve cada minuto. */
+    val skyPosition: SkyPosition
+        get() {
+            val now = nowThere
+            return SkyPosition(
+                // El margen es el de las fases: media hora de luz a cada lado. Sin
+                // orto ni ocaso, en el verano polar, se deja a media mañana.
+                sun = sunTimes?.let { SkyPass(it.sunrise, it.sunset).progressAt(now, margin = 31) }
+                    ?: if (sunTimes == null && sunAloft != false) 0.3f else null,
+                moon = moonPasses.firstNotNullOfOrNull { it.progressAt(now) }
+                    ?: if (moonPasses.isEmpty() && moonAloft) 0.3f else null,
+                mirrored = southernSky,
             )
         }
 

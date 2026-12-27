@@ -7,7 +7,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import com.nubo.nubo.ui.scene.LandscapeScene
 import com.nubo.nubo.ui.scene.SceneSpec
-import com.nubo.nubo.ui.scene.isFalling
+import com.nubo.nubo.ui.scene.SkyPosition
 import com.nubo.nubo.ui.scene.rememberSceneClock
 import com.nubo.nubo.ui.scene.windSlant
 
@@ -25,11 +25,11 @@ internal fun LandscapeBackground(
     /** Desplazamiento vertical de la página de una ciudad, en píxeles. */
     scrollOf: (String) -> Int,
 ) {
-    // Llueve, nieva o sopla fuerte en alguna de las ciudades que asoman.
+    // Algo se mueve deprisa en alguna de las ciudades que asoman.
     val falling by remember(state) {
         derivedStateOf {
             state.pageSpan(position()).pages.any { page ->
-                state.sceneAt(page).let { it.weather.isFalling || it.windy }
+                state.sceneAt(page).needsFastClock
             }
         }
     }
@@ -37,7 +37,7 @@ internal fun LandscapeBackground(
     val clock = rememberSceneClock(falling)
 
     if (state.locations.isEmpty()) {
-        LandscapeScene(SceneSpec(), clock, 0f, { 1f }, { 0 })
+        LandscapeScene(SceneSpec(), SkyPosition(), clock, 0f, { 1f }, { 0 })
         return
     }
 
@@ -49,6 +49,7 @@ internal fun LandscapeBackground(
         key(id) {
             LandscapeScene(
                 spec = state.sceneAt(page),
+                sky = city?.skyPosition ?: SkyPosition(),
                 clock = clock,
                 slant = windSlant(city?.windSpeed, city?.windDegrees),
                 alpha = { sceneWeight(state.pageSpan(position()), page) },
