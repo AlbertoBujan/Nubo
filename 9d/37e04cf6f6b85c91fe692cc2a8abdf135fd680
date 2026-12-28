@@ -1,0 +1,69 @@
+README.md
+  s_eb3083ed67bb26::t_7c726932642542 42,84
+app/src/main/assets/licenses/Nunito-OFL.txt
+  s_eb3083ed67bb26::t_7fb69771059559 1-93
+app/src/main/java/com/nubo/nubo/MainActivity.kt
+  s_eb3083ed67bb26::t_4bcadeed954019 75-85,87-98,177,321
+app/src/main/java/com/nubo/nubo/ui/components/AlertBox.kt
+  s_eb3083ed67bb26::t_efb60db6db5f80 453
+app/src/main/java/com/nubo/nubo/ui/components/AlertColors.kt
+  s_eb3083ed67bb26::t_b8d640d35b7bdd 3-4,7,9-12
+app/src/main/java/com/nubo/nubo/ui/components/DailyView.kt
+  s_eb3083ed67bb26::t_2162b0ceb088ed 3,46,251-252,256,261-268,274,294,319,358-360,367,375,382,455,462,674
+app/src/main/java/com/nubo/nubo/ui/components/GlassCard.kt
+  s_eb3083ed67bb26::t_f235fe91396e06 3-6,14,20-21,24-25,27-30,36,39-40,44,46-51,56,58-62,68-73,75-76,78-87
+app/src/main/java/com/nubo/nubo/ui/components/HourlyView.kt
+  s_eb3083ed67bb26::t_f5abac21861156 3-6,563-564,568,582,600,613,688-691,760,763,895,957,980-982,1022-1024,1028,1039,1107,1116-1124
+app/src/main/java/com/nubo/nubo/ui/components/SunMoonCard.kt
+  s_eb3083ed67bb26::t_0e00d09e923520 3-4,125-127,200,261,342,389-396,398,406
+app/src/main/java/com/nubo/nubo/ui/components/WeatherGlyph.kt
+  s_eb3083ed67bb26::t_84ca88770b3aba 1-199
+app/src/main/java/com/nubo/nubo/ui/scene/LandscapeScene.kt
+  s_eb3083ed67bb26::t_eac55fd616bf10 97,221-222
+app/src/main/java/com/nubo/nubo/ui/scene/ScenePen.kt
+  s_eb3083ed67bb26::t_6b1ff2f27eece3 15,175
+app/src/main/java/com/nubo/nubo/ui/theme/Theme.kt
+  s_eb3083ed67bb26::t_3173812f8fe730 7,9,11-13,16,24,41,50-118,127,130-137
+app/src/main/java/com/nubo/nubo/ui/weather/AppDrawer.kt
+  s_eb3083ed67bb26::t_460401aae50c41 3-4,99,137-142,256-258
+app/src/main/java/com/nubo/nubo/ui/weather/Dialogs.kt
+  s_eb3083ed67bb26::t_be2349a76c56bd 3-6,53,107,116,144,180,259,280-304
+app/src/main/java/com/nubo/nubo/ui/weather/LandscapeSheet.kt
+  s_eb3083ed67bb26::t_5f02c6f9b16d9c 3-4,85,163,175-176
+app/src/main/java/com/nubo/nubo/ui/weather/LocationList.kt
+  s_eb3083ed67bb26::t_c7fb5be7e4fa70 3,58-59,213,234,237,239-241,299,301-306,323
+app/src/main/java/com/nubo/nubo/ui/weather/SearchLocationSheet.kt
+  s_eb3083ed67bb26::t_e9680135355b97 3,83,148
+app/src/main/java/com/nubo/nubo/ui/weather/SettingsPanel.kt
+  s_eb3083ed67bb26::t_78f5b7fc944d24 3-5,112,160,236,258,312,355-363
+app/src/main/java/com/nubo/nubo/ui/weather/WeatherScreen.kt
+  s_eb3083ed67bb26::t_248bb209b6ad2d 3-5,94-95,240,248,342-343,345-347,349,471-472,492-495,673-682,721-722,820,852-853,863-864,869-871,881-883,960,980-982,1007,1024
+app/src/main/java/com/nubo/nubo/ui/weather/WeatherUiState.kt
+  s_eb3083ed67bb26::t_0e365e1c44c96b 379,383-388
+app/src/main/res/values-es/strings.xml
+  s_eb3083ed67bb26::t_f2be2cb4af0938 222-224
+app/src/main/res/values/strings.xml
+  s_eb3083ed67bb26::t_d1402f663ed6ac 239-241
+app/src/test/java/com/nubo/nubo/ui/scene/SceneTest.kt
+  s_eb3083ed67bb26::t_f41a6760d40412 117-120
+app/src/main/java/com/nubo/nubo/ui/theme/NuboStyle.kt
+  s_eb3083ed67bb26::t_56a3a27664b4ac 1-163
+app/src/test/java/com/nubo/nubo/ui/theme/NuboStyleTest.kt
+  s_eb3083ed67bb26::t_66995a672c9c5a 1-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "9d37e04cf6f6b85c91fe692cc2a8abdf135fd680",
+  "prompts": {},
+  "sessions": {
+    "s_eb3083ed67bb26": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a138d84c-d7be-4102-923f-83aa74325387",
+        "model": "unknown"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
