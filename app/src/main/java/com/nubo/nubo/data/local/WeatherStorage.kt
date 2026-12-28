@@ -1,6 +1,7 @@
 package com.nubo.nubo.data.local
 
 import android.content.Context
+import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -26,6 +27,7 @@ import com.nubo.nubo.domain.model.WeatherAlert
 import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 import java.time.LocalDateTime
 
 /** Datos meteorológicos rehidratados desde la caché en disco. */
@@ -50,9 +52,10 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
  * —como pasó al recalcular el icono diario— y evita mantener dos formatos de
  * serialización en paralelo.
  */
-class WeatherStorage(private val context: Context) {
-
-    private val store get() = context.dataStore
+class WeatherStorage(
+    private val context: Context,
+    private val store: DataStore<Preferences> = context.dataStore,
+) {
 
     // ── Localizaciones guardadas ─────────────────────────────────────────────
 
@@ -66,11 +69,16 @@ class WeatherStorage(private val context: Context) {
         // siguen en las SharedPreferences del mismo paquete y se recuperan.
         if (stored == null && !flutterMigration.isDone()) {
             val migrated = flutterMigration.readSavedLocations()
-            flutterMigration.markDone()
-            if (migrated.isNotEmpty()) {
-                saveLocations(migrated)
-                return migrated
+            // Se marca después de guardar: si el guardado falla o la app muere
+            // en medio, el siguiente arranque lo vuelve a intentar. Un disco
+            // lleno no impide abrir la app con las ciudades rescatadas.
+            try {
+                if (migrated.isNotEmpty()) saveLocations(migrated)
+                flutterMigration.markDone()
+            } catch (e: IOException) {
+                Log.w(TAG, "No se pudieron guardar las ciudades de Flutter: ${e.message}")
             }
+            if (migrated.isNotEmpty()) return migrated
         }
 
         val raw = stored ?: return emptyList()
@@ -312,6 +320,8 @@ class WeatherStorage(private val context: Context) {
     }
 
     private companion object {
+        private const val TAG = "WeatherStorage"
+
         val UI_SCALE_KEY = intPreferencesKey("ui_scale")
         val ILLUSTRATED_BACKGROUND_KEY = booleanPreferencesKey("illustrated_background")
         val TEMPERATURE_UNIT_KEY = intPreferencesKey("temperature_unit")
