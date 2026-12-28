@@ -673,7 +673,6 @@ private fun AlertPanel(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 group.alerts.forEach { AlertDetail(it) }
-                if (group.alerts.any { it.isFromMeteoAlarm }) MeteoAlarmLink()
             }
         }
     }
@@ -754,12 +753,17 @@ private fun AlertDetail(alert: WeatherAlert) {
 
 /** La fuente y el enlace que MeteoAlarm exige junto a sus avisos. Al tocarlo abre su web. */
 @Composable
-fun MeteoAlarmLink(modifier: Modifier = Modifier) {
+fun MeteoAlarmLink(modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Start) {
     val uriHandler = LocalUriHandler.current
     Text(
-        stringResource(R.string.meteoalarm_source) + " · " + stringResource(R.string.meteoalarm_site),
+        stringResource(
+            R.string.alerts_source,
+            stringResource(R.string.meteoalarm_source),
+            stringResource(R.string.meteoalarm_site),
+        ),
         color = Color.White.copy(alpha = 0.55f),
         fontSize = 12.sp,
+        textAlign = textAlign,
         modifier = modifier
             // Sin navegador instalado no hay nada que abrir.
             .clickable { runCatching { uriHandler.openUri(METEOALARM_URL) } }

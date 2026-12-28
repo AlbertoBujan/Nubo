@@ -69,6 +69,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
@@ -81,6 +82,7 @@ import com.nubo.nubo.ui.components.DailyView
 import com.nubo.nubo.ui.components.Glyph
 import com.nubo.nubo.ui.components.HourlyView
 import com.nubo.nubo.ui.components.LocalUnits
+import com.nubo.nubo.ui.components.MeteoAlarmLink
 import com.nubo.nubo.ui.components.NuboIcon
 import com.nubo.nubo.ui.components.SkyIcon
 import com.nubo.nubo.ui.components.SunMoonCard
@@ -921,6 +923,11 @@ private fun CityContent(
             nowThere = city.nowThere,
             modifier = Modifier.padding(horizontal = CARD_MARGIN),
         )
+
+        if (alerts.any { it.isFromMeteoAlarm }) {
+            Spacer(Modifier.height(8.dp))
+            MeteoAlarmLink(Modifier.padding(horizontal = CARD_MARGIN), TextAlign.Center)
+        }
     }
 }
 

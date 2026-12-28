@@ -99,6 +99,7 @@
     <string name="alert_thaw">Thaw</string>
     <string name="alert_flood">Flooding</string>
     <string name="alert_fire">Forest fires</string>
+    <string name="alerts_source">Warnings: %1$s · %2$s</string>
     <string name="alert_issued">Issued: %1$s</string>
     <string name="level_yellow">Yellow</string>
     <string name="alerts_show_less">Show fewer warnings</string>
