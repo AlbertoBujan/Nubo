@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import com.nubo.nubo.domain.model.Units
@@ -55,6 +56,8 @@ class WeatherViewModel(
     private val locationRepository: LocationRepository,
     private val landscapeRepository: LandscapeRepository,
     private val storage: WeatherStorage,
+    /** Reloj del móvil, con el que se mide la antigüedad de lo descargado. */
+    private val now: () -> LocalDateTime = LocalDateTime::now,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WeatherUiState())
@@ -129,9 +132,9 @@ class WeatherViewModel(
         updateSunPhase()
 
         // Las ciudades sin caché se cargan de red; las que la tienen se
-        // muestran ya y se refrescan al vuelo.
+        // muestran ya y solo se refrescan si se ha quedado vieja.
         locations.forEach { location ->
-            loadWeather(location.locationId)
+            refreshIfStale(location.locationId)
             detectLandscape(location)
         }
     }
@@ -221,11 +224,33 @@ class WeatherViewModel(
         }
     }
 
+    /**
+     * Descarga el tiempo de una ciudad si no lo tiene o si pasa de [maxAge].
+     *
+     * Lo que ya se ve se queda en pantalla hasta que llega lo nuevo, y también
+     * si la descarga falla: `lastUpdated` no cambia, así que la siguiente
+     * ocasión lo vuelve a intentar.
+     */
+    private fun refreshIfStale(locationId: String, maxAge: Duration = STALE_AFTER) {
+        val state = _uiState.value
+        val city = state.cities[locationId]
+        if (city?.hasData == true) {
+            // El refresco de todas ya la incluye, y no marca `isLoading`.
+            if (state.isRefreshing || !city.isOlderThan(maxAge, now())) return
+        }
+        loadWeather(locationId, force = true)
+    }
+
+    /** La app vuelve a verse: se refrescan las ciudades que se han quedado viejas. */
+    fun onAppVisible() {
+        _uiState.value.locations.forEach { refreshIfStale(it.locationId) }
+    }
+
     /** Descarga predicción y avisos, actualiza el estado y persiste. */
     private suspend fun fetchInto(locationId: String) {
         val location = locationOf(locationId) ?: return
         val forecast = weatherRepository.getForecast(location)
-        val updatedAt = LocalDateTime.now()
+        val updatedAt = now()
 
         // La zona horaria autoritativa es la de la respuesta: la del buscador
         // puede faltar, y las guardadas de antes no tienen ninguna.
@@ -425,7 +450,7 @@ class WeatherViewModel(
 
             if (existingIndex >= 0) {
                 if (switchTo) _uiState.update { it.copy(currentIndex = existingIndex) }
-                loadWeather(location.locationId)
+                refreshIfStale(location.locationId)
                 return@launch
             }
 
@@ -470,7 +495,9 @@ class WeatherViewModel(
             lastRemoved = RemovedLocation(
                 index = index,
                 location = location,
-                weather = state.cities[location.locationId],
+                // Sin la marca de carga: si la descarga en curso acaba antes de
+                // deshacer, nadie la bajaría y la ciudad no se refrescaría más.
+                weather = state.cities[location.locationId]?.copy(isLoading = false),
             )
 
             storage.saveLocations(locations)
@@ -517,9 +544,7 @@ class WeatherViewModel(
 
             storage.saveLocations(locations)
             refreshAstro(removed.location.locationId)
-            // La caché en disco se borró al eliminar: este `loadWeather` es lo
-            // que la vuelve a escribir.
-            loadWeather(removed.location.locationId)
+            refreshIfStale(removed.location.locationId)
             removed.weather?.let {
                 storage.saveLandscape(removed.location.locationId, it.landscape)
             }
@@ -576,7 +601,7 @@ class WeatherViewModel(
 
         val locationId = _uiState.value.locations[index].locationId
         viewModelScope.launch { refreshAstro(locationId) }
-        loadWeather(locationId)
+        refreshIfStale(locationId)
     }
 
     // ── Geolocalización ─────────────────────────────────────────────────────
@@ -743,6 +768,9 @@ class WeatherViewModel(
     companion object {
         private const val SUN_PHASE_REFRESH_MILLIS = 60_000L
         private const val SEARCH_DEBOUNCE_MILLIS = 200L
+
+        /** Antigüedad a partir de la cual la previsión se vuelve a pedir sola. */
+        private val STALE_AFTER: Duration = Duration.ofMinutes(30)
 
         /**
          * Resultados que se muestran, de los 100 que se piden.

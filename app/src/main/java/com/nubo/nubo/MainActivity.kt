@@ -24,6 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nubo.nubo.data.remote.AvailableUpdate
@@ -134,6 +136,10 @@ private fun NuboApp(
             update = it.update
         }
     }
+
+    // En el primer arranque aún no hay ciudades y no hace nada: de esa carga se
+    // ocupa el ViewModel. Sirve para cuando se vuelve con el proceso vivo.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onAppVisible() }
 
     // La tarea periódica se reprograma con la preferencia guardada: WorkManager
     // pierde su registro tras reinstalar la app.

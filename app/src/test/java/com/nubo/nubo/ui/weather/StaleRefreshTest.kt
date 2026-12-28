@@ -1,0 +1,298 @@
+package com.nubo.nubo.ui.weather
+
+import android.os.Looper
+import androidx.lifecycle.viewModelScope
+import com.nubo.nubo.data.local.WeatherStorage
+import com.nubo.nubo.data.remote.Coordinates
+import com.nubo.nubo.data.repository.AlertRepository
+import com.nubo.nubo.data.repository.AlertsResult
+import com.nubo.nubo.data.repository.LandscapeRepository
+import com.nubo.nubo.data.repository.LocationRepository
+import com.nubo.nubo.data.repository.WeatherForecastResult
+import com.nubo.nubo.data.repository.WeatherRepository
+import com.nubo.nubo.data.repository.WeatherRepositoryException
+import com.nubo.nubo.domain.landscape.Landscape
+import com.nubo.nubo.domain.model.DailyForecast
+import com.nubo.nubo.domain.model.ErrorReason
+import com.nubo.nubo.domain.model.HourlyForecast
+import com.nubo.nubo.domain.model.SavedLocation
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import java.time.LocalDateTime
+
+/**
+ * Cuándo se vuelve a pedir la previsión sin que nadie tire de la pantalla.
+ *
+ * Usa el almacenamiento real, porque el fallo estaba en lo que se hacía con lo
+ * leído de él, y una red de mentira que cuenta las peticiones.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class StaleRefreshTest {
+
+    private val storage = WeatherStorage(RuntimeEnvironment.getApplication())
+    private val network = FakeWeather()
+    private var clock: LocalDateTime = LocalDateTime.now()
+    private var viewModel: WeatherViewModel? = null
+
+    private val coruna = city("om:1", "A Coruña")
+    private val tokyo = city("om:2", "Tokio")
+
+    @After
+    fun tearDown() {
+        viewModel?.viewModelScope?.cancel()
+    }
+
+    @Test
+    fun `una cache vieja se ve al abrir y se cambia cuando llega la nueva`() {
+        save(coruna to clock.minusDays(2))
+        val vm = open()
+
+        assertEquals(listOf(coruna.locationId), network.requests)
+        val waiting = vm.city(coruna)
+        assertTrue(waiting.hasData)
+        assertEquals(OLD, waiting.hourly.first().temperature)
+
+        network.answer()
+        waitUntil { !vm.city(coruna).isLoading }
+        assertEquals(NEW, vm.city(coruna).hourly.first().temperature)
+        assertEquals(clock, vm.city(coruna).lastUpdated)
+    }
+
+    @Test
+    fun `una cache reciente no pide nada al abrir ni al volver`() {
+        save(coruna to clock.minusMinutes(29))
+        val vm = open()
+        vm.onAppVisible()
+        idle()
+
+        assertEquals(emptyList<String>(), network.requests)
+    }
+
+    @Test
+    fun `volver a la app pasado el plazo refresca`() {
+        save(coruna to clock)
+        val vm = open()
+        assertEquals(emptyList<String>(), network.requests)
+
+        clock = clock.plusMinutes(30)
+        vm.onAppVisible()
+        idle()
+        assertEquals(listOf(coruna.locationId), network.requests)
+
+        // Volver otra vez con la descarga en marcha no la duplica.
+        vm.onAppVisible()
+        idle()
+        assertEquals(1, network.requests.size)
+    }
+
+    @Test
+    fun `cambiar a una ciudad vieja refresca solo esa`() {
+        save(coruna to clock, tokyo to clock)
+        val vm = open()
+
+        clock = clock.plusHours(1)
+        vm.onPageSettled(1)
+        idle()
+
+        assertEquals(listOf(tokyo.locationId), network.requests)
+    }
+
+    @Test
+    fun `volver durante un refresco de todas no pide lo mismo dos veces`() {
+        save(coruna to clock)
+        val vm = open()
+
+        clock = clock.plusHours(1)
+        vm.refreshAll()
+        idle()
+        vm.onAppVisible()
+        idle()
+
+        assertEquals(1, network.requests.size)
+    }
+
+    @Test
+    fun `si la descarga falla se conserva lo viejo y se reintenta al volver`() {
+        save(coruna to clock.minusDays(2))
+        val vm = open()
+
+        network.fail()
+        waitUntil { !vm.city(coruna).isLoading }
+        assertTrue(vm.city(coruna).hasData)
+        assertEquals(OLD, vm.city(coruna).hourly.first().temperature)
+
+        vm.onAppVisible()
+        idle()
+        assertEquals(2, network.requests.size)
+    }
+
+    @Test
+    fun `una descarga fechada en el futuro cuenta como vieja`() {
+        save(coruna to clock.plusHours(3))
+        open()
+
+        assertEquals(1, network.requests.size)
+    }
+
+    @Test
+    fun `borrar una ciudad mientras se descarga y deshacer no la deja sin refresco`() {
+        save(coruna to clock.minusDays(2), tokyo to clock)
+        val vm = open()
+
+        vm.removeLocation(0)
+        waitUntil { vm.uiState.value.locations.size == 1 }
+        network.answer()
+        waitUntil { vm.uiState.value.cities[coruna.locationId]?.isLoading != true }
+
+        vm.undoRemove()
+        waitUntil { network.requests.size == 2 }
+        network.answer()
+        waitUntil { !vm.city(coruna).isLoading }
+        assertEquals(NEW, vm.city(coruna).hourly.first().temperature)
+    }
+
+    @Test
+    fun `elegir en el buscador una ciudad guardada y vieja la refresca`() {
+        save(coruna to clock, tokyo to clock)
+        val vm = open()
+
+        clock = clock.plusHours(1)
+        vm.addLocation(tokyo)
+        idle()
+
+        assertEquals(listOf(tokyo.locationId), network.requests)
+    }
+
+    // ── Montaje ─────────────────────────────────────────────────────────────
+
+    private fun save(vararg cities: Pair<SavedLocation, LocalDateTime>) = runBlocking {
+        storage.saveLocations(cities.map { it.first })
+        cities.forEach { (city, updatedAt) ->
+            storage.saveWeather(city.locationId, forecastJson(OLD), emptyList(), null, updatedAt)
+        }
+    }
+
+    /** Abre la app y espera a que el arranque termine. */
+    private fun open(): WeatherViewModel {
+        val vm = WeatherViewModel(
+            weatherRepository = network,
+            alertRepository = object : AlertRepository {
+                override suspend fun getAlerts(location: SavedLocation) =
+                    AlertsResult.Fetched(emptyList())
+            },
+            locationRepository = NoLocations,
+            landscapeRepository = object : LandscapeRepository {
+                override suspend fun detect(location: SavedLocation): Landscape? = null
+            },
+            storage = storage,
+            now = { clock },
+        )
+        viewModel = vm
+        waitUntil { vm.uiState.value.isInitialized }
+        idle()
+        assertFalse(vm.uiState.value.locations.isEmpty())
+        return vm
+    }
+
+    private fun WeatherViewModel.city(location: SavedLocation) =
+        uiState.value.cities.getValue(location.locationId)
+
+    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    /** DataStore responde desde otro hilo: hay que dejarle llegar al principal. */
+    private fun waitUntil(condition: () -> Boolean) {
+        val deadline = System.nanoTime() + 10_000_000_000
+        while (true) {
+            idle()
+            if (condition()) return
+            check(System.nanoTime() < deadline) { "No ha llegado a tiempo" }
+            Thread.yield()
+        }
+    }
+
+    /** Apunta cada petición y la deja esperando hasta que el test la contesta. */
+    private class FakeWeather : WeatherRepository {
+        val requests = mutableListOf<String>()
+        private val pending = mutableListOf<CompletableDeferred<WeatherForecastResult>>()
+
+        override suspend fun getForecast(location: SavedLocation): WeatherForecastResult {
+            requests += location.locationId
+            return CompletableDeferred<WeatherForecastResult>().also { pending += it }.await()
+        }
+
+        fun answer() {
+            val json = forecastJson(NEW)
+            pending.removeAt(0).complete(
+                WeatherForecastResult(
+                    daily = DailyForecast.fromOpenMeteoJson(json),
+                    hourly = HourlyForecast.fromOpenMeteoJson(json),
+                    rawJson = json,
+                ),
+            )
+        }
+
+        fun fail() {
+            pending.removeAt(0)
+                .completeExceptionally(WeatherRepositoryException(ErrorReason.NETWORK))
+        }
+    }
+
+    private object NoLocations : LocationRepository {
+        override suspend fun searchByName(query: String) = emptyList<SavedLocation>()
+        override suspend fun findNearest(lat: Double, lon: Double): SavedLocation? = null
+        override suspend fun getCurrentPosition(): Coordinates = error("No se usa")
+        override suspend fun zonaAvisoFor(location: SavedLocation): String? = null
+        override suspend fun resolveLegacy(location: SavedLocation): SavedLocation? = null
+    }
+
+    private companion object {
+        const val OLD = 11
+        const val NEW = 33
+
+        fun city(id: String, name: String) = SavedLocation(
+            locationId = id,
+            nombre = name,
+            lat = 43.3,
+            lon = -8.4,
+            timeZone = "Europe/Madrid",
+            countryCode = "ES",
+        )
+
+        /** Un día lejano, para que ninguna hora se descarte por haber pasado. */
+        fun forecastJson(temperature: Int): JSONObject {
+            val hours = (0..23).map { "\"2099-01-01T%02d:00\"".format(it) }
+            fun hourly(value: Any) = hours.joinToString(",", "[", "]") { "$value" }
+            return JSONObject(
+                """
+                {
+                  "timezone": "Europe/Madrid",
+                  "hourly": {
+                    "time": ${hours.joinToString(",", "[", "]")},
+                    "temperature_2m": ${hourly(temperature)},
+                    "weather_code": ${hourly(0)}
+                  },
+                  "daily": {
+                    "time": ["2099-01-01"],
+                    "weather_code": [0],
+                    "temperature_2m_max": [$temperature],
+                    "temperature_2m_min": [$temperature]
+                  }
+                }
+                """,
+            )
+        }
+    }
+}

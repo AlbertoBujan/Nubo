@@ -244,6 +244,18 @@ data class CityWeather(
                 else -> DataAge(AgeUnit.JUST_NOW, 0)
             }
         }
+
+    /**
+     * Si los datos tienen [maxAge] o más a la hora [now] del móvil.
+     *
+     * Una descarga fechada en el futuro —se ha atrasado el reloj— cuenta como
+     * vieja: si no, no se refrescaría hasta que la hora la alcanzase.
+     */
+    fun isOlderThan(maxAge: Duration, now: LocalDateTime): Boolean {
+        val updated = lastUpdated ?: return true
+        val age = Duration.between(updated, now)
+        return age.isNegative || age >= maxAge
+    }
 }
 
 /** Antigüedad de los datos: cuánto y de qué. */
