@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El cielo y dos siluetas de montaña. Cubre los 108 dp: el lanzador recorta y mueve esta capa. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFF2AE7C"
+        android:pathData="M0,0H108V108H0Z" />
+    <path
+        android:fillColor="#FFC77B7C"
+        android:pathData="M0,74L26,46L44,66L74,40L108,72V108H0Z" />
+    <path
+        android:fillColor="#FF7D5A80"
+        android:pathData="M0,84L16,76L40,86L80,64L108,84V108H0Z" />
+</vector>
