@@ -5,38 +5,53 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import org.w3c.dom.Element
 import org.w3c.dom.Node
-import java.io.ByteArrayInputStream
+import org.xml.sax.InputSource
+import java.io.StringReader
 import java.util.concurrent.ConcurrentHashMap
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * Avisos meteorológicos de AEMET en formato CAP.
  *
- * Dos detalles del servicio real condicionan este código:
+ * Salen de su web, que no pide clave, en dos pasos: el RSS de cada área
+ * (comunidad autónoma) enlaza un `tar.gz` con todos sus avisos, un CAP por
+ * fichero. Así son dos peticiones por área, haya los avisos que haya; el
+ * `robots.txt` de AEMET pide no pasar de dos cada diez segundos.
  *
- * 1. AEMET no devuelve un XML por aviso, sino **varios `<alert>` concatenados**
- *    en un mismo cuerpo (restos de un tar servido en línea). Un parser XML se
- *    atraganta con eso porque no hay un único elemento raíz, así que primero se
- *    trocea por expresión regular y luego se parsea cada bloque por separado.
- * 2. Los avisos se piden por área (comunidad autónoma), así que hay que filtrar
- *    después mirando el `geocode` de cada zona.
+ * Como vienen por área, hay que filtrar después mirando el `geocode` de cada
+ * zona.
  */
 open class AlertService(
-    private val aemet: AemetApi = AemetApi(),
+    private val http: HttpClient = HttpClient(),
+    /** Qué hora es en la zona del aviso. */
+    private val now: (ZoneId) -> LocalDateTime = { LocalDateTime.now(it) },
 ) {
     /**
-     * Descarga de cada área. Dos ciudades de la misma comunidad piden lo mismo
-     * y solo cambia el filtro, así que basta con bajarlo una vez.
+     * Los CAP de cada área. Dos ciudades de la misma comunidad piden lo mismo
+     * y solo cambia el filtro, así que basta con bajarlos una vez.
      */
-    private val areas = ConcurrentHashMap<String, SharedFetch<String>>()
+    private val areas = ConcurrentHashMap<String, SharedFetch<List<String>>>()
 
     private fun areaFetch(area: String) = areas.getOrPut(area) {
-        SharedFetch(keepMillis = AREA_KEEP_MILLIS) {
-            aemet.fetchData(
-                "/api/avisos_cap/ultimoelaborado/area/$area",
-                timeoutSeconds = TIMEOUT_SECONDS,
-            )
-        }
+        SharedFetch(keepMillis = AREA_KEEP_MILLIS) { download(area) }
+    }
+
+    /**
+     * Los CAP de un área, o `null` si no se han podido bajar.
+     *
+     * Un archivo ilegible lanza, y [SharedFetch] lo cuenta como fallo.
+     */
+    private suspend fun download(area: String): List<String>? {
+        val rss = http.get("$RSS_URL/CAP_AFAC${area}_RSS.xml", timeoutSeconds = TIMEOUT_SECONDS)
+        if (!rss.isSuccess) return null
+
+        // Solo vale el archivo de esta área y en la web de AEMET.
+        val url = Regex("""https://www\.aemet\.es/[\w./-]+_AFAC$area\.tar\.gz""")
+            .find(rss.decodeText())?.value ?: return null
+        val archive = http.get(url, timeoutSeconds = TIMEOUT_SECONDS)
+        if (!archive.isSuccess) return null
+
+        return TarGz.read(archive.bytes, MAX_AREA_BYTES).map { decodeText(it) }
     }
 
     /**
@@ -46,8 +61,8 @@ open class AlertService(
      * Nunca lanza: un fallo de AEMET no debe tumbar la pantalla del tiempo.
      * Pero sí se distingue de una respuesta vacía, que significa otra cosa —no
      * hay avisos— y es la única de las dos que debe sustituir a lo que ya se
-     * sabía. Devolviendo lista vacía para ambas, cada 401 de AEMET borraba los
-     * avisos que la ciudad ya tenía.
+     * sabía. Devolviendo lista vacía para ambas, cada fallo de AEMET borraba
+     * los avisos que la ciudad ya tenía.
      */
     open suspend fun fetchAlerts(zonaAviso: String, zone: ZoneId): List<WeatherAlert>? {
         // Sin una zona con la forma que toca no se puede filtrar, y devolver
@@ -60,42 +75,30 @@ open class AlertService(
         // el servicio, así que no hace falta ninguna tabla aparte.
         val area = zonaAviso.take(2)
 
-        val body = areaFetch(area).get() ?: return null
-        return runCatching { parseCapAlerts(body, zonaAviso, zone) }.getOrNull()
+        val caps = areaFetch(area).get() ?: return null
+        return parseCapAlerts(caps, zonaAviso, zone)
     }
 
     /**
-     * Extrae los avisos de un cuerpo con uno o más bloques `<alert>`.
+     * Extrae los avisos de los CAP de un área.
      *
      * Solo conserva los de [zonaAviso], en español y de nivel distinto de
      * verde (que en el CAP de AEMET significa "sin aviso").
+     *
+     * Un CAP ilegible no invalida los demás. Si no se puede leer ninguno es un
+     * fallo, `null`, y no «sin avisos»: un área tranquila también trae los
+     * suyos, en verde.
      */
     internal fun parseCapAlerts(
-        rawContent: String,
+        caps: List<String>,
         zonaAviso: String,
         zone: ZoneId = ZoneId.systemDefault(),
-    ): List<WeatherAlert> {
-        val alerts = mutableListOf<WeatherAlert>()
+    ): List<WeatherAlert>? = caps
+        .mapNotNull { cap -> runCatching { parseCap(cap, zonaAviso, zone) }.getOrNull() }
+        .takeIf { it.isNotEmpty() }
+        ?.flatten()
 
-        for (match in ALERT_BLOCK.findAll(rawContent)) {
-            // Un bloque ilegible no debe invalidar los demás: se descarta y
-            // se sigue con el siguiente.
-            val parsed = runCatching {
-                val xml = """<?xml version="1.0" encoding="UTF-8"?>${match.value}"""
-                parseAlertBlock(xml, zonaAviso, zone)
-            }.getOrNull() ?: continue
-
-            alerts.addAll(parsed)
-        }
-
-        return alerts
-    }
-
-    private fun parseAlertBlock(
-        xml: String,
-        zonaAviso: String,
-        zone: ZoneId,
-    ): List<WeatherAlert>? {
+    private fun parseCap(cap: String, zonaAviso: String, zone: ZoneId): List<WeatherAlert> {
         val factory = DocumentBuilderFactory.newInstance().apply {
             isNamespaceAware = false
             // El payload viene de un tercero: se cierran las entidades externas.
@@ -104,9 +107,10 @@ open class AlertService(
             }
         }
 
-        val document = factory.newDocumentBuilder()
-            .parse(ByteArrayInputStream(xml.toByteArray(Charsets.UTF_8)))
+        val document = factory.newDocumentBuilder().parse(InputSource(StringReader(cap)))
+        check(document.documentElement.tagName == "alert") { "No es un CAP" }
 
+        val issued = WeatherAlert.parseDateTime(document.documentElement.childText("sent"), zone)
         val result = mutableListOf<WeatherAlert>()
 
         val infos = document.getElementsByTagName("info")
@@ -117,10 +121,10 @@ open class AlertService(
             val language = info.childText("language") ?: ""
             if (!language.startsWith("es")) continue
 
-            parseInfoElement(info, zonaAviso, zone)?.let { result += it }
+            parseInfoElement(info, zonaAviso, zone)?.let { result += it.copy(issued = issued) }
         }
 
-        return result.ifEmpty { null }
+        return result
     }
 
     private fun parseInfoElement(
@@ -157,9 +161,10 @@ open class AlertService(
             onset = WeatherAlert.parseDateTime(info.childText("onset"), zone),
             expires = WeatherAlert.parseDateTime(info.childText("expires"), zone),
             probability = probability,
+            sender = info.childText("senderName")?.ifEmpty { null },
         )
 
-        return alert.takeIf { it.isActiveAt(LocalDateTime.now(zone)) }
+        return alert.takeIf { it.isActiveAt(now(zone)) }
     }
 
     /**
@@ -173,7 +178,7 @@ open class AlertService(
      * Los avisos costeros no van a la zona terrestre sino a su franja de
      * costa, que AEMET codifica como la misma zona con una `C` detrás
      * (`711501` → `711501C`, "Costa - Noroeste de A Coruña"). Comparando solo
-     * con `zona_comarcal` no casaba ninguno, y un temporal naranja en todo el
+     * con la zona terrestre no casaba ninguno, y un temporal naranja en todo el
      * litoral gallego no aparecía en ningún municipio de la costa. Sigue
      * siendo igualdad, contra dos valores exactos: las zonas de interior no
      * tienen franja costera, así que a ellas no les llega nada nuevo.
@@ -190,7 +195,12 @@ open class AlertService(
     }
 
     private companion object {
+        const val RSS_URL = "https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/rss"
+
         const val TIMEOUT_SECONDS = 10L
+
+        /** El área mayor, Castilla y León, ocupa medio mega en un día tranquilo. */
+        const val MAX_AREA_BYTES = 16 * 1024 * 1024
 
         /** Lo justo para una tanda de refresco, también si va ciudad por ciudad. */
         const val AREA_KEEP_MILLIS = 2 * 60_000L
@@ -201,19 +211,9 @@ open class AlertService(
         /**
          * Sufijo de la franja costera de una zona. Comprobado contra el CAP
          * nacional: las 51 zonas costeras de España lo llevan, es el único
-         * sufijo que aparece y todas tienen su gemela en el maestro.
+         * sufijo que aparece y todas tienen su gemela en la lista de municipios.
          */
         const val COASTAL_SUFFIX = "C"
-
-        /**
-         * Cada aviso completo.
-         *
-         * El lookahead impide que el contenido de un bloque incluya la apertura
-         * de otro. Sin él, un `<alert>` truncado se tragaría el siguiente aviso
-         * —que sí es válido— hasta el primer `</alert>` que encontrase, y se
-         * perderían los dos. Así un bloque corrupto solo se pierde a sí mismo.
-         */
-        val ALERT_BLOCK = Regex("""<alert[^>]*>(?:(?!<alert[\s>])[\s\S])*?</alert>""")
     }
 }
 

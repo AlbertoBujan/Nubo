@@ -154,8 +154,8 @@ class WeatherViewModel(
     /**
      * Rellena las ciudades guardadas antes de que la app saliera de España.
      *
-     * Solo tenían el código INE; las coordenadas y la zona horaria salen del
-     * maestro de AEMET. Sin esto no se puede ni pedir la predicción, porque
+     * Solo tenían el código INE; las coordenadas y la zona horaria salen de la
+     * lista de municipios. Sin esto no se puede ni pedir la predicción, porque
      * ya no hay ningún listado del que deducir dónde está el municipio.
      */
     private suspend fun completeLegacy(locations: List<SavedLocation>): List<SavedLocation> {

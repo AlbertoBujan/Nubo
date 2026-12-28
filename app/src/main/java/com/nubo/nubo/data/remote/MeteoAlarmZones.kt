@@ -42,8 +42,8 @@ class MeteoAlarmZones(private val open: () -> InputStream) {
     }
 
     private fun parse(bytes: ByteArray): Map<String, List<Zone>> {
-        val input = Reader(bytes)
-        check(input.ascii(MAGIC.length) == MAGIC) { "Fichero de zonas desconocido" }
+        val input = PackedReader(bytes)
+        check(input.text(MAGIC.length) == MAGIC) { "Fichero de zonas desconocido" }
 
         val result = mutableMapOf<String, MutableList<Zone>>()
         repeat(input.varint()) {
@@ -64,29 +64,6 @@ class MeteoAlarmZones(private val open: () -> InputStream) {
             result.getOrPut(country) { mutableListOf() } += Zone(codes, Outline(rings))
         }
         return result
-    }
-
-    private class Reader(private val bytes: ByteArray) {
-        private var position = 0
-
-        fun varint(): Int {
-            var value = 0
-            var shift = 0
-            while (true) {
-                val byte = bytes[position++].toInt()
-                value = value or ((byte and 0x7F) shl shift)
-                if (byte and 0x80 == 0) return value
-                shift += 7
-            }
-        }
-
-        /** Zigzag: los negativos van intercalados con los positivos. */
-        fun signed(): Int = varint().let { (it ushr 1) xor -(it and 1) }
-
-        fun text(): String = ascii(varint())
-
-        fun ascii(length: Int): String =
-            String(bytes, position, length, Charsets.UTF_8).also { position += length }
     }
 
     companion object {

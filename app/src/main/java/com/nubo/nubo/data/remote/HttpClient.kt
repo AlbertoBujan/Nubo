@@ -32,20 +32,8 @@ data class HttpResult(
 ) {
     val isSuccess: Boolean get() = code in 200..299
 
-    /**
-     * Decodifica como UTF-8 y, si el contenido no es válido, reintenta en
-     * ISO-8859-1. AEMET sirve algunos payloads en latin1 y otros en UTF-8 sin
-     * declararlo de forma fiable.
-     */
-    fun decodeText(): String {
-        val utf8 = String(bytes, Charsets.UTF_8)
-        // El carácter de reemplazo delata que no era UTF-8 válido.
-        return if (utf8.contains('�')) {
-            String(bytes, Charset.forName("ISO-8859-1"))
-        } else {
-            utf8
-        }
-    }
+    /** El cuerpo como texto. Ver la función [decodeText] de este fichero. */
+    fun decodeText(): String = decodeText(bytes)
 
     override fun equals(other: Any?): Boolean =
         other is HttpResult && other.code == code && other.bytes.contentEquals(bytes)
@@ -54,12 +42,27 @@ data class HttpResult(
 }
 
 /**
+ * Decodifica como UTF-8 y, si el contenido no es válido, reintenta en
+ * ISO-8859-1. AEMET sirve algunos payloads en latin1 y otros en UTF-8 sin
+ * declararlo de forma fiable.
+ */
+internal fun decodeText(bytes: ByteArray): String {
+    val utf8 = String(bytes, Charsets.UTF_8)
+    // El carácter de reemplazo delata que no era UTF-8 válido.
+    return if (utf8.contains('�')) {
+        String(bytes, Charset.forName("ISO-8859-1"))
+    } else {
+        utf8
+    }
+}
+
+/**
  * Cliente HTTP con reintentos y espera creciente.
  *
  * Reintenta ante error de red, ante 429 (AEMET limita por minuto) y ante un
  * servidor caído un momento (502, 503 y 504), doblando la espera en cada
  * intento. Los demás 4xx no se reintentan: no van a cambiar por insistir. El 500
- * tampoco, porque es como AEMET envuelve el 401 de una clave caducada.
+ * tampoco: es un error del propio servicio, no una caída de un momento.
  *
  * Si el servidor manda `Retry-After` se respeta: se espera lo que pide o, si es
  * más de [MAX_RETRY_AFTER_MILLIS], se devuelve la respuesta sin insistir y ese

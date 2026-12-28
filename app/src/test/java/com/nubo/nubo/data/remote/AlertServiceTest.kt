@@ -1,18 +1,23 @@
 package com.nubo.nubo.data.remote
 
+import com.nubo.nubo.domain.model.WeatherAlert
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDateTime
 
 /**
- * Cubre el parseo de los avisos CAP tal y como los sirve AEMET: varios
- * `<alert>` concatenados en un mismo cuerpo, en varios idiomas y para toda una
- * comunidad autónoma, de donde hay que quedarse solo con lo de una zona.
+ * Cubre el parseo de los avisos CAP de AEMET: uno por fichero, en varios
+ * idiomas y para toda una comunidad autónoma, de donde hay que quedarse solo con
+ * lo de una zona. La descarga está en [AlertDownloadTest].
  */
 class AlertServiceTest {
 
     private val service = AlertService()
+
+    private fun parse(vararg caps: String, zona: String = this.zona): List<WeatherAlert> =
+        service.parseCapAlerts(caps.toList(), zona)!!
 
     /**
      * Interior de A Coruña, la zona de Curtis.
@@ -54,11 +59,11 @@ class AlertServiceTest {
     """.trimIndent()
 
     @Test
-    fun `extrae varios avisos concatenados en un mismo cuerpo`() {
-        val body = alertXml(zona, "amarillo", event = "Lluvias") +
-            alertXml(zona, "naranja", event = "Tormentas")
-
-        val alerts = service.parseCapAlerts(body, zona)
+    fun `extrae los avisos de todos los ficheros`() {
+        val alerts = parse(
+            alertXml(zona, "amarillo", event = "Lluvias"),
+            alertXml(zona, "naranja", event = "Tormentas"),
+        )
 
         assertEquals(2, alerts.size)
         assertEquals("amarillo", alerts[0].nivel)
@@ -68,9 +73,7 @@ class AlertServiceTest {
     @Test
     fun `descarta los avisos de otra provincia de la misma comunidad`() {
         // 7115 = A Coruña, 7127 = Lugo. Ambas están en el área 71.
-        val body = alertXml(zona, "amarillo") + alertXml("712701", "rojo")
-
-        val alerts = service.parseCapAlerts(body, zona)
+        val alerts = parse(alertXml(zona, "amarillo"), alertXml("712701", "rojo"))
 
         assertEquals(1, alerts.size)
         assertEquals("amarillo", alerts[0].nivel)
@@ -78,17 +81,15 @@ class AlertServiceTest {
 
     @Test
     fun `ignora el nivel verde porque significa que no hay aviso`() {
-        val body = alertXml(zona, "verde")
-
-        assertTrue(service.parseCapAlerts(body, zona).isEmpty())
+        assertTrue(parse(alertXml(zona, "verde")).isEmpty())
     }
 
     @Test
     fun `se queda solo con la version en español`() {
-        val body = alertXml(zona, "amarillo", event = "Rain", language = "en-GB") +
-            alertXml(zona, "amarillo", event = "Lluvias", language = "es-ES")
-
-        val alerts = service.parseCapAlerts(body, zona)
+        val alerts = parse(
+            alertXml(zona, "amarillo", event = "Rain", language = "en-GB"),
+            alertXml(zona, "amarillo", event = "Lluvias", language = "es-ES"),
+        )
 
         assertEquals(1, alerts.size)
         assertEquals("Lluvias", alerts[0].event)
@@ -96,14 +97,12 @@ class AlertServiceTest {
 
     @Test
     fun `descarta los avisos ya caducados`() {
-        val body = alertXml(zona, "amarillo", expires = pasado)
-
-        assertTrue(service.parseCapAlerts(body, zona).isEmpty())
+        assertTrue(parse(alertXml(zona, "amarillo", expires = pasado)).isEmpty())
     }
 
     @Test
     fun `lee nivel, probabilidad, zona y textos`() {
-        val alerts = service.parseCapAlerts(alertXml(zona, "naranja"), zona)
+        val alerts = parse(alertXml(zona, "naranja"))
 
         assertEquals(1, alerts.size)
         val alert = alerts[0]
@@ -117,20 +116,20 @@ class AlertServiceTest {
     }
 
     @Test
-    fun `un bloque corrupto no invalida los demas`() {
-        val body = "<alert><info><language>es</language>SIN CERRAR" +
-            alertXml(zona, "amarillo")
-
-        val alerts = service.parseCapAlerts(body, zona)
+    fun `un fichero corrupto no invalida los demas`() {
+        val alerts = parse(
+            "<alert><info><language>es</language>SIN CERRAR",
+            alertXml(zona, "amarillo"),
+        )
 
         assertEquals(1, alerts.size)
         assertEquals("amarillo", alerts[0].nivel)
     }
 
     @Test
-    fun `un cuerpo vacio o sin avisos devuelve lista vacia`() {
-        assertTrue(service.parseCapAlerts("", zona).isEmpty())
-        assertTrue(service.parseCapAlerts("no es xml", zona).isEmpty())
+    fun `si no se lee ningun CAP es un fallo, y no una lista vacia`() {
+        assertNull(service.parseCapAlerts(emptyList(), zona))
+        assertNull(service.parseCapAlerts(listOf("no es xml", "<html></html>"), zona))
     }
 
     @Test
@@ -138,12 +137,12 @@ class AlertServiceTest {
         // El fallo que arrastraba la app: filtrando por el prefijo "7115"
         // entraban las cuatro zonas de A Coruña, así que a Curtis —interior—
         // le llegaban los avisos del Noroeste y del Oeste.
-        val body = alertXml("711501", "rojo", event = "Vientos") +
-            alertXml("711502", "naranja", event = "Vientos") +
-            alertXml(zona, "amarillo", event = "Lluvias") +
-            alertXml("711504", "rojo", event = "Vientos")
-
-        val alerts = service.parseCapAlerts(body, zona)
+        val alerts = parse(
+            alertXml("711501", "rojo", event = "Vientos"),
+            alertXml("711502", "naranja", event = "Vientos"),
+            alertXml(zona, "amarillo", event = "Lluvias"),
+            alertXml("711504", "rojo", event = "Vientos"),
+        )
 
         assertEquals(1, alerts.size)
         assertEquals("Lluvias", alerts[0].event)
@@ -156,10 +155,11 @@ class AlertServiceTest {
         // terrestre "711501" sino a "711501C", "Costa - Noroeste de A Coruña".
         // Con la igualdad a secas no llegaba ninguno.
         val noroeste = "711501"
-        val body = alertXml("${noroeste}C", "naranja", event = "Aviso de costeros de nivel naranja") +
-            alertXml(noroeste, "amarillo", event = "Vientos")
-
-        val alerts = service.parseCapAlerts(body, noroeste)
+        val alerts = parse(
+            alertXml("${noroeste}C", "naranja", event = "Aviso de costeros de nivel naranja"),
+            alertXml(noroeste, "amarillo", event = "Vientos"),
+            zona = noroeste,
+        )
 
         assertEquals(2, alerts.size)
         assertEquals("naranja", alerts[0].nivel)
@@ -172,13 +172,13 @@ class AlertServiceTest {
         // Noroeste. Las dos tienen que seguir sin ver ese aviso.
         val body = alertXml("711501C", "naranja", event = "Costeros")
 
-        assertTrue(service.parseCapAlerts(body, zona).isEmpty())
-        assertTrue(service.parseCapAlerts(body, "711502").isEmpty())
+        assertTrue(parse(body).isEmpty())
+        assertTrue(parse(body, zona = "711502").isEmpty())
     }
 
     @Test
     fun `no confunde una zona con otra que empiece igual`() {
         // Igualdad, no prefijo: "7115" ya no debe casar con "711503".
-        assertTrue(service.parseCapAlerts(alertXml(zona, "amarillo"), "7115").isEmpty())
+        assertTrue(parse(alertXml(zona, "amarillo"), zona = "7115").isEmpty())
     }
 }

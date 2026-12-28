@@ -1,5 +1,6 @@
 package com.nubo.nubo.ui.components
 
+import androidx.annotation.StringRes
 import com.nubo.nubo.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
@@ -738,41 +739,51 @@ private fun AlertDetail(alert: WeatherAlert) {
             Text(alert.instruction, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
         }
 
-        if (alert.isFromMeteoAlarm) {
-            val origin = listOfNotNull(alert.sender, alert.issued?.format(formatter))
-            if (origin.isNotEmpty()) {
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    stringResource(R.string.alert_issued, origin.joinToString(" · ")),
-                    color = Color.White.copy(alpha = 0.55f),
-                    fontSize = 12.sp,
-                )
-            }
+        val origin = listOfNotNull(alert.sender, alert.issued?.format(formatter))
+        if (origin.isNotEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                stringResource(R.string.alert_issued, origin.joinToString(" · ")),
+                color = Color.White.copy(alpha = 0.55f),
+                fontSize = 12.sp,
+            )
         }
     }
 }
 
 /** La fuente y el enlace que MeteoAlarm exige junto a sus avisos. Al tocarlo abre su web. */
 @Composable
-fun MeteoAlarmLink(modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Start) {
+fun MeteoAlarmLink(modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Start) =
+    AlertsSource(R.string.meteoalarm_source, R.string.meteoalarm_site, METEOALARM_URL, modifier, textAlign)
+
+/** La cita que AEMET pide en su nota legal a quien reutiliza sus avisos. */
+@Composable
+fun AemetLink(modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Start) =
+    AlertsSource(R.string.aemet_source, R.string.aemet_site, AEMET_URL, modifier, textAlign)
+
+@Composable
+private fun AlertsSource(
+    @StringRes source: Int,
+    @StringRes site: Int,
+    url: String,
+    modifier: Modifier,
+    textAlign: TextAlign,
+) {
     val uriHandler = LocalUriHandler.current
     Text(
-        stringResource(
-            R.string.alerts_source,
-            stringResource(R.string.meteoalarm_source),
-            stringResource(R.string.meteoalarm_site),
-        ),
+        stringResource(R.string.alerts_source, stringResource(source), stringResource(site)),
         color = Color.White.copy(alpha = 0.55f),
         fontSize = 12.sp,
         textAlign = textAlign,
         modifier = modifier
             // Sin navegador instalado no hay nada que abrir.
-            .clickable { runCatching { uriHandler.openUri(METEOALARM_URL) } }
+            .clickable { runCatching { uriHandler.openUri(url) } }
             .padding(vertical = 6.dp),
     )
 }
 
 private const val METEOALARM_URL = "https://www.meteoalarm.org"
+private const val AEMET_URL = "https://www.aemet.es"
 
 
 /**

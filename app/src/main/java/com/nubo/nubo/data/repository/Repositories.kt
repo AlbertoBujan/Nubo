@@ -55,10 +55,10 @@ interface LocationRepository {
 
     /**
      * Zona de aviso de AEMET de una localización española, o `null` si está
-     * fuera de España **o si no se ha podido resolver**: el maestro de
-     * municipios del que sale se descarga de AEMET, y cuando AEMET falla no
-     * hay zona. Quien llame tiene que saber de cuál de las dos se trata, y
-     * para eso mira primero el país. Ver [AemetZoneService].
+     * fuera de España **o si no se ha podido resolver**, porque le faltan las
+     * coordenadas o su código INE ya no existe. Quien llame tiene que saber de
+     * cuál de las dos se trata, y para eso mira primero el país. Ver
+     * [AemetZoneService].
      */
     suspend fun zonaAvisoFor(location: SavedLocation): String?
 
@@ -87,7 +87,7 @@ class LocationRepositoryImpl(
 
     override suspend fun zonaAvisoFor(location: SavedLocation): String? {
         if (!location.isInSpain) return null
-        // Ya resuelta: no hace falta el maestro, que son 3 MB.
+        // Ya resuelta: no hace falta leer la lista de municipios.
         location.zonaAviso?.let { return it }
 
         return resolveZone(location)?.also { rememberZone(location.locationId, it) }
@@ -220,9 +220,8 @@ sealed interface AlertsResult {
  * lista vacía y no como [AlertsResult.Unavailable]. Ahí es donde entraría el NWS
  * para Estados Unidos.
  *
- * Dentro de España, en cambio, quedarse sin zona sí es no poder preguntar: la
- * zona sale del maestro de municipios, que se descarga de AEMET con la misma
- * clave, y falla cuando falla el resto.
+ * Dentro de España, en cambio, quedarse sin zona sí es no poder preguntar: no
+ * se sabe qué avisos le tocan.
  */
 class AlertRepositoryImpl(
     private val locationRepository: LocationRepository,
@@ -253,7 +252,7 @@ class AlertRepositoryImpl(
     }
 
     private companion object {
-        /** AEMET suele contestar en menos de un segundo, maestro incluido. */
+        /** AEMET suele contestar en menos de un segundo. */
         const val ALERTS_LIMIT_MILLIS = 20_000L
     }
 }

@@ -4,7 +4,7 @@
 
 # Nubo ⛅
 
-Nubo es una aplicación del tiempo para Android, sin cuenta, sin publicidad y sin analítica. Enseña la previsión de cualquier lugar del mundo, con datos de [Open-Meteo](https://open-meteo.com/), y los avisos oficiales de la [AEMET](https://opendata.aemet.es/) en España y de [MeteoAlarm](https://meteoalarm.org/) en casi toda Europa. Está escrita en **Kotlin con Jetpack Compose**.
+Nubo es una aplicación del tiempo para Android, sin cuenta, sin publicidad y sin analítica. Enseña la previsión de cualquier lugar del mundo, con datos de [Open-Meteo](https://open-meteo.com/), y los avisos oficiales de la [AEMET](https://www.aemet.es/) en España y de [MeteoAlarm](https://meteoalarm.org/) en casi toda Europa. Está escrita en **Kotlin con Jetpack Compose**.
 
 <table>
   <tr>
@@ -79,7 +79,7 @@ Para publicar una versión: sube `versionName` y `versionCode` en `app/build.gra
 ## Créditos 🏆
 - Predicción meteorológica de [Open-Meteo](https://open-meteo.com/).
 - Nombre de la ubicación actual de [BigDataCloud](https://www.bigdatacloud.com/).
-- Avisos del servicio público de la [AEMET (Agencia Estatal de Meteorología)](https://opendata.aemet.es/).
+- Avisos del servicio público de la [AEMET (Agencia Estatal de Meteorología)](https://www.aemet.es/).
 - Avisos y zonas del resto de Europa de [MeteoAlarm](https://meteoalarm.org/), de los miembros de EUMETNET, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Los contornos de las zonas están simplificados.
 - El estilo de los paisajes se inspira en el videojuego [Cairn](https://www.thegamebakers.com/).
 - Letra [Nunito](https://github.com/googlefonts/nunito), con licencia [OFL](app/src/main/assets/licenses/Nunito-OFL.txt).

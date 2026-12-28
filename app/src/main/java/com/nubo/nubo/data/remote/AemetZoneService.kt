@@ -1,72 +1,46 @@
 package com.nubo.nubo.data.remote
 
 import com.nubo.nubo.domain.geo.distanceKm
-import org.json.JSONArray
-import org.json.JSONObject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.InputStream
 
 /** Coordenadas de un punto. */
 data class Coordinates(val lat: Double, val lon: Double)
 
 /**
- * Zona de aviso de AEMET a partir del maestro de municipios.
+ * Zona de aviso de AEMET a partir de su lista de municipios.
  *
- * Antes esta clase era además el buscador de la app, pero desde que las
- * localizaciones vienen de Open-Meteo el maestro solo sirve para dos cosas,
- * ambas exclusivas de España:
+ * Solo sirve para dos cosas, ambas exclusivas de España:
  *
  * 1. Resolver la **zona de aviso** de un punto, que es lo único que permite
  *    filtrar los avisos CAP. Ver [AlertService].
  * 2. Rellenar las coordenadas de las ciudades guardadas en el formato
  *    anterior, que solo tenían el código INE.
  *
- * Los ~8.000 municipios se descargan una vez y se quedan en memoria. La
- * descarga es perezosa: quien nunca mire una ciudad española no la paga, y
- * quien ya tiene guardada la zona de las suyas tampoco.
+ * Los ~8.000 municipios van en la app: bajarlos de AEMET pedía una clave que
+ * caduca. El fichero y su formato son los de `tools/aemet-municipios.py`. Se lee
+ * la primera vez que hace falta, y se queda en memoria.
  */
-class AemetZoneService(
-    private val aemet: AemetApi = AemetApi(),
-) {
-    // Son 3 MB: se comparte entre todas las que lo pidan a la vez.
-    private val maestro = SharedFetch(keepMillis = Long.MAX_VALUE) {
-        aemet.fetchData("/api/maestro/municipios", timeoutSeconds = 30)
-            ?.let { parseMaestro(JSONArray(it)) }
-            ?.takeIf { it.isNotEmpty() }
-    }
+class AemetZoneService(private val open: () -> InputStream) {
 
-    /** Una entrada del maestro, con lo justo que se usa. */
-    internal data class Municipio(
+    /** Un municipio, con lo justo que se usa. */
+    internal class Municipio(
+        /** Código INE. */
         val id: String,
-        val lat: Double?,
-        val lon: Double?,
+        val lat: Double,
+        val lon: Double,
         /**
          * Zona de aviso: área (2) + provincia (2) + zona (2). Es el mismo
          * código que viaja en el `geocode` de cada aviso CAP.
          */
-        val zonaAviso: String?,
+        val zonaAviso: String,
     )
 
-    internal fun parseMaestro(array: JSONArray): List<Municipio> {
-        val result = ArrayList<Municipio>(array.length())
-        for (i in 0 until array.length()) {
-            val item = array.optJSONObject(i) ?: continue
-            val rawId = item.optString("id").takeIf { it.isNotBlank() } ?: continue
-
-            result += Municipio(
-                // El maestro trae el id con prefijo, p. ej. "id28079".
-                id = rawId.removePrefix("id"),
-                lat = parseDecimal(item, "latitud_dec"),
-                lon = parseDecimal(item, "longitud_dec"),
-                zonaAviso = parseZonaAviso(item),
-            )
-        }
-        return result
-    }
+    private val municipios: List<Municipio> by lazy { open().use { parse(it.readBytes()) } }
 
     /** Zona de aviso del municipio con ese código INE. */
-    suspend fun zonaForIne(ineId: String): String? {
-        if (ineId.isBlank()) return null
-        return maestro.get()?.firstOrNull { it.id == ineId }?.zonaAviso
-    }
+    suspend fun zonaForIne(ineId: String): String? = forIne(ineId)?.zonaAviso
 
     /**
      * Zona de aviso del municipio más cercano a unas coordenadas.
@@ -76,19 +50,42 @@ class AemetZoneService(
      * —A Coruña entera son cuatro—, así que el municipio más próximo cae en
      * la misma salvo justo en el borde.
      */
-    suspend fun zonaNear(lat: Double, lon: Double): String? =
-        maestro.get()?.let { nearest(it, lat, lon) }?.zonaAviso
+    suspend fun zonaNear(lat: Double, lon: Double): String? = withContext(Dispatchers.Default) {
+        nearest(municipios, lat, lon)?.zonaAviso
+    }
 
     /** Coordenadas del municipio con ese código INE. */
-    suspend fun coordinatesForIne(ineId: String): Coordinates? {
-        if (ineId.isBlank()) return null
-        val municipio = maestro.get()?.firstOrNull { it.id == ineId } ?: return null
-        val lat = municipio.lat ?: return null
-        val lon = municipio.lon ?: return null
-        return Coordinates(lat, lon)
+    suspend fun coordinatesForIne(ineId: String): Coordinates? =
+        forIne(ineId)?.let { Coordinates(it.lat, it.lon) }
+
+    private suspend fun forIne(ineId: String): Municipio? = withContext(Dispatchers.Default) {
+        municipios.firstOrNull { it.id == ineId }
+    }
+
+    private fun parse(bytes: ByteArray): List<Municipio> {
+        val input = PackedReader(bytes)
+        check(input.text(MAGIC.length) == MAGIC) { "Fichero de municipios desconocido" }
+
+        val zonas = List(input.varint()) { input.text(ZONA_LENGTH) }
+        var ine = 0
+        var lat = 0
+        var lon = 0
+        return List(input.varint()) {
+            ine += input.varint()
+            val zona = zonas[input.varint()]
+            lat += input.signed()
+            lon += input.signed()
+            Municipio(ine.toString().padStart(INE_LENGTH, '0'), lat / SCALE, lon / SCALE, zona)
+        }
     }
 
     internal companion object {
+        const val ASSET = "aemet_municipios.bin"
+        private const val MAGIC = "NAM1"
+        private const val SCALE = 10_000.0
+        private const val INE_LENGTH = 5
+        private const val ZONA_LENGTH = 6
+
         /**
          * Municipio más cercano, en kilómetros.
          *
@@ -97,27 +94,6 @@ class AemetZoneService(
          * dos zonas eso elegía el municipio de la vecina.
          */
         fun nearest(municipios: List<Municipio>, lat: Double, lon: Double): Municipio? =
-            municipios
-                .filter { it.lat != null && it.lon != null }
-                .minByOrNull { distanceKm(lat, lon, it.lat!!, it.lon!!) }
-
-        /** AEMET publica los decimales con coma en algunos registros. */
-        fun parseDecimal(item: JSONObject, key: String): Double? =
-            item.optString(key).takeIf { it.isNotBlank() }
-                ?.replace(',', '.')
-                ?.toDoubleOrNull()
-
-        /**
-         * Lee `zona_comarcal` del maestro, exigiendo los 6 dígitos.
-         *
-         * Se valida el formato en vez de aceptar lo que venga porque de este
-         * campo depende qué avisos se muestran: un valor raro debe dejar al
-         * municipio sin avisos, nunca colarle los de otra zona.
-         */
-        fun parseZonaAviso(item: JSONObject): String? =
-            item.optString("zona_comarcal").trim().takeIf { ZONA_AVISO.matches(it) }
-
-        /** Área (2) + provincia (2) + zona (2). */
-        val ZONA_AVISO = Regex("""\d{6}""")
+            municipios.minByOrNull { distanceKm(lat, lon, it.lat, it.lon) }
     }
 }

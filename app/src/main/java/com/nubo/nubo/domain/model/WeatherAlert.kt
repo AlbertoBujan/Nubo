@@ -44,7 +44,7 @@ data class WeatherAlert(
      * y sale del texto de [event].
      */
     val publishedType: AlertType? = null,
-    /** Cuándo se emitió. Solo con MeteoAlarm, que obliga a enseñarlo. */
+    /** Cuándo se emitió. Las dos fuentes obligan a enseñarlo. */
     val issued: LocalDateTime? = null,
     /** Servicio que lo emitió, con su nombre. Obligado igual que [issued]. */
     val sender: String? = null,

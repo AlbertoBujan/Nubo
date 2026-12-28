@@ -82,6 +82,7 @@ import com.nubo.nubo.ui.components.DailyView
 import com.nubo.nubo.ui.components.Glyph
 import com.nubo.nubo.ui.components.HourlyView
 import com.nubo.nubo.ui.components.LocalUnits
+import com.nubo.nubo.ui.components.AemetLink
 import com.nubo.nubo.ui.components.MeteoAlarmLink
 import com.nubo.nubo.ui.components.NuboIcon
 import com.nubo.nubo.ui.components.SkyIcon
@@ -927,6 +928,10 @@ private fun CityContent(
         if (alerts.any { it.isFromMeteoAlarm }) {
             Spacer(Modifier.height(8.dp))
             MeteoAlarmLink(Modifier.padding(horizontal = CARD_MARGIN), TextAlign.Center)
+        }
+        if (alerts.any { !it.isFromMeteoAlarm }) {
+            Spacer(Modifier.height(8.dp))
+            AemetLink(Modifier.padding(horizontal = CARD_MARGIN), TextAlign.Center)
         }
     }
 }

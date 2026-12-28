@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.nubo.nubo.data.local.WeatherStorage
 import com.nubo.nubo.data.location.LocationService
-import com.nubo.nubo.data.remote.AemetApi
 import com.nubo.nubo.data.remote.AlertService
 import com.nubo.nubo.data.remote.HttpClient
 import com.nubo.nubo.data.remote.MarineApi
@@ -34,21 +33,17 @@ import com.nubo.nubo.ui.weather.WeatherViewModel
  * puñado de servicios, así que un contenedor completo añadiría procesadores de
  * anotaciones y tiempo de compilación sin resolver ningún problema real.
  *
- * El maestro de municipios se comparte a propósito: son unos 8.000 registros
- * que se descargan una vez y conviene que el worker y la interfaz reutilicen la
- * misma copia en memoria.
+ * La lista de municipios de AEMET se comparte a propósito: son unos 8.000
+ * registros y conviene que el worker y la interfaz reutilicen la misma copia en
+ * memoria.
  */
 object ServiceLocator {
 
     private val http by lazy { HttpClient() }
-    private val aemetApi by lazy { AemetApi(http) }
 
-    // El maestro de AEMET se descarga una vez y hay que compartirlo entre la
-    // interfaz y el worker, de ahí que viva aquí y no en el repositorio.
-    val aemetZoneService: AemetZoneService by lazy { AemetZoneService(aemetApi) }
-
-    // Compartido por lo mismo: recuerda los avisos de cada área unos minutos.
-    private val alertService by lazy { AlertService(aemetApi) }
+    // Compartido entre la interfaz y el worker: recuerda los avisos de cada
+    // área unos minutos.
+    private val alertService by lazy { AlertService(http) }
 
     private val geocodingApi by lazy { GeocodingApi(http) }
     private val reverseGeocodingApi by lazy { ReverseGeocodingApi(http) }
@@ -75,10 +70,20 @@ object ServiceLocator {
             }.also { meteoAlarm = it }
         }
 
+    @Volatile
+    private var aemetZones: AemetZoneService? = null
+
+    private fun aemetZoneService(context: Context): AemetZoneService =
+        aemetZones ?: synchronized(this) {
+            aemetZones ?: context.applicationContext.assets.let { assets ->
+                AemetZoneService { assets.open(AemetZoneService.ASSET) }
+            }.also { aemetZones = it }
+        }
+
     fun locationRepository(context: Context): LocationRepository = LocationRepositoryImpl(
         geocoding = geocodingApi,
         reverseGeocoding = reverseGeocodingApi,
-        zoneService = aemetZoneService,
+        zoneService = aemetZoneService(context),
         locationService = LocationService(context.applicationContext),
         rememberZone = weatherStorage(context)::saveAlertZone,
     )

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>AEMET - Avisos de fenómenos meteorológicos adversos - Galicia</title>
+    <link>https://www.aemet.es/es/eltiempo/prediccion/avisos?k=gal</link>
+    <description>Avisos de fenómenos meteorológicos adversos según el Plan Meteoalerta de la Agencia Estatal de Meteorología (AEMET) para Galicia.</description>
+    <language>es</language>
+    <copyright>https://www.aemet.es/es/nota_legal</copyright>
+    <pubDate>2026-12-28T10:34:33+00:00</pubDate>
+    <lastBuildDate>2026-12-28T10:34:33+00:00</lastBuildDate>
+    <image>
+      <url>https://www.aemet.es/imagenes/gif/logo_AEMET_web.gif</url>
+    </image>
+    <item>
+      <title>Estado completo de avisos para Galicia</title>
+      <description>Fichero tar.gz que contiene todos los avisos para Galicia de 11:34 28-12-2026 CET (UTC+1) a 23:59 30-12-2026 CET (UTC+1).</description>
+      <link>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261228103433_AFAC71.tar.gz</link>
+      <guid>Z_CAP_C_LEMM_20261228103433_AFAC71.tar.gz</guid>
+      <pubDate>2026-12-28T10:34:33+00:00</pubDate>
+    </item>
+    <item>
+      <title>Aviso. Nivel amarillo. Costeros. Noroeste de A Coruña</title>
+      <description>Aviso de costeros de nivel amarillo de 18:00 30-12-2026 CET (UTC+1) a 23:59 30-12-2026 CET (UTC+1).</description>
+      <link>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261228103433_AFAZ711501COCO3023.xml</link>
+      <guid>Z_CAP_C_LEMM_20261228103433_AFAZ711501COCO3023.xml</guid>
+      <pubDate>2026-12-28T10:34:33+00:00</pubDate>
+    </item>
+    <item>
+      <title>Aviso. Nivel amarillo. Costeros. A Mariña</title>
+      <description>Aviso de costeros de nivel amarillo de 18:00 30-12-2026 CET (UTC+1) a 23:59 30-12-2026 CET (UTC+1).</description>
+      <link>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261228103433_AFAZ712701COCO3023.xml</link>
+      <guid>Z_CAP_C_LEMM_20261228103433_AFAZ712701COCO3023.xml</guid>
+      <pubDate>2026-12-28T10:34:33+00:00</pubDate>
+    </item>
+  </channel>
+</rss>

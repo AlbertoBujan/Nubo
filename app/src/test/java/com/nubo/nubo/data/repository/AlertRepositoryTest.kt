@@ -17,7 +17,7 @@ import java.time.ZoneId
  *
  * No es una distinción cosmética: la primera sustituye a lo que la ciudad ya
  * tenía —en pantalla y en la caché— y la segunda no. Mientras las dos fueron
- * la lista vacía, cada 401 de AEMET dejaba la ciudad sin los avisos que
+ * la lista vacía, cada fallo de AEMET dejaba la ciudad sin los avisos que
  * acababa de enseñar.
  */
 class AlertRepositoryTest {
@@ -68,9 +68,8 @@ class AlertRepositoryTest {
 
     @Test
     fun `quedarse sin zona dentro de España es no haber podido preguntar`() = runTest {
-        // El maestro de municipios del que sale la zona se baja de AEMET con
-        // la misma clave que los avisos, así que se cae con ellos. Eso no
-        // significa que la ciudad no tenga avisos.
+        // Sin zona no se sabe qué avisos le tocan. Eso no significa que la
+        // ciudad no los tenga.
         val repository = repositoryWith(zona = null, answer = listOf(aviso))
 
         assertEquals(AlertsResult.Unavailable, repository.getAlerts(coruna))

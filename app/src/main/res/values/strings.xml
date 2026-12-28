@@ -185,6 +185,8 @@
     <string name="about_data_alerts">Warnings — AEMET in Spain; MeteoAlarm (EUMETNET, CC BY 4.0) in 38 other countries, almost all European. They are matched by warning zone, which is smaller than a province: an inland town does not get the coastal warnings of its own province.</string>
     <!-- Texto obligado por las condiciones de MeteoAlarm: no se traduce ni se retoca. -->
     <string name="meteoalarm_disclaimer" translatable="false">Time delays between this website and the www.meteoalarm.org website are possible. For the most up-to-date awareness information as published by the participating National Meteorological and Hydrological Services, please refer to www.meteoalarm.org.</string>
+    <string name="aemet_source" translatable="false">© AEMET</string>
+    <string name="aemet_site" translatable="false">www.aemet.es</string>
     <string name="meteoalarm_source" translatable="false">EUMETNET – MeteoAlarm</string>
     <string name="meteoalarm_site" translatable="false">www.meteoalarm.org</string>
     <string name="about_data_places">Places — Open-Meteo geocoding for search; BigDataCloud resolves the name of your current location.</string>
