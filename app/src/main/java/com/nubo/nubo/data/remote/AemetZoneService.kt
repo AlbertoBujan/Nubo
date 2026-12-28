@@ -1,7 +1,5 @@
 package com.nubo.nubo.data.remote
 
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -21,16 +19,18 @@ data class Coordinates(val lat: Double, val lon: Double)
  *    anterior, que solo tenían el código INE.
  *
  * Los ~8.000 municipios se descargan una vez y se quedan en memoria. La
- * descarga es perezosa: quien nunca mire una ciudad española no la paga.
+ * descarga es perezosa: quien nunca mire una ciudad española no la paga, y
+ * quien ya tiene guardada la zona de las suyas tampoco.
  */
 class AemetZoneService(
     private val aemet: AemetApi = AemetApi(),
 ) {
-    private var municipios: List<Municipio> = emptyList()
-    private var loaded = false
-
-    // Evita que varias consultas simultáneas lancen varias descargas.
-    private val loadMutex = Mutex()
+    // Son 3 MB: se comparte entre todas las que lo pidan a la vez.
+    private val maestro = SharedFetch(keepMillis = Long.MAX_VALUE) {
+        aemet.fetchData("/api/maestro/municipios", timeoutSeconds = 30)
+            ?.let { parseMaestro(JSONArray(it)) }
+            ?.takeIf { it.isNotEmpty() }
+    }
 
     /** Una entrada del maestro, con lo justo que se usa. */
     internal data class Municipio(
@@ -43,26 +43,6 @@ class AemetZoneService(
          */
         val zonaAviso: String?,
     )
-
-    private suspend fun ensureLoaded() {
-        if (loaded) return
-        loadMutex.withLock {
-            if (loaded) return
-
-            val body = try {
-                aemet.fetchData("/api/maestro/municipios", timeoutSeconds = 30)
-            } catch (_: Exception) {
-                null
-            } ?: return
-
-            municipios = try {
-                parseMaestro(JSONArray(body))
-            } catch (_: Exception) {
-                return
-            }
-            loaded = true
-        }
-    }
 
     internal fun parseMaestro(array: JSONArray): List<Municipio> {
         val result = ArrayList<Municipio>(array.length())
@@ -84,8 +64,7 @@ class AemetZoneService(
     /** Zona de aviso del municipio con ese código INE. */
     suspend fun zonaForIne(ineId: String): String? {
         if (ineId.isBlank()) return null
-        ensureLoaded()
-        return municipios.firstOrNull { it.id == ineId }?.zonaAviso
+        return maestro.get()?.firstOrNull { it.id == ineId }?.zonaAviso
     }
 
     /**
@@ -96,22 +75,19 @@ class AemetZoneService(
      * —A Coruña entera son cuatro—, así que el municipio más próximo cae en
      * la misma salvo justo en el borde.
      */
-    suspend fun zonaNear(lat: Double, lon: Double): String? {
-        ensureLoaded()
-        return nearest(lat, lon)?.zonaAviso
-    }
+    suspend fun zonaNear(lat: Double, lon: Double): String? =
+        maestro.get()?.let { nearest(it, lat, lon) }?.zonaAviso
 
     /** Coordenadas del municipio con ese código INE. */
     suspend fun coordinatesForIne(ineId: String): Coordinates? {
         if (ineId.isBlank()) return null
-        ensureLoaded()
-        val municipio = municipios.firstOrNull { it.id == ineId } ?: return null
+        val municipio = maestro.get()?.firstOrNull { it.id == ineId } ?: return null
         val lat = municipio.lat ?: return null
         val lon = municipio.lon ?: return null
         return Coordinates(lat, lon)
     }
 
-    internal fun nearest(lat: Double, lon: Double): Municipio? {
+    private fun nearest(municipios: List<Municipio>, lat: Double, lon: Double): Municipio? {
         var nearest: Municipio? = null
         var minDistance = Double.MAX_VALUE
 

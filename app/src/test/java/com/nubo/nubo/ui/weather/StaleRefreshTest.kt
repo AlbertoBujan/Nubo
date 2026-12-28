@@ -17,6 +17,9 @@ import com.nubo.nubo.domain.model.ErrorReason
 import com.nubo.nubo.domain.model.HourlyForecast
 import com.nubo.nubo.domain.model.SavedLocation
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -44,6 +47,7 @@ class StaleRefreshTest {
 
     private val storage = WeatherStorage(RuntimeEnvironment.getApplication())
     private val network = FakeWeather()
+    private var aemet = CompletableDeferred<AlertsResult>(AlertsResult.Fetched(emptyList()))
     private var clock: LocalDateTime = LocalDateTime.now()
     private var viewModel: WeatherViewModel? = null
 
@@ -176,6 +180,69 @@ class StaleRefreshTest {
         assertEquals(listOf(tokyo.locationId), network.requests)
     }
 
+    @Test
+    fun `tirar para refrescar durante el refresco automatico no pide dos veces`() {
+        save(coruna to clock.minusDays(2), tokyo to clock.minusDays(2))
+        val vm = open()
+        assertEquals(2, network.requests.size)
+
+        vm.refreshAll()
+        idle()
+        assertEquals(2, network.requests.size)
+        assertTrue(vm.uiState.value.isRefreshing)
+
+        network.answer()
+        network.answer()
+        waitUntil { !vm.uiState.value.isRefreshing }
+        assertEquals(NEW, vm.city(tokyo).hourly.first().temperature)
+    }
+
+    @Test
+    fun `la prevision se guarda aunque AEMET no conteste`() {
+        aemet = CompletableDeferred()
+        save(coruna to clock.minusDays(2))
+        val vm = open()
+
+        network.answer()
+        waitForDisk { storage.loadWeather(coruna.locationId)?.hourly?.first()?.temperature == NEW }
+        assertTrue(vm.city(coruna).isLoading)
+    }
+
+    @Test
+    fun `borrar una ciudad mientras se descarga no deja restos`() {
+        save(coruna to clock.minusDays(2), tokyo to clock)
+        val vm = open()
+
+        vm.removeLocation(0)
+        network.answer()
+        waitForDisk { storage.loadLocations() == listOf(tokyo) }
+        waitForDisk { storage.loadWeather(coruna.locationId) == null }
+        idle()
+
+        assertEquals(setOf(tokyo.locationId), vm.uiState.value.cities.keys)
+    }
+
+    @Test
+    fun `cerrar la app mientras AEMET tarda hace que se vuelva a preguntar`() {
+        aemet = CompletableDeferred()
+        save(coruna to clock.minusDays(2))
+        val first = open()
+        network.answer()
+        waitForDisk { storage.loadWeather(coruna.locationId)?.hourly?.first()?.temperature == NEW }
+        first.viewModelScope.cancel()
+
+        aemet = CompletableDeferred(AlertsResult.Unavailable)
+        val second = open()
+        assertEquals(2, network.requests.size)
+
+        // Preguntado ya, aunque AEMET haya fallado, no se insiste cada vez.
+        network.answer()
+        waitUntil { !second.city(coruna).isLoading }
+        second.onAppVisible()
+        idle()
+        assertEquals(2, network.requests.size)
+    }
+
     // ── Montaje ─────────────────────────────────────────────────────────────
 
     private fun save(vararg cities: Pair<SavedLocation, LocalDateTime>) = runBlocking {
@@ -190,8 +257,7 @@ class StaleRefreshTest {
         val vm = WeatherViewModel(
             weatherRepository = network,
             alertRepository = object : AlertRepository {
-                override suspend fun getAlerts(location: SavedLocation) =
-                    AlertsResult.Fetched(emptyList())
+                override suspend fun getAlerts(location: SavedLocation) = aemet.await()
             },
             locationRepository = NoLocations,
             landscapeRepository = object : LandscapeRepository {
@@ -220,6 +286,20 @@ class StaleRefreshTest {
             if (condition()) return
             check(System.nanoTime() < deadline) { "No ha llegado a tiempo" }
             Thread.yield()
+        }
+    }
+
+    /**
+     * Espera a que el disco cumpla algo, leyéndolo desde otro hilo: DataStore
+     * termina las escrituras del ViewModel en el principal, y bloquearlo con la
+     * lectura dejaría a los dos esperándose.
+     */
+    private fun waitForDisk(condition: suspend () -> Boolean) {
+        val reader = CoroutineScope(Dispatchers.IO)
+        waitUntil {
+            val check = reader.async { condition() }
+            waitUntil { check.isCompleted }
+            runBlocking { check.await() }
         }
     }
 

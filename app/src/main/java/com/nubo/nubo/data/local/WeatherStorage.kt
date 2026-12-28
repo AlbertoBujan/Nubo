@@ -36,6 +36,8 @@ data class CachedWeather(
     val sunTimes: SunTimes?,
     val lastUpdated: LocalDateTime,
     val airQuality: List<AirQualityForecast> = emptyList(),
+    /** Se guardó la previsión, pero no se llegó a saber nada de los avisos. */
+    val alertsPending: Boolean = false,
 )
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "nubo")
@@ -57,7 +59,8 @@ class WeatherStorage(private val context: Context) {
     private val flutterMigration by lazy { FlutterPreferencesMigration(context) }
 
     suspend fun loadLocations(): List<SavedLocation> {
-        val stored = store.data.first()[LOCATIONS_KEY]
+        val prefs = store.data.first()
+        val stored = prefs[LOCATIONS_KEY]
 
         // Primera ejecución tras actualizar desde la app Flutter: sus ciudades
         // siguen en las SharedPreferences del mismo paquete y se recuperan.
@@ -71,6 +74,7 @@ class WeatherStorage(private val context: Context) {
         }
 
         val raw = stored ?: return emptyList()
+        val zones = prefs.alertZones()
         // Un Set no conserva el orden, así que el índice va como prefijo.
         return raw.mapNotNull { entry ->
             val separator = entry.indexOf(':')
@@ -79,7 +83,7 @@ class WeatherStorage(private val context: Context) {
             val location = SavedLocation.fromPrefsString(entry.substring(separator + 1))
                 ?: return@mapNotNull null
             order to location
-        }.sortedBy { it.first }.map { it.second }
+        }.sortedBy { it.first }.map { (_, city) -> city.copy(zonaAviso = zones[city.locationId]) }
     }
 
     suspend fun saveLocations(locations: List<SavedLocation>) {
@@ -87,6 +91,28 @@ class WeatherStorage(private val context: Context) {
             prefs[LOCATIONS_KEY] = locations
                 .mapIndexed { index, location -> "$index:${location.toPrefsString()}" }
                 .toSet()
+
+            // Las zonas de las ciudades que ya no están se van con ellas. La
+            // guardada vale aunque quien escribe la lista aún no la conozca.
+            val known = prefs.alertZones()
+            prefs[ALERT_ZONES_KEY] = locations.mapNotNull { location ->
+                (location.zonaAviso ?: known[location.locationId])
+                    ?.let { alertZoneEntry(location.locationId, it) }
+            }.toSet()
+        }
+    }
+
+    /**
+     * Recuerda la zona de aviso de una ciudad.
+     *
+     * Toca solo ese dato, y no la lista de ciudades: también lo escribe la tarea
+     * de fondo, y con una lista leída hace rato desharía lo que se haya añadido
+     * o borrado mientras tanto.
+     */
+    suspend fun saveAlertZone(locationId: String, zone: String) {
+        store.edit { prefs ->
+            val zones = prefs.alertZones() + (locationId to zone)
+            prefs[ALERT_ZONES_KEY] = zones.map { (id, z) -> alertZoneEntry(id, z) }.toSet()
         }
     }
 
@@ -111,6 +137,7 @@ class WeatherStorage(private val context: Context) {
                 airQuality = decoded.optJSONObject("airQuality")
                     ?.let { AirQualityForecast.fromOpenMeteoJson(it) }
                     .orEmpty(),
+                alertsPending = decoded.optBoolean("alertsPending"),
             )
         } catch (_: Exception) {
             // Una caché ilegible se descarta en vez de arrastrarse.
@@ -126,6 +153,7 @@ class WeatherStorage(private val context: Context) {
         sunTimes: SunTimes?,
         updatedAt: LocalDateTime,
         airQualityJson: JSONObject? = null,
+        alertsPending: Boolean = false,
     ) {
         val payload = JSONObject().apply {
             put("openMeteo", rawJson)
@@ -141,6 +169,7 @@ class WeatherStorage(private val context: Context) {
                 } ?: JSONObject.NULL,
             )
             put("lastUpdated", updatedAt.toString())
+            put("alertsPending", alertsPending)
         }
 
         store.edit { prefs -> prefs[weatherKey(locationId)] = payload.toString() }
@@ -272,6 +301,17 @@ class WeatherStorage(private val context: Context) {
         val ALERT_NOTIFICATIONS_KEY = booleanPreferencesKey("alert_notifications")
         val NOTIFIED_ALERTS_KEY = stringSetPreferencesKey("notified_alerts")
         val LOCATIONS_KEY = stringSetPreferencesKey("saved_locations")
+
+        // Si algún día cambia cómo se resuelve la zona, basta con otro nombre
+        // de clave para que todas se vuelvan a averiguar.
+        val ALERT_ZONES_KEY = stringSetPreferencesKey("alert_zones")
+
+        fun alertZoneEntry(locationId: String, zone: String) = "$zone|$locationId"
+
+        fun Preferences.alertZones(): Map<String, String> =
+            this[ALERT_ZONES_KEY].orEmpty()
+                .associate { it.substringAfter('|') to it.substringBefore('|') }
+
         val BACKGROUND_INTERVAL_KEY = intPreferencesKey("bg_update_interval")
         val BACKGROUND_INTERVAL_NAME_KEY = stringPreferencesKey("bg_update_interval_name")
 

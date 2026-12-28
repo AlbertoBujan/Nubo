@@ -22,6 +22,13 @@ data class SavedLocation(
     val countryCode: String? = null,
     /** Región y país, para distinguir homónimos en la lista de búsqueda. */
     val region: String? = null,
+    /**
+     * Zona de aviso de AEMET, una vez resuelta.
+     *
+     * No va en [toPrefsString]: `WeatherStorage` la guarda aparte para que el
+     * formato de las ciudades no cambie.
+     */
+    val zonaAviso: String? = null,
 ) {
     override fun equals(other: Any?): Boolean =
         other is SavedLocation && other.locationId == locationId

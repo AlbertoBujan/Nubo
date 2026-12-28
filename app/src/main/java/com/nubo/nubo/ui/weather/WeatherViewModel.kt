@@ -29,14 +29,14 @@ import com.nubo.nubo.domain.landscape.LandscapeChoice
 import com.nubo.nubo.domain.weather.SunPhase
 import com.nubo.nubo.domain.weather.sunPhaseAt
 import com.nubo.nubo.ui.scene.SkyPass
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.LocalDate
@@ -65,6 +65,9 @@ class WeatherViewModel(
 
     /** Día para el que están calculados los datos solares de cada municipio. */
     private val astroDay = mutableMapOf<String, LocalDate>()
+
+    /** Descarga en curso de cada ciudad, para no lanzar dos a la vez. */
+    private val loads = mutableMapOf<String, Job>()
 
     private var searchJob: Job? = null
 
@@ -103,6 +106,7 @@ class WeatherViewModel(
                 daily = cached?.daily.orEmpty(),
                 hourly = cached?.hourly.orEmpty(),
                 alerts = cached?.alerts.orEmpty(),
+                alertsPending = cached?.alertsPending == true,
                 airQuality = cached?.airQuality.orEmpty(),
                 sunTimes = cached?.sunTimes,
                 landscape = storage.loadLandscape(location.locationId),
@@ -198,16 +202,28 @@ class WeatherViewModel(
     /** Carga el tiempo de un municipio si no está ya en memoria. */
     fun loadWeather(locationId: String, force: Boolean = false) {
         if (locationId.isBlank()) return
-        val existing = _uiState.value.cities[locationId]
-        if (!force && existing?.hasData == true) return
-        if (existing?.isLoading == true) return
+        if (!force && _uiState.value.cities[locationId]?.hasData == true) return
+        load(locationId)
+    }
 
-        viewModelScope.launch {
+    /**
+     * Descarga una ciudad, o se suma a la descarga que ya esté en marcha.
+     *
+     * Todo refresco pasa por aquí —el automático, el de tirar y el de
+     * reintentar—, así que dos que coincidan no piden lo mismo dos veces.
+     */
+    private fun load(locationId: String): Job {
+        loads[locationId]?.takeIf { it.isActive }?.let { return it }
+
+        return viewModelScope.launch {
             updateCity(locationId) { it.copy(isLoading = true, error = null) }
 
             try {
                 fetchInto(locationId)
                 updateCity(locationId) { it.copy(isLoading = false, error = null) }
+            } catch (e: CancellationException) {
+                // La ciudad se ha borrado: escribir algo la resucitaría.
+                throw e
             } catch (e: OpenMeteoException) {
                 updateCity(locationId) {
                     it.copy(isLoading = false, error = CityError(e.reason, e.statusCode))
@@ -221,23 +237,20 @@ class WeatherViewModel(
                     it.copy(isLoading = false, error = CityError(ErrorReason.NETWORK))
                 }
             }
-        }
+        }.also { loads[locationId] = it }
     }
 
     /**
-     * Descarga el tiempo de una ciudad si no lo tiene o si pasa de [maxAge].
+     * Descarga el tiempo de una ciudad si no lo tiene, si pasa de [maxAge] o si
+     * la última descarga se cortó antes de saber de los avisos.
      *
      * Lo que ya se ve se queda en pantalla hasta que llega lo nuevo, y también
      * si la descarga falla: `lastUpdated` no cambia, así que la siguiente
      * ocasión lo vuelve a intentar.
      */
     private fun refreshIfStale(locationId: String, maxAge: Duration = STALE_AFTER) {
-        val state = _uiState.value
-        val city = state.cities[locationId]
-        if (city?.hasData == true) {
-            // El refresco de todas ya la incluye, y no marca `isLoading`.
-            if (state.isRefreshing || !city.isOlderThan(maxAge, now())) return
-        }
+        val city = _uiState.value.cities[locationId]
+        if (city?.hasData == true && !city.alertsPending && !city.isOlderThan(maxAge, now())) return
         loadWeather(locationId, force = true)
     }
 
@@ -264,6 +277,7 @@ class WeatherViewModel(
                 // un dato de hace una hora dice más que un hueco.
                 airQuality = forecast.airQuality.ifEmpty { it.airQuality },
                 lastUpdated = updatedAt,
+                alertsPending = true,
                 timeZone = forecast.timeZone ?: it.timeZone,
             )
         }
@@ -271,26 +285,39 @@ class WeatherViewModel(
         refreshAstro(locationId)
         updateSunPhase()
 
+        suspend fun save() = storage.saveWeather(
+            locationId = locationId,
+            rawJson = forecast.rawJson,
+            alerts = _uiState.value.cities[locationId]?.alerts.orEmpty(),
+            sunTimes = _uiState.value.cities[locationId]?.sunTimes,
+            updatedAt = updatedAt,
+            airQualityJson = forecast.airQualityRawJson,
+            alertsPending = _uiState.value.cities[locationId]?.alertsPending == true,
+        )
+
+        // Antes de preguntar a AEMET: si el proceso muere mientras se le espera,
+        // la previsión ya está a salvo. Queda anotado que faltan los avisos,
+        // para que al volver no parezca que está todo al día.
+        save()
+
         // Un fallo de AEMET no debe invalidar la predicción ya obtenida —ni los
         // avisos que ya se conocían: si no se ha podido preguntar se conserva
         // lo que hubiera, igual que con la calidad del aire. Solo una
         // respuesta de verdad sustituye a la anterior, y la lista vacía lo es.
-        val fetched = runCatching { alertRepository.getAlerts(location) }
-            .getOrDefault(AlertsResult.Unavailable)
-        val alerts = when (fetched) {
-            is AlertsResult.Fetched -> fetched.alerts
-            AlertsResult.Unavailable -> _uiState.value.cities[locationId]?.alerts.orEmpty()
+        val fetched = try {
+            alertRepository.getAlerts(location)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            AlertsResult.Unavailable
         }
-        updateCity(locationId) { it.copy(alerts = alerts) }
-
-        storage.saveWeather(
-            locationId = locationId,
-            rawJson = forecast.rawJson,
-            alerts = alerts,
-            sunTimes = _uiState.value.cities[locationId]?.sunTimes,
-            updatedAt = updatedAt,
-            airQualityJson = forecast.airQualityRawJson,
-        )
+        updateCity(locationId) {
+            it.copy(
+                alerts = if (fetched is AlertsResult.Fetched) fetched.alerts else it.alerts,
+                alertsPending = false,
+            )
+        }
+        save()
     }
 
     /** La localización guardada con ese id, si sigue en la lista. */
@@ -314,14 +341,12 @@ class WeatherViewModel(
 
     /** Recarga todas las ciudades a la vez, sin vaciar lo que ya se muestra. */
     fun refreshAll() {
-        if (_uiState.value.locations.isEmpty()) return
+        if (_uiState.value.locations.isEmpty() || _uiState.value.isRefreshing) return
 
         viewModelScope.launch {
             _uiState.update { it.copy(isRefreshing = true) }
             try {
-                _uiState.value.locations
-                    .map { location -> async { runCatching { fetchInto(location.locationId) } } }
-                    .awaitAll()
+                _uiState.value.locations.map { load(it.locationId) }.joinAll()
             } finally {
                 _uiState.update { it.copy(isRefreshing = false) }
             }
@@ -483,6 +508,7 @@ class WeatherViewModel(
 
             val locations = state.locations.toMutableList().apply { removeAt(index) }
             astroDay.remove(location.locationId)
+            loads.remove(location.locationId)?.cancel()
 
             _uiState.update {
                 it.copy(
@@ -495,8 +521,7 @@ class WeatherViewModel(
             lastRemoved = RemovedLocation(
                 index = index,
                 location = location,
-                // Sin la marca de carga: si la descarga en curso acaba antes de
-                // deshacer, nadie la bajaría y la ciudad no se refrescaría más.
+                // Sin la marca de carga: su descarga se acaba de cancelar.
                 weather = state.cities[location.locationId]?.copy(isLoading = false),
             )
 

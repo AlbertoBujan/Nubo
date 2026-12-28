@@ -6,6 +6,7 @@ import java.time.ZoneId
 import org.w3c.dom.Element
 import org.w3c.dom.Node
 import java.io.ByteArrayInputStream
+import java.util.concurrent.ConcurrentHashMap
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
@@ -23,6 +24,20 @@ import javax.xml.parsers.DocumentBuilderFactory
 open class AlertService(
     private val aemet: AemetApi = AemetApi(),
 ) {
+    /**
+     * Descarga de cada área. Dos ciudades de la misma comunidad piden lo mismo
+     * y solo cambia el filtro, así que basta con bajarlo una vez.
+     */
+    private val areas = ConcurrentHashMap<String, SharedFetch<String>>()
+
+    private fun areaFetch(area: String) = areas.getOrPut(area) {
+        SharedFetch(keepMillis = AREA_KEEP_MILLIS) {
+            aemet.fetchData(
+                "/api/avisos_cap/ultimoelaborado/area/$area",
+                timeoutSeconds = TIMEOUT_SECONDS,
+            )
+        }
+    }
 
     /**
      * Avisos vigentes para una zona de aviso, o `null` si no se ha podido
@@ -45,16 +60,8 @@ open class AlertService(
         // el servicio, así que no hace falta ninguna tabla aparte.
         val area = zonaAviso.take(2)
 
-        return try {
-            val body = aemet.fetchData(
-                "/api/avisos_cap/ultimoelaborado/area/$area",
-                timeoutSeconds = TIMEOUT_SECONDS,
-            ) ?: return null
-
-            parseCapAlerts(body, zonaAviso, zone)
-        } catch (_: Exception) {
-            null
-        }
+        val body = areaFetch(area).get() ?: return null
+        return runCatching { parseCapAlerts(body, zonaAviso, zone) }.getOrNull()
     }
 
     /**
@@ -184,6 +191,9 @@ open class AlertService(
 
     private companion object {
         const val TIMEOUT_SECONDS = 10L
+
+        /** Lo justo para una tanda de refresco, también si va ciudad por ciudad. */
+        const val AREA_KEEP_MILLIS = 2 * 60_000L
 
         /** Área (2) + provincia (2) + zona (2). */
         val ZONA_AVISO = Regex("""\d{6}""")

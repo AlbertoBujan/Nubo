@@ -51,6 +51,8 @@ data class CityWeather(
     val daily: List<DailyForecast> = emptyList(),
     val hourly: List<HourlyForecast> = emptyList(),
     val alerts: List<WeatherAlert> = emptyList(),
+    /** La previsión es nueva, pero aún no se ha terminado de preguntar por los avisos. */
+    val alertsPending: Boolean = false,
     /**
      * Serie horaria de calidad del aire. Vacía si su endpoint falló o si la
      * caché es anterior a la tarjeta de condiciones.

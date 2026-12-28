@@ -12,6 +12,7 @@ import androidx.work.WorkerParameters
 import com.nubo.nubo.data.notification.AlertNotifier
 import com.nubo.nubo.data.repository.AlertsResult
 import com.nubo.nubo.di.ServiceLocator
+import com.nubo.nubo.domain.model.WeatherAlert
 import com.nubo.nubo.domain.model.zoneOf
 import com.nubo.nubo.domain.weather.AlertNotifications
 import com.nubo.nubo.ui.weather.BackgroundInterval
@@ -52,6 +53,24 @@ class BackgroundUpdateWorker(
         for (location in locations) {
             try {
                 val forecast = weatherRepository.getForecast(location)
+                val updatedAt = LocalDateTime.now()
+                val knownAlerts = storage.loadWeather(location.locationId)?.alerts.orEmpty()
+
+                suspend fun save(alerts: List<WeatherAlert>, pending: Boolean) = storage.saveWeather(
+                    locationId = location.locationId,
+                    rawJson = forecast.rawJson,
+                    alerts = alerts,
+                    // El sol y la luna los recalcula la app al abrirse; aquí
+                    // solo importa dejar frescos predicción y avisos.
+                    sunTimes = null,
+                    updatedAt = updatedAt,
+                    airQualityJson = forecast.airQualityRawJson,
+                    alertsPending = pending,
+                )
+
+                // Antes de preguntar a AEMET: si no contesta o el sistema corta
+                // la tarea mientras se le espera, la previsión ya está a salvo.
+                save(knownAlerts, pending = true)
 
                 // Si AEMET no ha contestado se conservan los avisos ya
                 // guardados. Escribir la lista vacía no solo los borraría de
@@ -62,20 +81,9 @@ class BackgroundUpdateWorker(
                     .getOrDefault(AlertsResult.Unavailable)
                 val alerts = when (fetched) {
                     is AlertsResult.Fetched -> fetched.alerts
-                    AlertsResult.Unavailable ->
-                        storage.loadWeather(location.locationId)?.alerts.orEmpty()
+                    AlertsResult.Unavailable -> knownAlerts
                 }
-
-                storage.saveWeather(
-                    locationId = location.locationId,
-                    rawJson = forecast.rawJson,
-                    alerts = alerts,
-                    // El sol y la luna los recalcula la app al abrirse; aquí
-                    // solo importa dejar frescos predicción y avisos.
-                    sunTimes = null,
-                    updatedAt = LocalDateTime.now(),
-                    airQualityJson = forecast.airQualityRawJson,
-                )
+                save(alerts, pending = false)
                 updated++
 
                 if (notifyAlerts) {

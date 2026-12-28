@@ -45,6 +45,9 @@ object ServiceLocator {
     // interfaz y el worker, de ahí que viva aquí y no en el repositorio.
     val aemetZoneService: AemetZoneService by lazy { AemetZoneService(aemetApi) }
 
+    // Compartido por lo mismo: recuerda los avisos de cada área unos minutos.
+    private val alertService by lazy { AlertService(aemetApi) }
+
     private val geocodingApi by lazy { GeocodingApi(http) }
     private val reverseGeocodingApi by lazy { ReverseGeocodingApi(http) }
 
@@ -64,6 +67,7 @@ object ServiceLocator {
         reverseGeocoding = reverseGeocodingApi,
         zoneService = aemetZoneService,
         locationService = LocationService(context.applicationContext),
+        rememberZone = weatherStorage(context)::saveAlertZone,
     )
 
     fun weatherRepository(): WeatherRepository =
@@ -76,7 +80,7 @@ object ServiceLocator {
     // del municipio, y ese sí depende del contexto.
     fun alertRepository(context: Context): AlertRepository = AlertRepositoryImpl(
         locationRepository = locationRepository(context),
-        alertService = AlertService(aemetApi),
+        alertService = alertService,
     )
 
     fun updateService(context: Context): UpdateService =

@@ -7,6 +7,7 @@ import com.nubo.nubo.data.remote.Coordinates
 import com.nubo.nubo.data.remote.GeocodingApi
 import com.nubo.nubo.data.remote.AirQualityApi
 import com.nubo.nubo.data.remote.OpenMeteoApi
+import com.nubo.nubo.data.remote.OpenMeteoException
 import com.nubo.nubo.data.remote.ReverseGeocodingApi
 import com.nubo.nubo.domain.model.AirQualityForecast
 import com.nubo.nubo.domain.model.DailyForecast
@@ -17,6 +18,7 @@ import com.nubo.nubo.domain.model.WeatherAlert
 import com.nubo.nubo.domain.model.zoneOf
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 
 /**
@@ -70,6 +72,8 @@ class LocationRepositoryImpl(
     private val reverseGeocoding: ReverseGeocodingApi,
     private val zoneService: AemetZoneService,
     private val locationService: LocationService,
+    /** Guarda la zona de aviso ya resuelta de una ciudad. */
+    private val rememberZone: suspend (locationId: String, zone: String) -> Unit,
 ) : LocationRepository {
 
     override suspend fun searchByName(query: String) = geocoding.search(query)
@@ -81,7 +85,13 @@ class LocationRepositoryImpl(
 
     override suspend fun zonaAvisoFor(location: SavedLocation): String? {
         if (!location.isInSpain) return null
+        // Ya resuelta: no hace falta el maestro, que son 3 MB.
+        location.zonaAviso?.let { return it }
 
+        return resolveZone(location)?.also { rememberZone(location.locationId, it) }
+    }
+
+    private suspend fun resolveZone(location: SavedLocation): String? {
         // Las guardadas de siempre llevan el código INE, que da la zona
         // exacta; las que vienen de Open-Meteo hay que resolverlas por
         // cercanía, que es lo más fino que se puede hacer sin ese código.
@@ -129,6 +139,7 @@ interface WeatherRepository {
 class WeatherRepositoryImpl(
     private val api: OpenMeteoApi = OpenMeteoApi(),
     private val airQualityApi: AirQualityApi = AirQualityApi(),
+    private val limitMillis: Long = FORECAST_LIMIT_MILLIS,
 ) : WeatherRepository {
 
     override suspend fun getForecast(location: SavedLocation): WeatherForecastResult =
@@ -141,13 +152,17 @@ class WeatherRepositoryImpl(
 
             // Las dos peticiones salen a la vez: encadenarlas duplicaría el
             // tiempo de refresco de cada ciudad por un dato secundario.
-            val forecastJob = async { api.fetchForecast(lat, lon) }
-            val airJob = async { runCatching { airQualityApi.fetchAirQuality(lat, lon) } }
+            val forecastJob = async { withTimeoutOrNull(limitMillis) { api.fetchForecast(lat, lon) } }
+            val airJob = async {
+                withTimeoutOrNull(limitMillis) {
+                    runCatching { airQualityApi.fetchAirQuality(lat, lon) }.getOrNull()
+                }
+            }
 
-            val rawJson = forecastJob.await()
+            val rawJson = forecastJob.await() ?: throw OpenMeteoException(ErrorReason.NETWORK)
             // La calidad del aire es prescindible: si su endpoint cae, la
             // predicción sigue llegando y la casilla queda vacía.
-            val airJson = airJob.await().getOrNull()
+            val airJson = airJob.await()
 
             // La zona horaria de la respuesta manda sobre la del buscador: es
             // la que corresponde a las marcas de tiempo que vienen en este JSON.
@@ -162,6 +177,11 @@ class WeatherRepositoryImpl(
                 airQualityRawJson = airJson,
             )
         }
+
+    private companion object {
+        /** Tope para la previsión de una ciudad, con todos sus reintentos. */
+        const val FORECAST_LIMIT_MILLIS = 30_000L
+    }
 }
 
 // ── Avisos ──────────────────────────────────────────────────────────────────
@@ -205,15 +225,22 @@ sealed interface AlertsResult {
 class AlertRepositoryImpl(
     private val locationRepository: LocationRepository,
     private val alertService: AlertService = AlertService(),
+    private val limitMillis: Long = ALERTS_LIMIT_MILLIS,
 ) : AlertRepository {
     override suspend fun getAlerts(location: SavedLocation): AlertsResult {
         if (!location.isInSpain) return AlertsResult.Fetched(emptyList())
 
-        val zona = locationRepository.zonaAvisoFor(location)
-            ?: return AlertsResult.Unavailable
+        // Con tope: los avisos son lo último que se pide, y un AEMET lento
+        // dejaba el refresco sin acabar durante minutos.
+        return withTimeoutOrNull(limitMillis) {
+            locationRepository.zonaAvisoFor(location)
+                ?.let { alertService.fetchAlerts(it, zoneOf(location.timeZone)) }
+                ?.let { AlertsResult.Fetched(it) }
+        } ?: AlertsResult.Unavailable
+    }
 
-        return alertService.fetchAlerts(zona, zoneOf(location.timeZone))
-            ?.let { AlertsResult.Fetched(it) }
-            ?: AlertsResult.Unavailable
+    private companion object {
+        /** AEMET suele contestar en menos de un segundo, maestro incluido. */
+        const val ALERTS_LIMIT_MILLIS = 20_000L
     }
 }
