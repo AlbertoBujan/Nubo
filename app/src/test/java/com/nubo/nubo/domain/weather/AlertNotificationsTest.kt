@@ -78,11 +78,32 @@ class AlertNotificationsTest {
     @Test
     fun `la memoria olvida las claves de los avisos que ya no estan`() {
         val gone = "om:1|amarillo|viento|zona||"
-        val alive = "om:1|rojo|nieve|zona||"
+        val alive = alert()
 
         assertEquals(
-            setOf(alive),
-            AlertNotifications.prune(setOf(gone, alive), setOf(alive)),
+            setOf(AlertNotifications.keyOf("om:1", alive)),
+            AlertNotifications.remember(setOf(gone), "om:1", listOf(alive), now),
+        )
+    }
+
+    @Test
+    fun `lo que contesta una ciudad no borra lo anunciado de otra`() {
+        // "om:1" es prefijo de "om:12": la ciudad se compara entera.
+        val other = "om:12|rojo|nieve|zona||"
+
+        assertEquals(
+            setOf(other),
+            AlertNotifications.remember(setOf(other), "om:1", emptyList(), now),
+        )
+    }
+
+    @Test
+    fun `se olvida lo anunciado de una ciudad borrada`() {
+        val kept = "om:1|rojo|nieve|zona||"
+
+        assertEquals(
+            setOf(kept),
+            AlertNotifications.forgetOthers(setOf(kept, "om:2|rojo|nieve|zona||"), setOf("om:1")),
         )
     }
 }

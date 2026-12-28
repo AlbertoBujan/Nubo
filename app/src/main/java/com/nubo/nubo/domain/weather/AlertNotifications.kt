@@ -6,7 +6,7 @@ import java.time.LocalDateTime
 /**
  * Qué avisos hay que anunciar y cuáles ya se anunciaron.
  *
- * La tarea de fondo vuelve a descargar los mismos avisos cada doce horas, y un
+ * La tarea de fondo vuelve a descargar los mismos avisos cada pocas horas, y un
  * aviso de nieve dura días: sin memoria, el teléfono repetiría la misma alerta
  * en cada vuelta hasta que caducase. Por eso se guarda una **clave** por aviso
  * ya notificado y aquí se restan.
@@ -52,12 +52,25 @@ object AlertNotifications {
         .filterNot { keyOf(locationId, it) in alreadyNotified }
 
     /**
-     * Deja en la memoria solo las claves que siguen correspondiendo a un aviso
-     * vigente.
+     * La memoria después de anunciar los avisos de una ciudad que ha contestado.
      *
-     * Sin esto el conjunto crecería para siempre dentro de DataStore. Y como un
-     * aviso caducado no se vuelve a anunciar, olvidarlo no lo resucita.
+     * De esa ciudad quedan solo los vigentes: sin podar, el conjunto crecería
+     * para siempre dentro de DataStore. Los de las demás no se tocan. Podarlos
+     * todos con lo que hubiera contestado olvidaba los de una ciudad caída, y al
+     * volver el servicio sonaban otra vez como nuevos.
      */
-    fun prune(notified: Set<String>, stillActive: Set<String>): Set<String> =
-        notified intersect stillActive
+    fun remember(
+        notified: Set<String>,
+        locationId: String,
+        alerts: List<WeatherAlert>,
+        now: LocalDateTime,
+    ): Set<String> =
+        notified.filterNot { cityOf(it) == locationId }.toSet() +
+            alerts.filter { it.isActiveAt(now) }.map { keyOf(locationId, it) }
+
+    /** Olvida lo anunciado de ciudades que ya no están guardadas. */
+    fun forgetOthers(notified: Set<String>, locationIds: Set<String>): Set<String> =
+        notified.filter { cityOf(it) in locationIds }.toSet()
+
+    private fun cityOf(key: String) = key.substringBefore('|')
 }

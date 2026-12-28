@@ -44,7 +44,7 @@ import com.nubo.nubo.ui.weather.NotificationsBlockedDialog
 import com.nubo.nubo.ui.weather.UpdateCheckDialog
 import com.nubo.nubo.ui.weather.WeatherScreen
 import com.nubo.nubo.ui.weather.WeatherViewModel
-import com.nubo.nubo.work.BackgroundUpdateWorker
+import com.nubo.nubo.work.BackgroundSchedule
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -141,11 +141,11 @@ private fun NuboApp(
     // ocupa el ViewModel. Sirve para cuando se vuelve con el proceso vivo.
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onAppVisible() }
 
-    // La tarea periódica se reprograma con la preferencia guardada: WorkManager
+    // Las tareas periódicas se reprograman con la preferencia guardada: WorkManager
     // pierde su registro tras reinstalar la app.
     LaunchedEffect(state.backgroundInterval, state.alertNotifications, state.isInitialized) {
         if (state.isInitialized) {
-            BackgroundUpdateWorker.schedule(
+            BackgroundSchedule.apply(
                 context,
                 state.backgroundInterval,
                 state.alertNotifications,

@@ -146,10 +146,11 @@ class WeatherStorage(private val context: Context) {
         }
     }
 
+    /** Guarda la previsión. Con [alerts] a `null` se conservan los avisos que hubiera. */
     suspend fun saveWeather(
         locationId: String,
         rawJson: JSONObject,
-        alerts: List<WeatherAlert>,
+        alerts: List<WeatherAlert>?,
         sunTimes: SunTimes?,
         updatedAt: LocalDateTime,
         airQualityJson: JSONObject? = null,
@@ -158,7 +159,6 @@ class WeatherStorage(private val context: Context) {
         val payload = JSONObject().apply {
             put("openMeteo", rawJson)
             put("airQuality", airQualityJson ?: JSONObject.NULL)
-            put("alerts", JSONArray().apply { alerts.forEach { put(it.toJson()) } })
             put(
                 "sunTimes",
                 sunTimes?.let {
@@ -172,7 +172,26 @@ class WeatherStorage(private val context: Context) {
             put("alertsPending", alertsPending)
         }
 
-        store.edit { prefs -> prefs[weatherKey(locationId)] = payload.toString() }
+        store.edit { prefs ->
+            val kept = alerts?.toJsonArray() ?: prefs.weatherJson(locationId)?.optJSONArray("alerts")
+            payload.put("alerts", kept ?: JSONArray())
+            prefs[weatherKey(locationId)] = payload.toString()
+        }
+    }
+
+    /**
+     * Cambia solo los avisos de una ciudad y da por hecha la pregunta.
+     *
+     * Con [alerts] a `null` —se preguntó y no hubo respuesta— se conservan los que
+     * hubiera. Sin previsión guardada no hace nada: no hay caché que completar.
+     */
+    suspend fun saveAlerts(locationId: String, alerts: List<WeatherAlert>?) {
+        store.edit { prefs ->
+            val json = prefs.weatherJson(locationId) ?: return@edit
+            alerts?.let { json.put("alerts", it.toJsonArray()) }
+            json.put("alertsPending", false)
+            prefs[weatherKey(locationId)] = json.toString()
+        }
     }
 
     suspend fun removeWeather(locationId: String) {
@@ -322,6 +341,13 @@ class WeatherStorage(private val context: Context) {
 
         fun manualLandscapeKey(locationId: String) =
             stringPreferencesKey("landscape_manual_$locationId")
+
+        fun Preferences.weatherJson(locationId: String): JSONObject? =
+            this[weatherKey(locationId)]?.let { runCatching { JSONObject(it) }.getOrNull() }
+
+        fun List<WeatherAlert>.toJsonArray() = JSONArray().also { array ->
+            forEach { array.put(it.toJson()) }
+        }
 
         fun JSONArray?.toAlerts(): List<WeatherAlert> {
             if (this == null) return emptyList()

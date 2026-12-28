@@ -110,6 +110,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.androidx.work.testing)
     // El parseo de JSON y de los avisos CAP usa org.json y XmlPullParser, que
     // en un test de JVM puro son stubs vacíos; Robolectric aporta la
     // implementación real sin necesidad de un dispositivo.

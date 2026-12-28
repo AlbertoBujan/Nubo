@@ -178,7 +178,7 @@
     <string name="notifications">Notificaciones</string>
     <string name="alert_notifications">Avisos meteorológicos</string>
     <string name="alert_notifications_hint">Recibe una notificación cuando se emita un aviso nuevo para alguna de tus ciudades. AEMET solo publica avisos de España.</string>
-    <string name="alert_notifications_schedule">La actualización en segundo plano está apagada, así que Nubo despertará igualmente cada %1$d horas para buscar avisos.</string>
+    <string name="alert_notifications_schedule">Nubo busca avisos nuevos cada %1$d horas, aunque la actualización en segundo plano esté apagada o sea menos frecuente.</string>
     <string name="alert_notifications_channel">Avisos meteorológicos nuevos de tus ciudades guardadas.</string>
     <string name="alert_notification_title">Aviso de %1$s en %2$s</string>
     <string name="alert_notification_text">Nivel %1$s</string>

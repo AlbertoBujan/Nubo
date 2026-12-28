@@ -48,7 +48,7 @@ import com.nubo.nubo.domain.model.Units
 import com.nubo.nubo.ui.components.labelRes
 import com.nubo.nubo.ui.components.nameRes
 import com.nubo.nubo.ui.components.shortRes
-import com.nubo.nubo.work.BackgroundUpdateWorker
+import com.nubo.nubo.work.BackgroundSchedule
 import kotlin.math.roundToInt
 
 /**
@@ -254,14 +254,15 @@ fun SettingsPanel(
                 )
             },
         )
-        // Los avisos solo se descubren cuando corre la tarea de fondo. Si está
-        // apagada se programa igualmente para esto, y decirlo aquí es lo que
-        // separa "se programa igual" de "te hemos cambiado un ajuste".
-        if (alertNotifications && interval == BackgroundInterval.OFF) {
+        // Los avisos tienen su propia tarea. Si despierta el móvil más a menudo de
+        // lo que se ha elegido arriba hay que decirlo: es lo que separa "va
+        // aparte" de "te hemos cambiado un ajuste".
+        val alertHours = BackgroundSchedule.alertHours(interval)
+        if (alertNotifications && alertHours != interval.hours) {
             Text(
                 stringResource(
                     R.string.alert_notifications_schedule,
-                    BackgroundUpdateWorker.ALERTS_ONLY_HOURS,
+                    alertHours,
                 ),
                 color = Color.White.copy(alpha = 0.5f),
                 fontSize = 13.sp,

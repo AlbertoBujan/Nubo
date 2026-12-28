@@ -189,7 +189,7 @@
     <string name="notifications">Notifications</string>
     <string name="alert_notifications">Weather warnings</string>
     <string name="alert_notifications_hint">Get a notification when a new warning is issued for one of your cities. AEMET only publishes warnings for Spain.</string>
-    <string name="alert_notifications_schedule">Background updates are off, so Nubo will still wake up every %1$d hours to look for warnings.</string>
+    <string name="alert_notifications_schedule">Nubo looks for new warnings every %1$d hours, even when background updates are off or less frequent.</string>
     <string name="alert_notifications_channel">New weather warnings for your saved cities.</string>
     <string name="alert_notification_title">%1$s warning in %2$s</string>
     <string name="alert_notification_text">%1$s level</string>
