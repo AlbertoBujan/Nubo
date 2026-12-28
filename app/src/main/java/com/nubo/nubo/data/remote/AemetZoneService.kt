@@ -1,5 +1,6 @@
 package com.nubo.nubo.data.remote
 
+import com.nubo.nubo.domain.geo.distanceKm
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -87,30 +88,19 @@ class AemetZoneService(
         return Coordinates(lat, lon)
     }
 
-    private fun nearest(municipios: List<Municipio>, lat: Double, lon: Double): Municipio? {
-        var nearest: Municipio? = null
-        var minDistance = Double.MAX_VALUE
-
-        for (municipio in municipios) {
-            val mLat = municipio.lat ?: continue
-            val mLon = municipio.lon ?: continue
-
-            // Distancia euclídea en grados: no es geodésica, pero para
-            // comparar municipios dentro de España el orden que produce es el
-            // mismo.
-            val dLat = lat - mLat
-            val dLon = lon - mLon
-            val distance = dLat * dLat + dLon * dLon
-
-            if (distance < minDistance) {
-                minDistance = distance
-                nearest = municipio
-            }
-        }
-        return nearest
-    }
-
     internal companion object {
+        /**
+         * Municipio más cercano, en kilómetros.
+         *
+         * No vale comparar grados: a la latitud de España uno de longitud mide
+         * unas tres cuartas partes de uno de latitud, y cerca del límite entre
+         * dos zonas eso elegía el municipio de la vecina.
+         */
+        fun nearest(municipios: List<Municipio>, lat: Double, lon: Double): Municipio? =
+            municipios
+                .filter { it.lat != null && it.lon != null }
+                .minByOrNull { distanceKm(lat, lon, it.lat!!, it.lon!!) }
+
         /** AEMET publica los decimales con coma en algunos registros. */
         fun parseDecimal(item: JSONObject, key: String): Double? =
             item.optString(key).takeIf { it.isNotBlank() }

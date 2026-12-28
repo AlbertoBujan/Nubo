@@ -13,12 +13,9 @@ private const val EARTH_RADIUS_KM = 6371.0
 /**
  * Distancia en kilómetros entre dos puntos, por la fórmula del haversine.
  *
- * Aquí sí hace falta la distancia geodésica y no la euclídea en grados que
- * usa [com.nubo.nubo.data.remote.AemetZoneService]: aquella comparaba
- * municipios dentro de España, donde el orden que produce es el mismo, pero
- * esto ordena sitios de todo el planeta. Un grado de longitud son 111 km en el
- * ecuador y 20 en Tromsø, así que sin corregirlo por la latitud los resultados
- * del norte saldrían sistemáticamente demasiado lejos.
+ * Es la que hay que usar para saber qué queda más cerca, también dentro de
+ * España: un grado de longitud son 111 km en el ecuador, unos 85 en Madrid y 39
+ * en Tromsø, así que comparar grados sin más cambia el orden.
  */
 fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
     val dLat = Math.toRadians(lat2 - lat1)

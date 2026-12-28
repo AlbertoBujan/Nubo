@@ -89,14 +89,34 @@ class AemetZoneServiceTest {
     fun `el municipio mas cercano da la zona de un punto sin codigo INE`() {
         // Es como se resuelve la zona de una localización de Open-Meteo, que
         // no trae código INE. Open-Meteo sitúa Curtis en 43.1237, -8.1482.
-        val municipios = parsed()
-        val nearest = municipios.minByOrNull {
-            val dLat = 43.1237 - (it.lat ?: 999.0)
-            val dLon = -8.1482 - (it.lon ?: 999.0)
-            dLat * dLat + dLon * dLon
-        }
+        val nearest = AemetZoneService.nearest(parsed(), 43.1237, -8.1482)
 
         assertEquals("15032", nearest?.id)
         assertEquals("711503", nearest?.zonaAviso)
+    }
+
+    @Test
+    fun `el mas cercano se decide en kilometros y no en grados`() {
+        // Coordenadas reales. En grados gana Colunga, que es costa y está a
+        // 7,9 km; Parres, que es interior, está a 6,6 km.
+        val asturias = service.parseMaestro(
+            JSONArray(
+                """
+                [
+                  {"id":"id33019","latitud_dec":"43.48545033","longitud_dec":"-5.27038403","zona_comarcal":"633302"},
+                  {"id":"id33045","latitud_dec":"43.38601098","longitud_dec":"-5.19086415","zona_comarcal":"633305"}
+                ]
+                """.trimIndent(),
+            ),
+        )
+
+        assertEquals("633305", AemetZoneService.nearest(asturias, 43.4149, -5.2625)?.zonaAviso)
+    }
+
+    @Test
+    fun `los municipios sin posicion no cuentan`() {
+        val sinPosicion = parsed().filter { it.lat == null }
+
+        assertNull(AemetZoneService.nearest(sinPosicion, 43.4149, -5.2625))
     }
 }
