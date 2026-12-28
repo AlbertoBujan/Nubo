@@ -1,0 +1,25 @@
+app/src/main/java/com/nubo/nubo/ui/components/AlertBox.kt
+  s_eb3083ed67bb26::t_888fb5a2265159 756,759-763,766
+app/src/main/java/com/nubo/nubo/ui/weather/WeatherScreen.kt
+  s_eb3083ed67bb26::t_fc4924d00e4a0f 72,85,926-930
+app/src/main/res/values-es/strings.xml
+  s_eb3083ed67bb26::t_82c92670e782b9 92
+app/src/main/res/values/strings.xml
+  s_eb3083ed67bb26::t_67f5c1b1585d78 102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c4b8af027a61d20711e4365a1ad733ba078267bb",
+  "prompts": {},
+  "sessions": {
+    "s_eb3083ed67bb26": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a138d84c-d7be-4102-923f-83aa74325387",
+        "model": "unknown"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
