@@ -1,0 +1,25 @@
+app/src/main/res/drawable/ic_launcher_background.xml
+  s_20e987efc9fa5e::t_bc0f14d9c1de56 1-17
+app/src/main/res/drawable/ic_launcher_foreground.xml
+  s_20e987efc9fa5e::t_ae2b281fdeee1c 1-52
+app/src/main/res/drawable/ic_launcher_monochrome.xml
+  s_20e987efc9fa5e::t_7024bd4fba546b 1-26
+app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+  s_20e987efc9fa5e::t_fac11fc045b805 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b78bd03630b3f98ecdac113081e9f23016ee993e",
+  "prompts": {},
+  "sessions": {
+    "s_20e987efc9fa5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2e926a63-425b-44a0-935f-b49f17a72196",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
