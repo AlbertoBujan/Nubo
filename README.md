@@ -9,9 +9,9 @@ Nubo es una aplicación del tiempo para Android, sin cuenta, sin publicidad y si
 <table>
   <tr>
     <td align="center"><img src="assets/capturas/costa-sol.webp" width="200" alt="Previsión de Valparaíso, despejado, con la gráfica por horas y los próximos días"/></td>
-    <td align="center"><img src="assets/capturas/lluvia.webp" width="200" alt="Previsión de Quito con chubascos y su probabilidad por horas y por días"/></td>
-    <td align="center"><img src="assets/capturas/montana-noche.webp" width="200" alt="Previsión de Zermatt de noche, bajo cero"/></td>
-    <td align="center"><img src="assets/capturas/nieve.webp" width="200" alt="Previsión de Juneau con nieve"/></td>
+    <td align="center"><img src="assets/capturas/lluvia.webp" width="200" alt="Previsión de Boston con lluvia fuerte y su probabilidad por horas y por días"/></td>
+    <td align="center"><img src="assets/capturas/montana-noche.webp" width="200" alt="Previsión de Srinagar de noche, despejado y bajo cero"/></td>
+    <td align="center"><img src="assets/capturas/nieve.webp" width="200" alt="Previsión de Tasiilaq con nieve"/></td>
   </tr>
 </table>
 
@@ -46,10 +46,10 @@ El fondo es una ilustración que acompaña a la previsión: costa, montaña o in
 
 <table>
   <tr>
-    <td align="center"><img src="assets/capturas/costa-amanecer.webp" width="160" alt="Tokio, ciudad de costa al amanecer"/><br/>Amanecer</td>
-    <td align="center"><img src="assets/capturas/montana-dia.webp" width="160" alt="Banff, pueblo de montaña de día"/><br/>Montaña</td>
+    <td align="center"><img src="assets/capturas/costa-amanecer.webp" width="160" alt="Cabo San Lucas, en la costa al amanecer"/><br/>Amanecer</td>
+    <td align="center"><img src="assets/capturas/montana-dia.webp" width="160" alt="Zermatt, pueblo de montaña de día"/><br/>Montaña</td>
     <td align="center"><img src="assets/capturas/llovizna.webp" width="160" alt="Cuzco con llovizna y arcoíris"/><br/>Llovizna</td>
-    <td align="center"><img src="assets/capturas/niebla.webp" width="160" alt="Anchorage con niebla"/><br/>Niebla</td>
+    <td align="center"><img src="assets/capturas/niebla.webp" width="160" alt="Nuuk con niebla"/><br/>Niebla</td>
     <td align="center"><img src="assets/capturas/selector.webp" width="160" alt="Selector de paisaje con sus opciones"/><br/>Selector</td>
   </tr>
 </table>
