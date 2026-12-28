@@ -29,17 +29,24 @@ import com.nubo.nubo.ui.components.labelRes
 class AlertNotifier(private val context: Context) {
 
     /**
-     * El permiso puede estar denegado aunque el ajuste esté encendido: se
-     * conceden por separado y el del sistema manda. Publicar sin él no lanza,
-     * simplemente no aparece nada, así que se comprueba antes para no dar por
-     * anunciado lo que nadie ha visto.
+     * El sistema puede bloquearlas aunque el ajuste esté encendido: por el
+     * permiso, por las notificaciones de la app o por el canal. Publicar así no
+     * lanza, simplemente no aparece nada, así que se comprueba antes para no dar
+     * por anunciado lo que nadie ha visto.
      */
-    fun canNotify(): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+    fun canNotify(): Boolean {
+        val permitted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.POST_NOTIFICATIONS,
             ) == PackageManager.PERMISSION_GRANTED
+        val manager = NotificationManagerCompat.from(context)
+        if (!permitted || !manager.areNotificationsEnabled()) return false
+
+        // Sin canal todavía no hay nada silenciado: se crea al publicar.
+        val channel = manager.getNotificationChannelCompat(CHANNEL_ID) ?: return true
+        return channel.importance != NotificationManagerCompat.IMPORTANCE_NONE
+    }
 
     // El permiso se comprueba en `canNotify()`, justo debajo; lint no sigue la
     // llamada a través del método y pide verlo en la misma función.

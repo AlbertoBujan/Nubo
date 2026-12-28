@@ -111,6 +111,41 @@ class BackgroundWorkersTest {
     }
 
     @Test
+    fun `con las notificaciones bloqueadas en el sistema no se da nada por anunciado`() {
+        shadowOf(manager).setNotificationsEnabled(false)
+        aemet[coruna.locationId] = listOf(snow)
+        runAlerts()
+        assertEquals(emptySet<String>(), runBlocking { storage.loadNotifiedAlerts() })
+
+        shadowOf(manager).setNotificationsEnabled(true)
+        manager.cancelAll()
+        runAlerts()
+        assertEquals(1, takeNotifications())
+    }
+
+    @Test
+    fun `con el canal silenciado no se da nada por anunciado`() {
+        aemet[coruna.locationId] = listOf(snow)
+        aemet[curtis.locationId] = emptyList()
+        runAlerts()
+        assertEquals(1, takeNotifications())
+
+        // El sistema no deja subir la importancia desde la app, pero el
+        // simulador guarda el canal tal cual: vale para hacer de usuario.
+        val channel = manager.notificationChannels.single()
+        channel.importance = NotificationManager.IMPORTANCE_NONE
+        aemet[curtis.locationId] = listOf(wind)
+        val before = runBlocking { storage.loadNotifiedAlerts() }
+        runAlerts()
+        assertEquals(before, runBlocking { storage.loadNotifiedAlerts() })
+
+        channel.importance = NotificationManager.IMPORTANCE_HIGH
+        manager.cancelAll()
+        runAlerts()
+        assertEquals(1, takeNotifications())
+    }
+
+    @Test
     fun `si no contesta ninguna ciudad se reintenta unas veces y se deja`() {
         assertEquals(Result.retry(), runAlerts())
         assertEquals(Result.retry(), runAlerts(attempt = 2))
