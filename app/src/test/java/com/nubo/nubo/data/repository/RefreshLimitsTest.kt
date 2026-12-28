@@ -7,6 +7,8 @@ import com.nubo.nubo.data.remote.AirQualityApi
 import com.nubo.nubo.data.remote.AlertService
 import com.nubo.nubo.data.remote.GeocodingApi
 import com.nubo.nubo.data.remote.HttpClient
+import com.nubo.nubo.data.remote.MeteoAlarmService
+import com.nubo.nubo.data.remote.MeteoAlarmZones
 import com.nubo.nubo.data.remote.OpenMeteoApi
 import com.nubo.nubo.data.remote.OpenMeteoException
 import com.nubo.nubo.data.remote.ReverseGeocodingApi
@@ -99,7 +101,12 @@ class RefreshLimitsTest {
     }
 
     private fun alerts(limitMillis: Long = 20_000) =
-        AlertRepositoryImpl(locations, AlertService(aemet), limitMillis)
+        AlertRepositoryImpl(
+            locations,
+            AlertService(aemet),
+            MeteoAlarmService(http, MeteoAlarmZones { error("no se usa") }),
+            limitMillis,
+        )
 
     private fun city(id: String, zone: String?) = SavedLocation(
         locationId = id,

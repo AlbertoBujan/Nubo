@@ -132,6 +132,21 @@ class BackgroundWorkersTest {
     }
 
     @Test
+    fun `una ciudad europea se anuncia, y no tapa que AEMET no contesta`() = runBlocking {
+        val paris = city("om:fondo-4", "París").copy(countryCode = "FR")
+        storage.saveLocations(listOf(coruna, paris))
+        aemet[paris.locationId] = listOf(wind)
+
+        assertEquals(Result.retry(), runAlerts())
+        assertEquals(1, takeNotifications())
+
+        // Y al revés: que conteste AEMET no tapa que MeteoAlarm no lo haga.
+        aemet.remove(paris.locationId)
+        aemet[coruna.locationId] = emptyList()
+        assertEquals(Result.retry(), runAlerts())
+    }
+
+    @Test
     fun `con las notificaciones apagadas no se anuncia nada`() = runBlocking {
         storage.saveAlertNotifications(false)
         aemet[coruna.locationId] = listOf(snow)

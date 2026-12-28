@@ -18,7 +18,7 @@ data class SavedLocation(
     val lon: Double? = null,
     /** Zona horaria IANA del sitio, p. ej. "Europe/Madrid". */
     val timeZone: String? = null,
-    /** ISO-3166 alfa-2. Solo "ES" tiene avisos, que los da AEMET. */
+    /** ISO-3166 alfa-2. De él depende quién da sus avisos. */
     val countryCode: String? = null,
     /** Región y país, para distinguir homónimos en la lista de búsqueda. */
     val region: String? = null,

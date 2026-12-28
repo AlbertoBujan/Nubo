@@ -8,6 +8,9 @@ package com.nubo.nubo.domain.model
  * seguirá siendo español pase lo que pase**, porque es lo que emite la fuente;
  * lo que sí se traduce es el nombre con el que se enseña la familia, y por eso
  * esto es un enum y no la palabra ya escrita.
+ *
+ * MeteoAlarm sí publica la categoría, como número, y la traduce
+ * `MeteoAlarmService`. [FLOOD] y [FIRE] solo salen de ahí.
  */
 enum class AlertType {
     WIND,
@@ -20,6 +23,8 @@ enum class AlertType {
     DUST,
     AVALANCHE,
     THAW,
+    FLOOD,
+    FIRE,
     GENERIC,
     ;
 

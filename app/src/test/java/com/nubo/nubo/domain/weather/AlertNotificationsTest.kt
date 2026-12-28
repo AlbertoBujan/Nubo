@@ -1,5 +1,6 @@
 package com.nubo.nubo.domain.weather
 
+import com.nubo.nubo.domain.model.AlertType
 import com.nubo.nubo.domain.model.WeatherAlert
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -34,6 +35,26 @@ class AlertNotificationsTest {
 
         val notified = setOf(AlertNotifications.keyOf("om:1", a))
         assertTrue(AlertNotifications.pending("om:1", listOf(a), notified, now).isEmpty())
+    }
+
+    @Test
+    fun `un aviso de MeteoAlarm reemitido no es nuevo, y uno distinto si`() {
+        val original = alert().copy(publishedType = AlertType.WIND)
+        val notified = setOf(AlertNotifications.keyOf("om:1", original))
+        fun isNew(alert: WeatherAlert) =
+            AlertNotifications.pending("om:1", listOf(alert), notified, now).isNotEmpty()
+
+        // Reino Unido mueve las dos horas a la de la emisión; y el idioma cambia
+        // si cambia el del móvil.
+        assertEquals(false, isNew(original.copy(onset = now, expires = now.plusDays(10))))
+        assertEquals(false, isNew(original.copy(event = "Wind", areaDescription = "Coast")))
+
+        assertEquals(true, isNew(original.copy(nivel = "rojo")))
+        assertEquals(true, isNew(original.copy(publishedType = AlertType.RAIN)))
+        assertEquals(
+            true,
+            isNew(original.copy(onset = original.expires, expires = now.plusDays(2))),
+        )
     }
 
     @Test

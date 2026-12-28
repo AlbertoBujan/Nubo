@@ -55,7 +55,7 @@ private fun alertsBetween(
     to: LocalDateTime,
 ): List<DayAlert> = alerts
     .filter { it.overlaps(from, to) }
-    .groupBy { AlertType.of(it.event) }
+    .groupBy { it.type }
     .map { (type, group) -> DayAlert(type, group.maxBy { it.severity }.level) }
     .sortedWith(worstFirst)
 

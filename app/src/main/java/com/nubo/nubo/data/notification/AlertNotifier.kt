@@ -15,7 +15,6 @@ import androidx.core.content.ContextCompat
 import com.nubo.nubo.MainActivity
 import com.nubo.nubo.R
 import com.nubo.nubo.domain.model.AlertLevel
-import com.nubo.nubo.domain.model.AlertType
 import com.nubo.nubo.domain.model.WeatherAlert
 import com.nubo.nubo.ui.components.labelRes
 
@@ -51,7 +50,7 @@ class AlertNotifier(private val context: Context) {
         ensureChannel()
 
         val level = context.getString(alert.level.labelRes)
-        val family = context.getString(AlertType.of(alert.event).labelRes)
+        val family = context.getString(alert.type.labelRes)
 
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

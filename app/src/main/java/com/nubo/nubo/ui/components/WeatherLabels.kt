@@ -147,6 +147,8 @@ val AlertType.labelRes: Int
         AlertType.DUST -> R.string.alert_dust
         AlertType.AVALANCHE -> R.string.alert_avalanche
         AlertType.THAW -> R.string.alert_thaw
+        AlertType.FLOOD -> R.string.alert_flood
+        AlertType.FIRE -> R.string.alert_fire
         AlertType.GENERIC -> R.string.warnings
     }
 

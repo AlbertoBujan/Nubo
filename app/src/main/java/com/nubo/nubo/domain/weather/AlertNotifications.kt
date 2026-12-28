@@ -25,15 +25,41 @@ object AlertNotifications {
      * para cuándo. Incluir el final es lo que hace que **prorrogar** un aviso
      * cuente como aviso nuevo — que es justo lo que se quiere avisar —, mientras
      * que volver a descargar el mismo no.
+     *
+     * Los de MeteoAlarm llevan la familia en vez de los textos, que cambian con
+     * el idioma del móvil, y sus horas se comparan aparte: ver [isAnnounced].
      */
-    fun keyOf(locationId: String, alert: WeatherAlert): String = listOf(
-        locationId,
-        alert.nivel.lowercase(),
-        alert.event.lowercase(),
-        alert.areaDescription.lowercase(),
-        alert.onset?.toString().orEmpty(),
-        alert.expires?.toString().orEmpty(),
-    ).joinToString("|")
+    fun keyOf(locationId: String, alert: WeatherAlert): String {
+        val what = alert.publishedType?.let { listOf(it.name) }
+            ?: listOf(alert.event.lowercase(), alert.areaDescription.lowercase())
+        return (
+            listOf(locationId, alert.nivel.lowercase()) + what +
+                listOf(alert.onset?.toString().orEmpty(), alert.expires?.toString().orEmpty())
+            ).joinToString("|")
+    }
+
+    /**
+     * Si el aviso, o una versión anterior suya, ya se anunció.
+     *
+     * Algunos países de MeteoAlarm reemiten el mismo aviso varias veces al día y
+     * recalculan el comienzo, el final o los dos, sin decir siempre a cuál
+     * sustituye. Por eso ahí vale como el mismo cualquiera de igual familia y
+     * nivel cuyas horas se solapen: prorrogarlo no suena, y subir de nivel sí.
+     */
+    private fun isAnnounced(key: String, alert: WeatherAlert, notified: Set<String>): Boolean {
+        if (key in notified) return true
+        if (alert.publishedType == null) return false
+
+        val same = key.split('|').dropLast(2)
+        return notified.any { other ->
+            val parts = other.split('|')
+            if (parts.dropLast(2) != same) return@any false
+            val (onset, expires) = parts.takeLast(2).map { WeatherAlert.parseDateTime(it) }
+            // Sin una de las horas, por ese lado no hay límite.
+            (onset == null || alert.expires == null || onset < alert.expires) &&
+                (expires == null || alert.onset == null || alert.onset < expires)
+        }
+    }
 
     /**
      * Avisos vigentes de [locationId] que todavía no se han anunciado.
@@ -49,7 +75,7 @@ object AlertNotifications {
         now: LocalDateTime,
     ): List<WeatherAlert> = alerts
         .filter { it.isActiveAt(now) }
-        .filterNot { keyOf(locationId, it) in alreadyNotified }
+        .filterNot { isAnnounced(keyOf(locationId, it), it, alreadyNotified) }
 
     /**
      * La memoria después de anunciar los avisos de una ciudad que ha contestado.

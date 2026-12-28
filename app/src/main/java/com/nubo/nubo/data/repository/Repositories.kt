@@ -5,6 +5,7 @@ import com.nubo.nubo.data.remote.AlertService
 import com.nubo.nubo.data.remote.AemetZoneService
 import com.nubo.nubo.data.remote.Coordinates
 import com.nubo.nubo.data.remote.GeocodingApi
+import com.nubo.nubo.data.remote.MeteoAlarmService
 import com.nubo.nubo.data.remote.AirQualityApi
 import com.nubo.nubo.data.remote.OpenMeteoApi
 import com.nubo.nubo.data.remote.OpenMeteoException
@@ -15,6 +16,7 @@ import com.nubo.nubo.domain.model.ErrorReason
 import com.nubo.nubo.domain.model.HourlyForecast
 import com.nubo.nubo.domain.model.SavedLocation
 import com.nubo.nubo.domain.model.WeatherAlert
+import com.nubo.nubo.domain.model.hasAlertSource
 import com.nubo.nubo.domain.model.zoneOf
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -203,7 +205,7 @@ interface AlertRepository {
  * mismo motivo: callar y decir "no hay nada" son cosas distintas.
  */
 sealed interface AlertsResult {
-    /** AEMET contestó. La lista vacía también es una respuesta: no hay avisos. */
+    /** La fuente contestó. La lista vacía también es una respuesta: no hay avisos. */
     data class Fetched(val alerts: List<WeatherAlert>) : AlertsResult
 
     /** No se pudo preguntar. Lo último que se supo sigue siendo lo mejor que hay. */
@@ -213,10 +215,10 @@ sealed interface AlertsResult {
 /**
  * Avisos de la localización, si los hay para su país.
  *
- * Hoy la única fuente es AEMET, así que fuera de España no hay avisos: eso es
- * una respuesta, no un fallo, y por eso sale como lista vacía y no como
- * [AlertsResult.Unavailable]. Ahí es donde entrarían MeteoAlarm para Europa o
- * el NWS para Estados Unidos.
+ * España los pide a AEMET y el resto de Europa a MeteoAlarm. En los demás
+ * países no hay fuente: eso es una respuesta, no un fallo, y por eso sale como
+ * lista vacía y no como [AlertsResult.Unavailable]. Ahí es donde entraría el NWS
+ * para Estados Unidos.
  *
  * Dentro de España, en cambio, quedarse sin zona sí es no poder preguntar: la
  * zona sale del maestro de municipios, que se descarga de AEMET con la misma
@@ -225,18 +227,29 @@ sealed interface AlertsResult {
 class AlertRepositoryImpl(
     private val locationRepository: LocationRepository,
     private val alertService: AlertService = AlertService(),
+    private val meteoAlarm: MeteoAlarmService,
     private val limitMillis: Long = ALERTS_LIMIT_MILLIS,
 ) : AlertRepository {
     override suspend fun getAlerts(location: SavedLocation): AlertsResult {
-        if (!location.isInSpain) return AlertsResult.Fetched(emptyList())
+        if (!location.hasAlertSource) return AlertsResult.Fetched(emptyList())
 
         // Con tope: los avisos son lo último que se pide, y un AEMET lento
         // dejaba el refresco sin acabar durante minutos.
         return withTimeoutOrNull(limitMillis) {
-            locationRepository.zonaAvisoFor(location)
-                ?.let { alertService.fetchAlerts(it, zoneOf(location.timeZone)) }
-                ?.let { AlertsResult.Fetched(it) }
+            val alerts = if (location.isInSpain) fromAemet(location) else fromMeteoAlarm(location)
+            alerts?.let { AlertsResult.Fetched(it) }
         } ?: AlertsResult.Unavailable
+    }
+
+    private suspend fun fromAemet(location: SavedLocation): List<WeatherAlert>? =
+        locationRepository.zonaAvisoFor(location)
+            ?.let { alertService.fetchAlerts(it, zoneOf(location.timeZone)) }
+
+    private suspend fun fromMeteoAlarm(location: SavedLocation): List<WeatherAlert>? {
+        val country = location.countryCode ?: return null
+        val lat = location.lat ?: return null
+        val lon = location.lon ?: return null
+        return meteoAlarm.fetchAlerts(country, lat, lon, zoneOf(location.timeZone))
     }
 
     private companion object {

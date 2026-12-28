@@ -220,10 +220,10 @@ open class AlertService(
 // ── Utilidades mínimas sobre el DOM ─────────────────────────────────────────
 
 /** Texto del primer descendiente con ese nombre, o `null`. */
-private fun Element.childText(tag: String): String? =
+internal fun Element.childText(tag: String): String? =
     firstChild(tag)?.textContent?.trim()
 
-private fun Element.firstChild(tag: String): Element? {
+internal fun Element.firstChild(tag: String): Element? {
     val nodes = getElementsByTagName(tag)
     for (i in 0 until nodes.length) {
         val node = nodes.item(i)
@@ -232,7 +232,7 @@ private fun Element.firstChild(tag: String): Element? {
     return null
 }
 
-private inline fun Element.eachChild(tag: String, action: (Element) -> Unit) {
+internal inline fun Element.eachChild(tag: String, action: (Element) -> Unit) {
     val nodes = getElementsByTagName(tag)
     for (i in 0 until nodes.length) {
         (nodes.item(i) as? Element)?.let(action)

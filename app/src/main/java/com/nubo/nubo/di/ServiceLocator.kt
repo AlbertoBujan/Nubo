@@ -9,6 +9,8 @@ import com.nubo.nubo.data.remote.AemetApi
 import com.nubo.nubo.data.remote.AlertService
 import com.nubo.nubo.data.remote.HttpClient
 import com.nubo.nubo.data.remote.MarineApi
+import com.nubo.nubo.data.remote.MeteoAlarmService
+import com.nubo.nubo.data.remote.MeteoAlarmZones
 import com.nubo.nubo.data.remote.AemetZoneService
 import com.nubo.nubo.data.remote.AirQualityApi
 import com.nubo.nubo.data.remote.GeocodingApi
@@ -62,6 +64,17 @@ object ServiceLocator {
             storage ?: WeatherStorage(context.applicationContext).also { storage = it }
         }
 
+    @Volatile
+    private var meteoAlarm: MeteoAlarmService? = null
+
+    // Compartido como el de AEMET; necesita el contexto para leer sus zonas.
+    private fun meteoAlarmService(context: Context): MeteoAlarmService =
+        meteoAlarm ?: synchronized(this) {
+            meteoAlarm ?: context.applicationContext.assets.let { assets ->
+                MeteoAlarmService(http, MeteoAlarmZones { assets.open(MeteoAlarmZones.ASSET) })
+            }.also { meteoAlarm = it }
+        }
+
     fun locationRepository(context: Context): LocationRepository = LocationRepositoryImpl(
         geocoding = geocodingApi,
         reverseGeocoding = reverseGeocodingApi,
@@ -81,6 +94,7 @@ object ServiceLocator {
     fun alertRepository(context: Context): AlertRepository = AlertRepositoryImpl(
         locationRepository = locationRepository(context),
         alertService = alertService,
+        meteoAlarm = meteoAlarmService(context),
     )
 
     fun updateService(context: Context): UpdateService =

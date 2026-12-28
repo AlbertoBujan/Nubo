@@ -23,9 +23,9 @@ enum class AlertLevel(val severity: Int) {
     }
 }
 
-/** Aviso meteorológico de AEMET, en formato CAP. */
+/** Aviso meteorológico de AEMET o de MeteoAlarm, los dos en formato CAP. */
 data class WeatherAlert(
-    /** Nivel tal cual lo publica AEMET: amarillo, naranja o rojo. */
+    /** Nivel con el nombre que le da AEMET: amarillo, naranja o rojo. */
     val nivel: String,
     /** Fenómeno, p. ej. "Aviso de costeros de nivel amarillo". */
     val event: String,
@@ -39,7 +39,14 @@ data class WeatherAlert(
     val expires: LocalDateTime?,
     /** Probabilidad, p. ej. "40%-70%". */
     val probability: String,
+    /**
+     * Familia que publica la fuente. Solo la da MeteoAlarm: con AEMET es `null`
+     * y sale del texto de [event].
+     */
+    val publishedType: AlertType? = null,
 ) {
+    val type: AlertType get() = publishedType ?: AlertType.of(event)
+
     val level: AlertLevel get() = AlertLevel.fromNivel(nivel)
 
     val severity: Int get() = level.severity
@@ -75,6 +82,7 @@ data class WeatherAlert(
         put("onset", onset?.toString() ?: JSONObject.NULL)
         put("expires", expires?.toString() ?: JSONObject.NULL)
         put("probability", probability)
+        publishedType?.let { put("type", it.name) }
     }
 
     companion object {
@@ -88,6 +96,9 @@ data class WeatherAlert(
             onset = parseDateTime(json.optString("onset", "")),
             expires = parseDateTime(json.optString("expires", "")),
             probability = json.optString("probability"),
+            publishedType = json.optString("type").let { name ->
+                AlertType.entries.firstOrNull { it.name == name }
+            },
         )
 
         /**

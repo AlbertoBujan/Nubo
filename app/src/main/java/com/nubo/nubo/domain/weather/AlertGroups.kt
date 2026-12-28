@@ -47,7 +47,7 @@ data class AlertGroup(
  */
 fun alertGroups(alerts: List<WeatherAlert>): List<AlertGroup> {
     val groups = alerts
-        .groupBy { AlertType.of(it.event) to it.level }
+        .groupBy { it.type to it.level }
         .map { (key, group) ->
             AlertGroup(
                 type = key.first,

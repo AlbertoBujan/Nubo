@@ -123,6 +123,9 @@ class WeatherAlertTest {
         val restored = WeatherAlert.fromJson(original.toJson())
 
         assertEquals(original, restored)
+
+        val conFamilia = original.copy(publishedType = AlertType.FIRE)
+        assertEquals(conFamilia, WeatherAlert.fromJson(conFamilia.toJson()))
     }
 
     @Test

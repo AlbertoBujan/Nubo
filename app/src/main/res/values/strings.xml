@@ -97,6 +97,8 @@
     <string name="alert_dust">Airborne dust</string>
     <string name="alert_avalanche">Avalanches</string>
     <string name="alert_thaw">Thaw</string>
+    <string name="alert_flood">Flooding</string>
+    <string name="alert_fire">Forest fires</string>
     <string name="level_yellow">Yellow</string>
     <string name="alerts_show_less">Show fewer warnings</string>
     <string name="alert_badge">%1$s, %2$s</string>
@@ -173,11 +175,11 @@
     <string name="update_up_to_date_body">Nubo %1$s is the latest published version.</string>
     <string name="update_check_failed">Could not check</string>
     <string name="update_check_failed_body">Nubo could not reach GitHub to look for a new version. Check your connection and try again.</string>
-    <string name="about_intro">Nubo shows the forecast anywhere in the world, and the official weather warnings of Spain.</string>
+    <string name="about_intro">Nubo shows the forecast anywhere in the world, and the official weather warnings of Spain and most of Europe.</string>
     <string name="about_data">Data</string>
     <string name="about_data_forecast">Forecast — Open-Meteo. Hour by hour for the next 24 hours and a summary for seven days: temperature, apparent temperature, dew point, precipitation and its probability, wind, humidity and UV index.</string>
     <string name="about_data_air">Air quality — Open-Meteo Air Quality, European index from the Copernicus atmosphere service (CAMS). Its model runs out around the fifth day, which is why the last days show no value.</string>
-    <string name="about_data_alerts">Warnings — AEMET, Spain only. They are matched by warning zone, which is smaller than a province: an inland town does not get the coastal warnings of its own province.</string>
+    <string name="about_data_alerts">Warnings — AEMET in Spain; MeteoAlarm (EUMETNET, CC BY 4.0) in 38 other countries, almost all European. They are matched by warning zone, which is smaller than a province: an inland town does not get the coastal warnings of its own province. MeteoAlarm warnings may arrive with some delay: the latest ones are at meteoalarm.org.</string>
     <string name="about_data_places">Places — Open-Meteo geocoding for search; BigDataCloud resolves the name of your current location.</string>
     <string name="about_data_astro">Sun and Moon — computed on the phone, without network, in the time zone of each city.</string>
     <string name="about_privacy">Privacy</string>
@@ -188,7 +190,7 @@
     <string name="about_repository" translatable="false">github.com/AlbertoBujan/Nubo</string>
     <string name="notifications">Notifications</string>
     <string name="alert_notifications">Weather warnings</string>
-    <string name="alert_notifications_hint">Get a notification when a new warning is issued for one of your cities. AEMET only publishes warnings for Spain.</string>
+    <string name="alert_notifications_hint">Get a notification when a new warning is issued for one of your cities. There are warnings for Spain and most of Europe.</string>
     <string name="alert_notifications_schedule">Nubo looks for new warnings every %1$d hours, even when background updates are off or less frequent.</string>
     <string name="alert_notifications_channel">New weather warnings for your saved cities.</string>
     <string name="alert_notification_title">%1$s warning in %2$s</string>

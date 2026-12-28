@@ -2,6 +2,9 @@ package com.nubo.nubo.data.repository
 
 import com.nubo.nubo.data.remote.AlertService
 import com.nubo.nubo.data.remote.Coordinates
+import com.nubo.nubo.data.remote.HttpClient
+import com.nubo.nubo.data.remote.MeteoAlarmService
+import com.nubo.nubo.data.remote.MeteoAlarmZones
 import com.nubo.nubo.domain.model.SavedLocation
 import com.nubo.nubo.domain.model.WeatherAlert
 import kotlinx.coroutines.test.runTest
@@ -35,6 +38,15 @@ class AlertRepositoryTest {
         countryCode = "JP",
     )
 
+    private val paris = coruna.copy(
+        locationId = "om:2988507",
+        nombre = "París",
+        lat = 48.8566,
+        lon = 2.3522,
+        timeZone = "Europe/Paris",
+        countryCode = "FR",
+    )
+
     private val aviso = WeatherAlert(
         nivel = "amarillo",
         event = "Aviso de costeros de nivel amarillo",
@@ -48,7 +60,7 @@ class AlertRepositoryTest {
     )
 
     @Test
-    fun `fuera de España no hay avisos, y eso es una respuesta`() = runTest {
+    fun `donde no hay fuente no hay avisos, y eso es una respuesta`() = runTest {
         val repository = repositoryWith(zona = null, answer = null)
 
         assertEquals(AlertsResult.Fetched(emptyList()), repository.getAlerts(tokio))
@@ -85,8 +97,37 @@ class AlertRepositoryTest {
         assertEquals(AlertsResult.Fetched(listOf(aviso)), repository.getAlerts(coruna))
     }
 
-    private fun repositoryWith(zona: String?, answer: List<WeatherAlert>?) =
-        AlertRepositoryImpl(FakeLocations(zona), FakeAlerts(answer))
+    @Test
+    fun `cada pais pregunta a su fuente`() = runTest {
+        val europeo = aviso.copy(event = "Wind")
+        val repository = repositoryWith("711501", listOf(aviso), european = listOf(europeo))
+
+        assertEquals(AlertsResult.Fetched(listOf(aviso)), repository.getAlerts(coruna))
+        assertEquals(AlertsResult.Fetched(listOf(europeo)), repository.getAlerts(paris))
+    }
+
+    @Test
+    fun `si MeteoAlarm no contesta, no se ha podido preguntar`() = runTest {
+        val repository = repositoryWith("711501", listOf(aviso), european = null)
+
+        assertEquals(AlertsResult.Unavailable, repository.getAlerts(paris))
+    }
+
+    private fun repositoryWith(
+        zona: String?,
+        answer: List<WeatherAlert>?,
+        european: List<WeatherAlert>? = null,
+    ) = AlertRepositoryImpl(FakeLocations(zona), FakeAlerts(answer), FakeMeteoAlarm(european))
+
+    private class FakeMeteoAlarm(private val answer: List<WeatherAlert>?) :
+        MeteoAlarmService(HttpClient(clock = { 0 }), MeteoAlarmZones { error("no se usa") }) {
+        override suspend fun fetchAlerts(
+            countryCode: String,
+            lat: Double,
+            lon: Double,
+            zone: ZoneId,
+        ) = answer
+    }
 
     /** `null` es lo que devuelve el servicio cuando AEMET no ha contestado. */
     private class FakeAlerts(private val answer: List<WeatherAlert>?) : AlertService() {

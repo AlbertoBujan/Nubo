@@ -87,6 +87,8 @@
     <string name="alert_dust">Polvo en suspensión</string>
     <string name="alert_avalanche">Aludes</string>
     <string name="alert_thaw">Deshielos</string>
+    <string name="alert_flood">Inundaciones</string>
+    <string name="alert_fire">Incendios forestales</string>
     <string name="level_yellow">Amarillo</string>
     <string name="alerts_show_less">Ver menos avisos</string>
     <string name="alert_badge">%1$s, %2$s</string>
@@ -163,11 +165,11 @@
     <string name="update_up_to_date_body">Nubo %1$s es la última versión publicada.</string>
     <string name="update_check_failed">No se pudo comprobar</string>
     <string name="update_check_failed_body">Nubo no ha podido conectar con GitHub para buscar una versión nueva. Revisa la conexión e inténtalo de nuevo.</string>
-    <string name="about_intro">Nubo muestra la predicción de cualquier lugar del mundo y los avisos meteorológicos oficiales de España.</string>
+    <string name="about_intro">Nubo muestra la predicción de cualquier lugar del mundo y los avisos meteorológicos oficiales de España y casi toda Europa.</string>
     <string name="about_data">Datos</string>
     <string name="about_data_forecast">Predicción — Open-Meteo. Hora a hora durante las próximas 24 horas y resumen de siete días: temperatura, sensación térmica, punto de rocío, precipitación y su probabilidad, viento, humedad e índice UV.</string>
     <string name="about_data_air">Calidad del aire — Open-Meteo Air Quality, índice europeo del servicio de atmósfera de Copernicus (CAMS). Su modelo se agota hacia el quinto día, y por eso los últimos días aparecen sin valor.</string>
-    <string name="about_data_alerts">Avisos — AEMET, solo en España. Se cruzan por zona de aviso, que es menor que la provincia: un pueblo del interior no recibe los avisos costeros de su propia provincia.</string>
+    <string name="about_data_alerts">Avisos — AEMET en España; MeteoAlarm (EUMETNET, CC BY 4.0) en otros 38 países, casi todos europeos. Se cruzan por zona de aviso, que es menor que la provincia: un pueblo del interior no recibe los avisos costeros de su propia provincia. Los de MeteoAlarm pueden llegar con algo de retraso: los más recientes están en meteoalarm.org.</string>
     <string name="about_data_places">Lugares — geocodificación de Open-Meteo para la búsqueda; BigDataCloud resuelve el nombre de tu ubicación actual.</string>
     <string name="about_data_astro">Sol y Luna — se calculan en el teléfono, sin red, en la zona horaria de cada ciudad.</string>
     <string name="about_privacy">Privacidad</string>
@@ -177,7 +179,7 @@
     <string name="about_build">Versión %1$s (build %2$d)</string>
     <string name="notifications">Notificaciones</string>
     <string name="alert_notifications">Avisos meteorológicos</string>
-    <string name="alert_notifications_hint">Recibe una notificación cuando se emita un aviso nuevo para alguna de tus ciudades. AEMET solo publica avisos de España.</string>
+    <string name="alert_notifications_hint">Recibe una notificación cuando se emita un aviso nuevo para alguna de tus ciudades. Hay avisos de España y casi toda Europa.</string>
     <string name="alert_notifications_schedule">Nubo busca avisos nuevos cada %1$d horas, aunque la actualización en segundo plano esté apagada o sea menos frecuente.</string>
     <string name="alert_notifications_channel">Avisos meteorológicos nuevos de tus ciudades guardadas.</string>
     <string name="alert_notification_title">Aviso de %1$s en %2$s</string>
