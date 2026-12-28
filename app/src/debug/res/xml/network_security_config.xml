@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Acepta también las CA instaladas en el dispositivo, para probar detrás de un
+     proxy que inspecciona el TLS. Vive en src/debug: la release no lo lleva. -->
+<network-security-config>
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>
