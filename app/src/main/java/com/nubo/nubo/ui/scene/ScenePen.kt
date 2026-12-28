@@ -167,7 +167,7 @@ internal const val SCENE_HORIZON_DP = 242f
 /** Lo que de la cabecera no es texto y no crece con la letra: la barra y un margen. */
 private const val FIXED_HEADER_DP = 56f
 
-/** Media anchura de «Máx: 13° · Mín: 10°», con aire. */
+/** Media anchura de «Mín: 10° · Máx: 13°», con aire. */
 private const val TEXT_HALF_DP = 66f
 
 /** Cuerpos de los cuatro textos de la cabecera, en sp; ver `CityContent`. */

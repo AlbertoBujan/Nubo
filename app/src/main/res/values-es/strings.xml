@@ -7,7 +7,7 @@
     <string name="now">Ahora</string>
     <string name="today">Hoy</string>
     <string name="tomorrow">Mañana</string>
-    <string name="high_low">Máx: %1$s · Mín: %2$s</string>
+    <string name="low_high">Mín: %1$s · Máx: %2$s</string>
     <string name="loading_city">Cargando %1$s…</string>
     <string name="no_data_for">Sin datos para %1$s</string>
     <string name="retry">Reintentar</string>

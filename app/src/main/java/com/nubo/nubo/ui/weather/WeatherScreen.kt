@@ -853,9 +853,9 @@ private fun CityContent(
         if (max != null || min != null) {
             Text(
                 stringResource(
-                    R.string.high_low,
-                    high?.let { "$it°" } ?: stringResource(R.string.no_value),
+                    R.string.low_high,
                     low?.let { "$it°" } ?: stringResource(R.string.no_value),
+                    high?.let { "$it°" } ?: stringResource(R.string.no_value),
                 ),
                 color = Color.White.copy(alpha = 0.6f),
                 fontSize = 15.sp,
