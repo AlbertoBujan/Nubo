@@ -722,7 +722,7 @@ private fun AlertDetail(alert: WeatherAlert) {
         if (alert.probability.isNotBlank()) {
             Spacer(Modifier.height(4.dp))
             Text(
-                "Probabilidad: ${alert.probability}",
+                stringResource(R.string.alert_probability, alert.probability),
                 color = Color.White.copy(alpha = 0.55f),
                 fontSize = 12.sp,
             )
@@ -733,11 +733,12 @@ private fun AlertDetail(alert: WeatherAlert) {
             Text(alert.description, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
         }
 
+        if (alert.instruction.isNotBlank()) {
+            Spacer(Modifier.height(6.dp))
+            Text(alert.instruction, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
+        }
+
         if (alert.isFromMeteoAlarm) {
-            if (alert.instruction.isNotBlank()) {
-                Spacer(Modifier.height(6.dp))
-                Text(alert.instruction, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
-            }
             val origin = listOfNotNull(alert.sender, alert.issued?.format(formatter))
             if (origin.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))

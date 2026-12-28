@@ -827,8 +827,7 @@ class WeatherViewModel(
     private fun updateCity(locationId: String, transform: (CityWeather) -> CityWeather) {
         _uiState.update { state ->
             val name = state.locations.firstOrNull { it.locationId == locationId }?.nombre
-                ?: state.cities[locationId]?.name
-                ?: "Desconocido"
+                ?: state.cities[locationId]?.name.orEmpty()
             val current = state.cities[locationId]
                 ?: CityWeather(locationId = locationId, name = name)
             state.copy(cities = state.cities + (locationId to transform(current).copy(name = name)))

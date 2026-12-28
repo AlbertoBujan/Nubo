@@ -91,6 +91,7 @@
     <string name="alert_fire">Incendios forestales</string>
     <string name="alerts_source">Avisos: %1$s · %2$s</string>
     <string name="alert_issued">Emitido: %1$s</string>
+    <string name="alert_probability">Probabilidad: %1$s</string>
     <string name="level_yellow">Amarillo</string>
     <string name="alerts_show_less">Ver menos avisos</string>
     <string name="alert_badge">%1$s, %2$s</string>
