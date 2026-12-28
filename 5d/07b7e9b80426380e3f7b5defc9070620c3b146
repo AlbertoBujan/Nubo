@@ -1,0 +1,25 @@
+app/src/main/java/com/nubo/nubo/MainActivity.kt
+  s_3fa7700cb0675d::t_ca12f087f2395f 27-28,140-143
+app/src/main/java/com/nubo/nubo/ui/weather/WeatherUiState.kt
+  s_3fa7700cb0675d::t_344fc4f66356af 247-258
+app/src/main/java/com/nubo/nubo/ui/weather/WeatherViewModel.kt
+  s_3fa7700cb0675d::t_6fef31b2156154 41,59-60,135,137,227-248,253,453,498-500,547,604,772-774
+app/src/test/java/com/nubo/nubo/ui/weather/StaleRefreshTest.kt
+  s_3fa7700cb0675d::t_148c7b839a6448 1-298
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "5d07b7e9b80426380e3f7b5defc9070620c3b146",
+  "prompts": {},
+  "sessions": {
+    "s_3fa7700cb0675d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ccbf4255-6ee9-4bc6-9646-ec0f6ce67782",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
