@@ -1,5 +1,8 @@
 package com.nubo.nubo.ui.weather
 
+import com.nubo.nubo.ui.components.inkStroke
+import androidx.compose.runtime.CompositionLocalProvider
+import com.nubo.nubo.ui.theme.LocalNuboStyle
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -88,7 +91,8 @@ import java.time.LocalDateTime
 import com.nubo.nubo.ui.components.SunMoonCard
 import com.nubo.nubo.ui.components.describe
 import com.nubo.nubo.ui.components.labelRes
-import com.nubo.nubo.ui.components.toImageVector
+import com.nubo.nubo.ui.components.SkyIcon
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -233,6 +237,7 @@ fun WeatherScreen(
     // ella, y volver a una ciudad ya cargada repetiría el recuento. Lo que la
     // animación cuenta es que el dato acaba de llegar, no que se esté mirando.
     val animatedStamps = remember { mutableStateMapOf<String, LocalDateTime>() }
+    val header = LocalNuboStyle.current.header
     var overlayOrigin by remember { mutableStateOf(Offset.Zero) }
 
     Box(
@@ -240,9 +245,7 @@ fun WeatherScreen(
             .fillMaxSize()
             .background(Color.Black),
     ) {
-        // Hasta leer los ajustes no se sabe cuál toca: el degradado es neutro y
-        // evita enseñar un paisaje que igual no es.
-        if (state.isInitialized && state.illustratedBackground) {
+        if (state.illustrated) {
             LandscapeBackground(
                 state = state,
                 position = { position },
@@ -336,10 +339,14 @@ fun WeatherScreen(
                                 // Solo se apunta con la página quieta arriba
                                 // del todo: es su sitio de reposo, y a partir
                                 // de él se calcula el resto sin volver a medir.
+                                // La excepción es que cambie de tamaño con la
+                                // página bajada, al elegir otro estilo.
                                 onNameBounds = { rect ->
-                                    if (scrollOf(city.locationId).value == 0) {
+                                    val scroll = scrollOf(city.locationId).value
+                                    val known = nameMetrics[city.locationId]
+                                    if (scroll == 0 || known?.sameSize(rect) == false) {
                                         nameMetrics[city.locationId] =
-                                            NameMetrics(rect.width, rect.height, rect.top)
+                                            NameMetrics(rect.width, rect.height, rect.top + scroll)
                                     }
                                 },
                                 // El nombre grande solo se calla en la página
@@ -461,8 +468,8 @@ fun WeatherScreen(
                     Text(
                         travellingName,
                         color = Color.White,
-                        fontSize = 30.sp,
-                        fontWeight = FontWeight.W500,
+                        fontSize = header.nameSize.sp,
+                        fontWeight = header.nameWeight,
                         maxLines = 1,
                         softWrap = false,
                     )
@@ -482,7 +489,10 @@ private data class NameMetrics(
     val height: Float,
     /** Su borde superior con la página arriba del todo. */
     val restTop: Float,
-)
+) {
+    fun sameSize(rect: Rect) =
+        abs(rect.width - width) < 1f && abs(rect.height - height) < 1f
+}
 
 /**
  * Rectángulo que ocupa algo en la ventana, **sin recortar** por sus padres.
@@ -660,7 +670,16 @@ private fun CityPage(
         city.isLoading && !city.hasData -> LoadingState(city.name)
         city.error != null && !city.hasData -> ErrorState(city.error, onRetry)
         !city.hasData -> NoDataState(city.name, onRetry)
-        else -> CityContent(city, scrollState, animateFrom, onAnimated, onNameBounds, hideName)
+        else -> {
+            // Cada página con la luz de su ciudad: al deslizar de una de día a
+            // otra de noche, asoman las dos a la vez.
+            val style = LocalNuboStyle.current
+            val scene = city.scene
+            val lit = remember(style, scene) { style.litBy(scene) }
+            CompositionLocalProvider(LocalNuboStyle provides lit) {
+                CityContent(city, scrollState, animateFrom, onAnimated, onNameBounds, hideName)
+            }
+        }
     }
 }
 
@@ -699,8 +718,8 @@ internal fun paginationDotsAlpha(collapse: Float): Float =
     (1f - collapse / NAME_HANDOVER).coerceIn(0f, 1f)
 
 /**
- * Cuánto queda del nombre al llegar a la barra: 30 sp por 0,6 son los 18 sp
- * que llevaba el nombre pequeño de antes.
+ * Cuánto queda del nombre al llegar a la barra: 30 sp por 0,6 son 18 sp, y los
+ * 28 del estilo ilustrado se quedan en 17.
  */
 private const val TRAVEL_SCALE = 0.6f
 
@@ -798,6 +817,7 @@ private fun CityContent(
     hideName: Boolean,
 ) {
     val (max, min) = city.todayRange
+    val header = LocalNuboStyle.current.header
 
     // El disparo de las animaciones es **el dato**, no un sí/no: en cuanto
     // empieza se da por gastado y `animate` pasa a falso, pero al refrescar
@@ -829,8 +849,8 @@ private fun CityContent(
         Text(
             city.name,
             color = Color.White,
-            fontSize = 30.sp,
-            fontWeight = FontWeight.W500,
+            fontSize = header.nameSize.sp,
+            fontWeight = header.nameWeight,
             maxLines = 1,
             modifier = Modifier
                 .graphicsLayer { alpha = if (hideName) 0f else 1f }
@@ -840,14 +860,15 @@ private fun CityContent(
         Text(
             degrees?.let { "$it°" } ?: "--",
             color = Color.White,
-            fontSize = 92.sp,
-            fontWeight = FontWeight.Thin,
+            fontSize = header.temperatureSize.sp,
+            fontWeight = header.temperatureWeight,
         )
 
         Text(
             stringResource(city.skyDescription.labelRes),
-            color = Color.White.copy(alpha = 0.75f),
-            fontSize = 22.sp,
+            color = Color.White.copy(alpha = header.skyAlpha),
+            fontSize = header.skySize.sp,
+            fontWeight = header.smallWeight,
         )
 
         if (max != null || min != null) {
@@ -857,8 +878,9 @@ private fun CityContent(
                     low?.let { "$it°" } ?: stringResource(R.string.no_value),
                     high?.let { "$it°" } ?: stringResource(R.string.no_value),
                 ),
-                color = Color.White.copy(alpha = 0.6f),
-                fontSize = 15.sp,
+                color = Color.White.copy(alpha = header.rangeAlpha),
+                fontSize = header.rangeSize.sp,
+                fontWeight = header.smallWeight,
             )
         }
 
@@ -935,7 +957,7 @@ private fun ErrorState(error: CityError, onRetry: () -> Unit) {
             modifier = Modifier.padding(horizontal = 32.dp),
         )
         Spacer(Modifier.height(20.dp))
-        Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+        Button(onRetry, border = inkStroke()) { Text(stringResource(R.string.retry)) }
     }
 }
 
@@ -955,7 +977,9 @@ private fun NoDataState(cityName: String, onRetry: () -> Unit) {
             fontSize = 18.sp,
         )
         Spacer(Modifier.height(20.dp))
-        Button(onClick = onRetry) { Text(stringResource(R.string.download_data)) }
+        Button(onRetry, border = inkStroke()) {
+            Text(stringResource(R.string.download_data))
+        }
     }
 }
 
@@ -980,12 +1004,7 @@ private fun WelcomeState(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(32.dp),
         ) {
-            Icon(
-                WeatherCode.fromCode("1").icon.toImageVector(),
-                null,
-                tint = Color.White,
-                modifier = Modifier.size(96.dp),
-            )
+            SkyIcon(WeatherCode.fromCode("1").icon, null, size = 96.dp)
             Spacer(Modifier.height(28.dp))
             Text(
                 stringResource(R.string.welcome_title),
@@ -1002,6 +1021,7 @@ private fun WelcomeState(
             Spacer(Modifier.height(28.dp))
             Button(
                 onClick = onAddLocation,
+                border = inkStroke(),
                 enabled = !isLocating,
                 contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp),
             ) {

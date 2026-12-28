@@ -450,7 +450,7 @@ private fun AlertSurface(
                     ),
                 cornerRadius = 16.dp,
                 tint = color.copy(alpha = 0.12f),
-                borderColor = color,
+                accent = color,
             ) {}
             Box(
                 modifier = Modifier

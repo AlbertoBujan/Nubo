@@ -1,5 +1,9 @@
 package com.nubo.nubo.ui.components
 
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.border
+import com.nubo.nubo.ui.theme.LocalNuboStyle
 import com.nubo.nubo.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.AnimationState
@@ -556,13 +560,12 @@ private fun HourColumn(
 
         Spacer(Modifier.height(6.dp))
 
-        Icon(
-            imageVector = WeatherCode.fromCode(forecast.skyStateCode).icon.toImageVector(),
+        SkyIcon(
+            icon = WeatherCode.fromCode(forecast.skyStateCode).icon,
             contentDescription = stringResource(
                 WeatherCode.fromCode(forecast.skyStateCode).description.labelRes,
             ),
-            tint = Color.White,
-            modifier = Modifier.size(26.dp),
+            size = 26.dp,
         )
 
         // La fila de probabilidad solo ocupa sitio si alguna hora tiene lluvia,
@@ -576,7 +579,7 @@ private fun HourColumn(
             val counted = countUpTo(chance, animateFrom, animationDelay) ?: 0
             Text(
                 if (chance > 0) "$counted%" else "",
-                color = Color(0xFF64B5F6),
+                color = LocalNuboStyle.current.rain,
                 fontSize = 11.sp,
             )
         }
@@ -594,7 +597,7 @@ private fun HourColumn(
                         animateFrom,
                         animationDelay,
                     ),
-                    color = windColor(forecast.windSpeed),
+                    color = LocalNuboStyle.current.onCard(windColor(forecast.windSpeed)),
                     modifier = Modifier.size(12.dp),
                 )
                 Spacer(Modifier.width(3.dp))
@@ -607,7 +610,7 @@ private fun HourColumn(
             )
             Text(
                 wind?.let { stringResource(units.speed.labelRes, it) }.orEmpty(),
-                color = windColor(forecast.windSpeed),
+                color = LocalNuboStyle.current.onCard(windColor(forecast.windSpeed)),
                 fontSize = 10.sp,
             )
         }
@@ -682,6 +685,10 @@ private fun TemperatureChart(
     modifier: Modifier = Modifier,
 ) {
     val measurer = rememberTextMeasurer()
+    val style = LocalNuboStyle.current
+    // Lo que se mide a mano no hereda la letra del tema.
+    val font = MaterialTheme.typography.bodyLarge.fontFamily
+    val ink = style.ink.takeIf { style.illustrated }
 
     // Se dibujan las 48 horas y el recorte se encarga del resto: decidir por
     // dónde cortar la curva sale más caro que dejar que la GPU la recorte.
@@ -750,10 +757,10 @@ private fun TemperatureChart(
         }
 
         if (hasDew) {
-            drawDewCurve(measurer, forecasts, dewPoints, points, ::yFor, minT, revealX, units)
+            drawDewCurve(measurer, forecasts, dewPoints, points, ::yFor, minT, revealX, units, font)
         }
 
-        drawTemperatureCurve(measurer, forecasts, points, paddingTop, revealX, units)
+        drawTemperatureCurve(measurer, forecasts, points, paddingTop, revealX, units, font, ink)
     }
 }
 
@@ -885,6 +892,7 @@ private fun DrawScope.drawDewCurve(
     minT: Float,
     revealX: Float,
     units: Units,
+    font: FontFamily?,
 ) {
     val dewPoints = dewValues.mapIndexed { i, value ->
         Offset(tempPoints[i].x, yFor(value ?: minT))
@@ -946,7 +954,7 @@ private fun DrawScope.drawDewCurve(
     }
 
     // Etiquetas en índices impares, intercaladas con las de temperatura.
-    val style = TextStyle(color = DEW_COLOR, fontSize = 10.sp, fontWeight = FontWeight.W500)
+    val style = TextStyle(color = DEW_COLOR, fontSize = 10.sp, fontWeight = FontWeight.W500, fontFamily = font)
     for (i in 1 until dewPoints.size step 2) {
         if (dewPoints[i].x > revealX) continue
         if (!isLabelVisible(dewPoints[i].x)) continue
@@ -969,6 +977,9 @@ private fun DrawScope.drawTemperatureCurve(
     paddingTop: Float,
     revealX: Float,
     units: Units,
+    font: FontFamily?,
+    /** Contorno de la curva; nulo en el estilo clásico. */
+    ink: Color?,
 ) {
     val stroked = extendToEdges(points)
     val path = Path().apply {
@@ -1008,10 +1019,13 @@ private fun DrawScope.drawTemperatureCurve(
             ),
         )
 
+        if (ink != null) {
+            drawPath(path, ink, style = Stroke(2.5.dp.toPx() + LINE_INK.toPx() * 2))
+        }
         drawPath(path, brush, style = Stroke(width = 2.5.dp.toPx()))
     }
 
-    val style = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    val style = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = font)
     points.forEachIndexed { i, point ->
         if (point.x > revealX) return@forEachIndexed
         val temp = forecasts[i].temperature ?: return@forEachIndexed
@@ -1022,6 +1036,7 @@ private fun DrawScope.drawTemperatureCurve(
                 topLeft = Offset(point.x - text.size.width / 2, point.y + 8.dp.toPx()),
             )
         }
+        if (ink != null) drawCircle(ink, 2.5.dp.toPx() + LINE_INK.toPx(), point)
         drawCircle(Color.White, 2.5.dp.toPx(), point)
     }
 }
@@ -1089,6 +1104,7 @@ fun TemperatureRangeBar(
     /** Cuánto del tramo se ha llenado, de 0 a 1. */
     reveal: Float = 1f,
 ) {
+    val style = LocalNuboStyle.current
     val span = (globalMax - globalMin).coerceAtLeast(1).toFloat()
     val startFraction = ((min - globalMin) / span).coerceIn(0f, 1f)
     val endFraction = ((max - globalMin) / span).coerceIn(0f, 1f)
@@ -1097,7 +1113,15 @@ fun TemperatureRangeBar(
         modifier
             .height(height)
             .clip(RoundedCornerShape(height / 2))
-            .background(Color.White.copy(alpha = 0.12f)),
+            .then(
+                if (style.illustrated) {
+                    Modifier
+                        .background(style.ink.copy(alpha = 0.55f))
+                        .border(1.5.dp, style.ink, RoundedCornerShape(height / 2))
+                } else {
+                    Modifier.background(Color.White.copy(alpha = 0.12f))
+                },
+            ),
     ) {
         val left = size.width * startFraction
         // El tramo se llena desde su principio; el color no se estira con él,

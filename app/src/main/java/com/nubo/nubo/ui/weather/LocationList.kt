@@ -1,5 +1,6 @@
 package com.nubo.nubo.ui.weather
 
+import com.nubo.nubo.ui.theme.LocalNuboStyle
 import com.nubo.nubo.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
@@ -54,7 +55,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.nubo.nubo.domain.weather.WeatherCode
 import com.nubo.nubo.ui.components.LocalUnits
-import com.nubo.nubo.ui.components.toImageVector
+import com.nubo.nubo.ui.components.CARD_INK_WIDTH
+import com.nubo.nubo.ui.components.SkyIcon
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -81,9 +83,6 @@ private val CARD_GAP = 10.dp
 
 /** Fracción del ancho a partir de la cual soltar borra. */
 private const val DELETE_THRESHOLD = 0.4f
-
-private val CARD_IDLE = Color(0xFF242E4A)
-private val CARD_SELECTED = Color(0xFF3B445D)
 
 @Composable
 fun LocationList(
@@ -211,6 +210,7 @@ private fun LocationCard(
     var armed by remember { mutableStateOf(false) }
 
     val threshold = widthPx * DELETE_THRESHOLD
+    val style = LocalNuboStyle.current
 
     Box(
         modifier
@@ -231,13 +231,14 @@ private fun LocationCard(
                 .graphicsLayer { translationX = offsetX.value }
                 .fillMaxSize()
                 .clip(RoundedCornerShape(16.dp))
-                // Opacos a propósito: son el blanco del menú al 16 % y al 6 %
-                // ya mezclado con su fondo. Si se dejan translúcidos, el rojo
+                // Opacos a propósito. Si se dejan translúcidos, el rojo
                 // de borrado y su texto se ven **a través** de la tarjeta y se
                 // solapan con el nombre del sitio.
-                .background(if (selected) CARD_SELECTED else CARD_IDLE)
+                .background(if (selected) style.listSelected else style.listIdle)
                 .then(
-                    if (selected) {
+                    if (style.illustrated) {
+                        Modifier.border(CARD_INK_WIDTH, style.ink, RoundedCornerShape(16.dp))
+                    } else if (selected) {
                         Modifier.border(
                             1.dp,
                             Color.White.copy(alpha = 0.28f),
@@ -295,15 +296,14 @@ private fun LocationCard(
         ) {
             val icon = city?.skyCode
                 ?.takeIf { it.isNotEmpty() }
-                ?.let { WeatherCode.fromCode(it).icon.toImageVector() }
-                ?: Icons.Outlined.LocationOn
+                ?.let { WeatherCode.fromCode(it).icon }
 
-            Icon(
-                icon,
-                null,
-                tint = Color.White.copy(alpha = if (selected) 0.95f else 0.7f),
-                modifier = Modifier.size(30.dp),
-            )
+            val iconTint = Color.White.copy(alpha = if (selected) 0.95f else 0.7f)
+            if (icon != null) {
+                SkyIcon(icon, null, size = 30.dp, tint = iconTint)
+            } else {
+                Icon(Icons.Outlined.LocationOn, null, Modifier.size(30.dp), iconTint)
+            }
             Spacer(Modifier.width(14.dp))
             Text(
                 name,
@@ -320,7 +320,7 @@ private fun LocationCard(
                     ?.let { "${LocalUnits.current.temperature(it)}°" } ?: "--",
                 color = Color.White.copy(alpha = if (selected) 0.95f else 0.7f),
                 fontSize = 24.sp,
-                fontWeight = FontWeight.Light,
+                fontWeight = style.figureWeight,
             )
         }
     }

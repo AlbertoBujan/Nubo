@@ -39,7 +39,7 @@ Nubo es una aplicación del tiempo para Android, sin cuenta, sin publicidad y si
 - En español y en inglés.
 
 ### Un paisaje para cada sitio
-El fondo es una ilustración que acompaña a la previsión: costa, montaña o interior, de la metrópolis al lugar aislado, con la hora, la estación y el tiempo que hace allí. En **Ajustes → Aspecto** puedes elegir otro paisaje para cada ciudad o volver al fondo clásico, un degradado del cielo.
+El fondo es una ilustración que acompaña a la previsión: costa, montaña o interior, de la metrópolis al lugar aislado, con la hora, la estación y el tiempo que hace allí. En **Ajustes → Aspecto** puedes elegir otro paisaje para cada ciudad o volver al estilo clásico, con tarjetas de cristal sobre un degradado del cielo.
 
 <details>
 <summary>Ver más paisajes</summary>
@@ -81,5 +81,6 @@ Para publicar una versión: sube `versionName` y `versionCode` en `app/build.gra
 - Nombre de la ubicación actual de [BigDataCloud](https://www.bigdatacloud.com/).
 - Avisos del servicio público de la [AEMET (Agencia Estatal de Meteorología)](https://opendata.aemet.es/).
 - El estilo de los paisajes se inspira en el videojuego [Cairn](https://www.thegamebakers.com/).
+- Letra [Nunito](https://github.com/googlefonts/nunito), con licencia [OFL](app/src/main/assets/licenses/Nunito-OFL.txt).
 - Animación Lottie (Loading Sun) creada originalmente por [Michelle Hardi](https://lottiefiles.com/hardi).
 - La lluvia y los relámpagos del fondo clásico siguen el planteamiento de [Breezy Weather](https://github.com/breezy-weather/breezy-weather).

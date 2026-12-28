@@ -1,5 +1,7 @@
 package com.nubo.nubo.ui.weather
 
+import com.nubo.nubo.ui.components.CARD_INK_WIDTH
+import com.nubo.nubo.ui.theme.LocalNuboStyle
 import androidx.annotation.StringRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -80,7 +82,7 @@ fun LandscapeSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Color(0xFF1E2A3A),
+        containerColor = LocalNuboStyle.current.sheet,
     ) {
         Column(
             Modifier
@@ -158,6 +160,7 @@ private fun Option(
     modifier: Modifier = Modifier,
     picture: @Composable (Modifier) -> Unit,
 ) {
+    val style = LocalNuboStyle.current
     val shape = RoundedCornerShape(12.dp)
     Column(
         modifier.clip(shape).selectable(selected, role = Role.RadioButton, onClick = onClick),
@@ -169,8 +172,8 @@ private fun Option(
                 .aspectRatio(1.9f)
                 .clip(shape)
                 .border(
-                    if (selected) 3.dp else 1.dp,
-                    if (selected) Color(0xFF64B5F6) else Color.White.copy(alpha = 0.15f),
+                    if (selected) 3.dp else if (style.illustrated) CARD_INK_WIDTH else 1.dp,
+                    if (selected) style.accent else if (style.illustrated) style.ink else Color.White.copy(alpha = 0.15f),
                     shape,
                 ),
         )

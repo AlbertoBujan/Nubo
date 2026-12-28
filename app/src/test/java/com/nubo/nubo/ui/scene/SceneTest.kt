@@ -114,10 +114,10 @@ class SceneContrastTest {
     private class Zone(val name: String, val top: Int, val bottom: Int, val half: Int, val alpha: Float)
 
     private val zones = listOf(
-        Zone("nombre", 58, 88, 160, 1f),
-        Zone("temperatura", 108, 174, 62, 1f),
-        Zone("cielo", 193, 214, 45, 0.75f),
-        Zone("máxima y mínima", 219, 235, 60, 0.6f),
+        Zone("nombre", 55, 80, 160, 1f),
+        Zone("temperatura", 106, 161, 62, 1f),
+        Zone("cielo", 189, 211, 70, 0.9f),
+        Zone("máxima y mínima", 215, 231, 60, 0.8f),
     )
 
     private val busy = SceneLife(

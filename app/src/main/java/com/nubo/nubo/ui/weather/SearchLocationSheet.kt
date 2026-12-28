@@ -1,5 +1,6 @@
 package com.nubo.nubo.ui.weather
 
+import com.nubo.nubo.ui.theme.LocalNuboStyle
 import com.nubo.nubo.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
@@ -79,7 +80,7 @@ fun SearchLocationSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Color(0xFF1E2A3A),
+        containerColor = LocalNuboStyle.current.sheet,
     ) {
         Column(
             Modifier
@@ -144,7 +145,7 @@ fun SearchLocationSheet(
                         checked = nearby,
                         onCheckedChange = null,
                         colors = CheckboxDefaults.colors(
-                            checkedColor = Color(0xFF64B5F6),
+                            checkedColor = LocalNuboStyle.current.accent,
                             uncheckedColor = Color.White.copy(alpha = 0.5f),
                         ),
                     )

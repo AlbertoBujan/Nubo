@@ -94,7 +94,7 @@ fun LandscapeScene(
     val arrival = remember(spec) { Animatable(0f) }
     LaunchedEffect(spec) {
         if (spec != settled) {
-            arrival.animateTo(1f, tween(CHANGE_MILLIS))
+            arrival.animateTo(1f, tween(SCENE_CHANGE_MILLIS))
             settled = spec
         }
     }
@@ -218,7 +218,8 @@ fun LandscapeThumbnail(spec: SceneSpec, modifier: Modifier = Modifier) {
 }
 
 private const val SCENE_FPS = 15f
-private const val CHANGE_MILLIS = 1500
+/** Lo que tarda un dibujo en fundirse con el siguiente. */
+internal const val SCENE_CHANGE_MILLIS = 1500
 private const val LINGER_NANOS = 1_700_000_000L
 
 /** Con el fotograma que viene detrás suma los 66 ms de [SCENE_FPS]. */

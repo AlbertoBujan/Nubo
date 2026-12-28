@@ -376,10 +376,16 @@ data class WeatherUiState(
     val units: Units = Units(),
     /** Cuánto se agranda la interfaz. */
     val uiScale: UiScale = UiScale.SMALL,
-    /** Paisajes ilustrados de fondo, o el degradado clásico. */
+    /** Lo elegido en los ajustes; para pintar, [illustrated]. */
     val illustratedBackground: Boolean = true,
     val isInitialized: Boolean = false,
 ) {
+    /**
+     * Estilo ilustrado, o el clásico. Hasta leer los ajustes no se sabe cuál toca
+     * y se pinta el clásico, que es neutro.
+     */
+    val illustrated: Boolean get() = isInitialized && illustratedBackground
+
     val currentLocation: SavedLocation? get() = locations.getOrNull(currentIndex)
 
     val currentMunicipioId: String get() = currentLocation?.locationId.orEmpty()

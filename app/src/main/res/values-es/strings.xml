@@ -219,9 +219,9 @@
     <string name="size_huge">Máximo</string>
 
     <!-- Paisaje del fondo -->
-    <string name="illustrated_background">Fondo ilustrado</string>
-    <string name="illustrated_background_on">Un paisaje para cada ciudad</string>
-    <string name="illustrated_background_off">Clásico: degradado del cielo</string>
+    <string name="illustrated_background">Estilo ilustrado</string>
+    <string name="illustrated_background_on">Un paisaje para cada ciudad y tarjetas dibujadas</string>
+    <string name="illustrated_background_off">Clásico: tarjetas de cristal y degradado del cielo</string>
     <string name="appearance">Aspecto</string>
     <string name="landscape_of">Paisaje de %1$s</string>
     <string name="landscape_auto_is">Automático · %1$s</string>

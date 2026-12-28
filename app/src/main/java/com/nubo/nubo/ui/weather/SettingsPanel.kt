@@ -1,5 +1,8 @@
 package com.nubo.nubo.ui.weather
 
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.SwitchColors
+import com.nubo.nubo.ui.theme.LocalNuboStyle
 import com.nubo.nubo.ui.components.labelRes
 import com.nubo.nubo.R
 import androidx.compose.ui.res.stringResource
@@ -106,7 +109,7 @@ fun SettingsPanel(
                 )
                 Text(
                     stringResource(uiScale.labelRes),
-                    color = Color(0xFF64B5F6),
+                    color = LocalNuboStyle.current.accent,
                     fontSize = 13.sp,
                 )
             }
@@ -154,6 +157,7 @@ fun SettingsPanel(
                 Switch(
                     checked = illustratedBackground,
                     onCheckedChange = onIllustratedBackgroundChange,
+                    colors = switchColors(),
                 )
             },
         )
@@ -229,7 +233,7 @@ fun SettingsPanel(
                         Icon(
                             Icons.Filled.Check,
                             null,
-                            tint = Color(0xFF64B5F6),
+                            tint = LocalNuboStyle.current.accent,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -251,6 +255,7 @@ fun SettingsPanel(
                 Switch(
                     checked = alertNotifications,
                     onCheckedChange = onAlertNotificationsChange,
+                    colors = switchColors(),
                 )
             },
         )
@@ -304,7 +309,7 @@ private fun DistanceUnit.next(): DistanceUnit =
 private fun UnitTag(text: String) {
     Text(
         text,
-        color = Color(0xFF64B5F6),
+        color = LocalNuboStyle.current.accent,
         fontSize = 15.sp,
         fontWeight = FontWeight.W600,
     )
@@ -345,5 +350,14 @@ private fun SettingsRow(
             }
         }
         trailing()
+    }
+}
+
+@Composable
+private fun switchColors(): SwitchColors = with(LocalNuboStyle.current) {
+    if (illustrated) {
+        SwitchDefaults.colors(checkedBorderColor = ink, uncheckedBorderColor = ink)
+    } else {
+        SwitchDefaults.colors()
     }
 }

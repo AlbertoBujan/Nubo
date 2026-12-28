@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nubo.nubo.ui.theme.NuboStyle
 import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.min
@@ -171,7 +172,7 @@ private const val FIXED_HEADER_DP = 56f
 private const val TEXT_HALF_DP = 66f
 
 /** Cuerpos de los cuatro textos de la cabecera, en sp; ver `CityContent`. */
-private val HEADER_SIZES = listOf(30, 92, 22, 15)
+private val HEADER_SIZES = NuboStyle.Illustrated.header.sizes
 
 /**
  * Cuánto crece la cabecera con la letra del sistema.

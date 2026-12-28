@@ -236,9 +236,9 @@
     <string name="size_huge">Largest</string>
 
     <!-- Paisaje del fondo -->
-    <string name="illustrated_background">Illustrated background</string>
-    <string name="illustrated_background_on">A landscape for each city</string>
-    <string name="illustrated_background_off">Classic: sky gradient</string>
+    <string name="illustrated_background">Illustrated style</string>
+    <string name="illustrated_background_on">A landscape for each city and hand-drawn cards</string>
+    <string name="illustrated_background_off">Classic: glass cards and sky gradient</string>
     <string name="appearance">Appearance</string>
     <string name="landscape_of">Landscape of %1$s</string>
     <string name="landscape_auto_is">Automatic · %1$s</string>

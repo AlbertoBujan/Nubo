@@ -72,32 +72,30 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            NuboTheme {
-                NuboApp(
-                    requestNotificationPermission = { callback ->
-                        // Antes de Android 13 no existe el permiso: pedirlo no
-                        // abriría ningún diálogo y el interruptor se quedaría
-                        // esperando una respuesta que no llega.
-                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                            callback(true)
-                        } else {
-                            onNotificationPermissionResult = callback
-                            notificationPermissionLauncher.launch(
-                                Manifest.permission.POST_NOTIFICATIONS,
-                            )
-                        }
-                    },
-                    requestLocationPermission = { callback ->
-                        onPermissionResult = callback
-                        locationPermissionLauncher.launch(
-                            arrayOf(
-                                Manifest.permission.ACCESS_COARSE_LOCATION,
-                                Manifest.permission.ACCESS_FINE_LOCATION,
-                            ),
+            NuboApp(
+                requestNotificationPermission = { callback ->
+                    // Antes de Android 13 no existe el permiso: pedirlo no
+                    // abriría ningún diálogo y el interruptor se quedaría
+                    // esperando una respuesta que no llega.
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                        callback(true)
+                    } else {
+                        onNotificationPermissionResult = callback
+                        notificationPermissionLauncher.launch(
+                            Manifest.permission.POST_NOTIFICATIONS,
                         )
-                    },
-                )
-            }
+                    }
+                },
+                requestLocationPermission = { callback ->
+                    onPermissionResult = callback
+                    locationPermissionLauncher.launch(
+                        arrayOf(
+                            Manifest.permission.ACCESS_COARSE_LOCATION,
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                        ),
+                    )
+                },
+            )
         }
     }
 }
@@ -176,6 +174,7 @@ private fun NuboApp(
         Density(density.density * state.uiScale.factor, density.fontScale)
     }
 
+    NuboTheme(illustrated = state.illustrated) {
     CompositionLocalProvider(
         LocalUnits provides state.units,
         LocalDensity provides scaled,
@@ -317,6 +316,7 @@ private fun NuboApp(
 
     if (showAbout) {
         AboutDialog(onDismiss = { showAbout = false })
+    }
     }
     }
 }

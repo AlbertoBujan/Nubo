@@ -1,5 +1,7 @@
 package com.nubo.nubo.ui.weather
 
+import com.nubo.nubo.ui.components.inkOutline
+import com.nubo.nubo.ui.theme.LocalNuboStyle
 import com.nubo.nubo.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
@@ -94,7 +96,7 @@ fun AppDrawer(
     val removedFormat = stringResource(R.string.location_removed, "%s")
     val undoLabel = stringResource(R.string.undo)
 
-    ModalDrawerSheet(drawerContainerColor = Color(0xFF16213E)) {
+    ModalDrawerSheet(drawerContainerColor = LocalNuboStyle.current.drawer) {
         Box(Modifier.fillMaxSize()) {
             Column(
                 Modifier
@@ -132,7 +134,12 @@ fun AppDrawer(
                         Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.08f))
+                            .background(
+                                with(LocalNuboStyle.current) {
+                                    if (illustrated) listIdle else Color.White.copy(alpha = 0.08f)
+                                },
+                            )
+                            .inkOutline(CircleShape)
                             .clickable { onToggleSettings(!showSettings) },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -246,8 +253,9 @@ fun AppDrawer(
             ) {
                 FloatingActionButton(
                     onClick = onAddLocation,
-                    containerColor = Color(0xFF64B5F6),
-                    contentColor = Color(0xFF0D1B2A),
+                    modifier = Modifier.inkOutline(FloatingActionButtonDefaults.shape),
+                    containerColor = LocalNuboStyle.current.accent,
+                    contentColor = LocalNuboStyle.current.onAccent,
                     // Sin sombra: sobre el azul plano del cajón no separa nada del
                     // fondo, solo ensucia el borde de abajo del botón.
                     elevation = FloatingActionButtonDefaults.elevation(

@@ -1,5 +1,7 @@
 package com.nubo.nubo.ui.components
 
+import com.nubo.nubo.domain.weather.WeatherIcon
+import com.nubo.nubo.ui.theme.LocalNuboStyle
 import com.nubo.nubo.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -120,8 +122,9 @@ fun SunMoonCard(
 
         ArcCard(
             title = stringResource(R.string.sun),
-            icon = Icons.Outlined.WbSunny,
-            iconTint = Color(0xFFFFC107),
+            iconContent = {
+                SkyIcon(WeatherIcon.SUN, null, size = 16.dp, tint = Color(0xFFFFC107))
+            },
             start = sunTimes.sunrise,
             end = sunTimes.sunset,
             startLabel = sunTimes.sunrise.format(formatter),
@@ -194,8 +197,7 @@ fun SunMoonCard(
 @Composable
 private fun ArcCard(
     title: String,
-    icon: ImageVector? = null,
-    iconTint: Color = Color.White,
+    iconContent: @Composable () -> Unit,
     start: LocalDateTime,
     end: LocalDateTime,
     startLabel: String,
@@ -208,8 +210,6 @@ private fun ArcCard(
     /** Enseña [back] en lugar del arco. */
     flipped: Boolean = false,
     back: (@Composable () -> Unit)? = null,
-    /** Dibujo propio en lugar de [icon]; lo usa la luna para su fase. */
-    iconContent: (@Composable () -> Unit)? = null,
 ) {
     val progress = progressBetween(start, end, now)
 
@@ -258,11 +258,7 @@ private fun ArcCard(
     ) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (iconContent != null) {
-                    iconContent()
-                } else if (icon != null) {
-                    Icon(icon, null, tint = iconTint, modifier = Modifier.size(16.dp))
-                }
+                iconContent()
                 Spacer(Modifier.width(6.dp))
                 Text(
                     title,
@@ -343,6 +339,7 @@ private fun Arc(
     path: List<Float>,
     modifier: Modifier = Modifier,
 ) {
+    val style = LocalNuboStyle.current
     Canvas(modifier) {
         val stroke = 2.5.dp.toPx()
         val baseline = size.height - stroke
@@ -389,8 +386,16 @@ private fun Arc(
 
         if (progress <= 0f) return@Canvas
 
+        val travelled = buildPath(0f, progress.coerceIn(0f, 1f))
+        if (style.illustrated) {
+            drawPath(
+                travelled,
+                style.ink,
+                style = Stroke(stroke + LINE_INK.toPx() * 2, cap = StrokeCap.Round),
+            )
+        }
         drawPath(
-            path = buildPath(0f, progress.coerceIn(0f, 1f)),
+            path = travelled,
             color = color,
             style = Stroke(width = stroke, cap = StrokeCap.Round),
         )
@@ -398,6 +403,7 @@ private fun Arc(
         if (progress >= 1f) return@Canvas
 
         val position = pointAt(progress)
+        if (style.illustrated) drawCircle(style.ink, 4.dp.toPx() + LINE_INK.toPx(), position)
         drawCircle(color, 4.dp.toPx(), position)
         drawCircle(Color.White, 1.5.dp.toPx(), position)
     }

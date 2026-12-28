@@ -1,5 +1,9 @@
 package com.nubo.nubo.ui.weather
 
+import com.nubo.nubo.ui.components.CARD_INK_WIDTH
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.foundation.border
+import com.nubo.nubo.ui.theme.LocalNuboStyle
 import com.nubo.nubo.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
@@ -46,11 +50,10 @@ fun UpdateDialog(
     var progress by remember { mutableFloatStateOf(0f) }
     val scope = rememberCoroutineScope()
 
-    AlertDialog(
+    NuboDialog(
         // Mientras descarga no se puede cerrar: cancelar a medias dejaría un
         // APK incompleto en la caché.
         onDismissRequest = { if (!downloading) onDismiss() },
-        containerColor = Color(0xFF1E2A3A),
         title = { Text(stringResource(R.string.update_available), color = Color.White) },
         text = {
             Column {
@@ -101,17 +104,16 @@ fun UpdateDialog(
 /** Comprobando si hay versión nueva; sin botones, se va solo al terminar. */
 @Composable
 fun CheckingUpdatesDialog() {
-    AlertDialog(
+    NuboDialog(
         // Dura lo que tarda la petición, así que no se puede cerrar: cerrarlo
         // no cancelaría nada y el resultado aparecería igual un segundo después.
         onDismissRequest = {},
-        containerColor = Color(0xFF1E2A3A),
         text = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(
                     Modifier.size(22.dp),
                     strokeWidth = 2.dp,
-                    color = Color(0xFF64B5F6),
+                    color = LocalNuboStyle.current.accent,
                 )
                 Spacer(Modifier.width(16.dp))
                 Text(
@@ -139,9 +141,8 @@ fun UpdateCheckDialog(
 ) {
     val upToDate = result is UpdateService.UpdateCheck.UpToDate
 
-    AlertDialog(
+    NuboDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF1E2A3A),
         title = {
             Text(
                 stringResource(
@@ -176,9 +177,8 @@ fun UpdateCheckDialog(
  */
 @Composable
 fun AboutDialog(onDismiss: () -> Unit) {
-    AlertDialog(
+    NuboDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF1E2A3A),
         title = { Text(stringResource(R.string.about_nubo), color = Color.White) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -256,9 +256,8 @@ fun NotificationsBlockedDialog(
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    NuboDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF1E2A3A),
         title = { Text(stringResource(R.string.notifications_blocked), color = Color.White) },
         text = {
             Text(
@@ -276,5 +275,30 @@ fun NotificationsBlockedDialog(
                 Text(stringResource(R.string.close), color = Color.White.copy(alpha = 0.55f))
             }
         },
+    )
+}
+
+/** El diálogo de Material con el fondo y el contorno del estilo puesto. */
+@Composable
+private fun NuboDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    text: @Composable () -> Unit,
+    title: (@Composable () -> Unit)? = null,
+    dismissButton: (@Composable () -> Unit)? = null,
+) {
+    val style = LocalNuboStyle.current
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = confirmButton,
+        modifier = if (style.illustrated) {
+            Modifier.border(CARD_INK_WIDTH, style.ink, AlertDialogDefaults.shape)
+        } else {
+            Modifier
+        },
+        dismissButton = dismissButton,
+        title = title,
+        text = text,
+        containerColor = style.sheet,
     )
 }

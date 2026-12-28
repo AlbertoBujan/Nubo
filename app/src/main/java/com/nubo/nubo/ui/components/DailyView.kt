@@ -1,5 +1,6 @@
 package com.nubo.nubo.ui.components
 
+import com.nubo.nubo.ui.theme.LocalNuboStyle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -42,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -246,24 +248,30 @@ private fun DailyRow(
                     modifier = Modifier.width(if (compact) 62.dp else 88.dp),
                 )
 
-                Icon(
-                    imageVector = WeatherCode.fromCode(forecast.skyStateCode).icon.toImageVector(),
+                SkyIcon(
+                    icon = WeatherCode.fromCode(forecast.skyStateCode).icon,
                     contentDescription = stringResource(
                         WeatherCode.fromCode(forecast.skyStateCode).description.labelRes,
                     ),
-                    tint = Color.White,
-                    modifier = Modifier.size(if (compact) 22.dp else 24.dp),
+                    size = if (compact) 22.dp else 24.dp,
                 )
 
                 Spacer(Modifier.width(if (compact) 6.dp else 8.dp))
 
-                Box(Modifier.width(if (compact) 30.dp else 38.dp)) {
+                // Nunito es más ancha que Roboto: con la letra del sistema grande,
+                // estas columnas le quitan sitio a la barra para no partir la cifra.
+                val figureRoom = if (LocalNuboStyle.current.illustrated) {
+                    LocalDensity.current.fontScale.coerceIn(1f, 1.25f)
+                } else {
+                    1f
+                }
+                Box(Modifier.width((if (compact) 30.dp else 38.dp) * figureRoom)) {
                     val chance = forecast.precipitationProbability ?: 0
                     val counted = countUpTo(chance, animateFrom, animationDelay) ?: 0
                     if (chance > 0) {
                         Text(
                             "$counted%",
-                            color = Color(0xFF64B5F6),
+                            color = LocalNuboStyle.current.rain,
                             fontSize = 13.sp,
                         )
                     }
@@ -283,7 +291,7 @@ private fun DailyRow(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.W600,
                     textAlign = TextAlign.End,
-                    modifier = Modifier.width(if (compact) 32.dp else 38.dp),
+                    modifier = Modifier.width((if (compact) 32.dp else 38.dp) * figureRoom),
                 )
 
                 TemperatureRangeBar(
@@ -308,7 +316,7 @@ private fun DailyRow(
                     color = Color.White,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.W600,
-                    modifier = Modifier.width(if (compact) 32.dp else 38.dp),
+                    modifier = Modifier.width((if (compact) 32.dp else 38.dp) * figureRoom),
                 )
 
                 // Sin flecha, nadie descubre que la fila se abre.
@@ -347,13 +355,16 @@ private fun DailyRow(
             // mete en el margen izquierdo que ya había. La recorta la propia
             // tarjeta, que es lo que le da la curva de la esquina.
             if (dayBadges.isNotEmpty()) {
-                val barWidth = ALERT_BAR_WIDTH
+                // El contorno de tinta se dibuja encima y se comería parte.
+                val barWidth = ALERT_BAR_WIDTH +
+                    if (LocalNuboStyle.current.illustrated) CARD_INK_WIDTH else 0.dp
                 // Cerrada no hay discos que medir, y a partes iguales es lo
                 // que la fila quiere decir ahí: cuántos avisos hay y de qué
                 // nivel. Abierta manda lo medido, y entre las dos se
                 // interpola con lo abierta que esté, que es lo que evita el
                 // tirón al acabar la animación.
                 val openness = alertBarProgress(cardHeight, headerHeight, contentHeight)
+                val colors = dayBadges.map { it.level.toColor() }
                 val cuts = alertBarCutsAt(barCuts, dayBadges.size, openness)
                 Canvas(Modifier.matchParentSize()) {
                     val width = barWidth.toPx()
@@ -361,14 +372,14 @@ private fun DailyRow(
                     cuts.forEachIndexed { index, cut ->
                         val bottom = (cut * size.height).coerceIn(top, size.height)
                         drawRect(
-                            color = dayBadges[index].level.toColor(),
+                            color = colors[index],
                             topLeft = Offset(0f, top),
                             size = Size(width, bottom - top),
                         )
                         top = bottom
                     }
                     drawRect(
-                        color = dayBadges.last().level.toColor(),
+                        color = colors.last(),
                         topLeft = Offset(0f, top),
                         size = Size(width, size.height - top),
                     )
@@ -441,14 +452,14 @@ private fun DayConditions(
                         label = stringResource(R.string.air_quality),
                         value = airQuality?.toString(),
                         caption = band?.let { stringResource(it.labelRes) },
-                        captionColor = band?.toColor(),
+                        captionColor = band?.let { LocalNuboStyle.current.onCard(it.toColor()) },
                     )
                     val uv = forecast.uvIndexMax
                     DayTile(
                         label = stringResource(R.string.uv_max),
                         value = uv?.roundToInt()?.toString(),
                         caption = uv?.let { stringResource(UvBand.forIndex(it).labelRes) },
-                        captionColor = uv?.let { UvBand.forIndex(it).toColor() },
+                        captionColor = uv?.let { LocalNuboStyle.current.onCard(UvBand.forIndex(it).toColor()) },
                     )
                 }
 
@@ -660,7 +671,7 @@ private fun RowScope.DayTile(
             value ?: "—",
             color = if (value != null) Color.White else Color.White.copy(alpha = 0.35f),
             fontSize = 20.sp,
-            fontWeight = FontWeight.Light,
+            fontWeight = LocalNuboStyle.current.figureWeight,
         )
         if (caption != null) {
             Spacer(Modifier.height(3.dp))
