@@ -1,0 +1,21 @@
+app/src/debug/AndroidManifest.xml
+  s_7884b1f08e9ba5::t_c6d5bae3b49227 1-5
+app/src/debug/res/xml/network_security_config.xml
+  s_7884b1f08e9ba5::t_78979ae178da8e 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2a46beb16ad2b3475326446643d4612eeb217878",
+  "prompts": {},
+  "sessions": {
+    "s_7884b1f08e9ba5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "212b37ea-6c14-40e7-bf65-c68280b31937",
+        "model": "unknown"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
