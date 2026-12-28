@@ -12,10 +12,13 @@ import com.nubo.nubo.data.repository.WeatherForecastResult
 import com.nubo.nubo.data.repository.WeatherRepository
 import com.nubo.nubo.data.repository.WeatherRepositoryException
 import com.nubo.nubo.domain.landscape.Landscape
+import com.nubo.nubo.domain.model.AlertType
 import com.nubo.nubo.domain.model.DailyForecast
 import com.nubo.nubo.domain.model.ErrorReason
 import com.nubo.nubo.domain.model.HourlyForecast
 import com.nubo.nubo.domain.model.SavedLocation
+import com.nubo.nubo.domain.model.WeatherAlert
+import com.nubo.nubo.domain.model.zoneOf
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,11 +51,13 @@ class StaleRefreshTest {
     private val storage = WeatherStorage(RuntimeEnvironment.getApplication())
     private val network = FakeWeather()
     private var aemet = CompletableDeferred<AlertsResult>(AlertsResult.Fetched(emptyList()))
+    private val alertRequests = mutableListOf<String>()
     private var clock: LocalDateTime = LocalDateTime.now()
     private var viewModel: WeatherViewModel? = null
 
     private val coruna = city("om:1", "A Coruña")
     private val tokyo = city("om:2", "Tokio")
+    private val paris = city("om:3", "París").copy(countryCode = "FR")
 
     @After
     fun tearDown() {
@@ -243,6 +248,69 @@ class StaleRefreshTest {
         assertEquals(2, network.requests.size)
     }
 
+    @Test
+    fun `los avisos de MeteoAlarm se ponen al dia sin volver a bajar la prevision`() {
+        save(paris to clock)
+        val vm = open()
+        waitUntil { alertRequests.size == 1 }
+
+        clock = clock.plusMinutes(3)
+        vm.refreshLiveAlerts()
+        idle()
+        assertEquals(1, alertRequests.size)
+
+        val alert = WeatherAlert(
+            "rojo", "", "", "", "", "", null, null, "", AlertType.WIND, clock.withNano(0), "Météo-France",
+        )
+        aemet = CompletableDeferred(AlertsResult.Fetched(listOf(alert)))
+        clock = clock.plusMinutes(1)
+        // Como la app, que insiste cada minuto: la primera puede seguir guardándose.
+        waitUntil {
+            vm.refreshLiveAlerts()
+            vm.city(paris).alerts == listOf(alert)
+        }
+        assertEquals(2, alertRequests.size)
+        waitForDisk { storage.loadWeather(paris.locationId)?.alerts == listOf(alert) }
+        assertEquals(emptyList<String>(), network.requests)
+    }
+
+    @Test
+    fun `si MeteoAlarm no contesta se insiste y se conserva lo que habia`() {
+        aemet = CompletableDeferred(AlertsResult.Unavailable)
+        save(paris to clock)
+        val vm = open()
+        waitUntil { alertRequests.size == 1 }
+
+        vm.refreshLiveAlerts()
+        idle()
+        assertEquals(2, alertRequests.size)
+    }
+
+    @Test
+    fun `un aviso guardado que ya ha caducado no se ensena`() {
+        val now = LocalDateTime.now(zoneOf(paris.timeZone))
+        fun alert(expires: LocalDateTime) =
+            WeatherAlert("rojo", "", "", "", "", "", null, expires, "", AlertType.WIND)
+        val city = CityWeather(
+            locationId = paris.locationId,
+            name = paris.nombre,
+            timeZone = paris.timeZone,
+            alerts = listOf(alert(now.minusHours(1)), alert(now.plusHours(1))),
+        )
+        assertEquals(listOf(alert(now.plusHours(1))), city.activeAlerts)
+    }
+
+    @Test
+    fun `los de AEMET siguen el ritmo de la prevision`() {
+        save(coruna to clock)
+        val vm = open()
+
+        clock = clock.plusMinutes(20)
+        vm.refreshLiveAlerts()
+        idle()
+        assertEquals(emptyList<String>(), alertRequests)
+    }
+
     // ── Montaje ─────────────────────────────────────────────────────────────
 
     private fun save(vararg cities: Pair<SavedLocation, LocalDateTime>) = runBlocking {
@@ -257,7 +325,10 @@ class StaleRefreshTest {
         val vm = WeatherViewModel(
             weatherRepository = network,
             alertRepository = object : AlertRepository {
-                override suspend fun getAlerts(location: SavedLocation) = aemet.await()
+                override suspend fun getAlerts(location: SavedLocation): AlertsResult {
+                    alertRequests += location.locationId
+                    return aemet.await()
+                }
             },
             locationRepository = NoLocations,
             landscapeRepository = object : LandscapeRepository {

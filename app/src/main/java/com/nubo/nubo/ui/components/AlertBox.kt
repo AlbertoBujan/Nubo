@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
@@ -672,6 +673,7 @@ private fun AlertPanel(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 group.alerts.forEach { AlertDetail(it) }
+                if (group.alerts.any { it.isFromMeteoAlarm }) MeteoAlarmLink()
             }
         }
     }
@@ -696,6 +698,16 @@ private fun AlertDetail(alert: WeatherAlert) {
             fontSize = 13.sp,
             fontWeight = FontWeight.W600,
         )
+
+        // Cada país pone su titular, y las condiciones piden no cambiar lo que dice.
+        if (alert.isFromMeteoAlarm) {
+            val event = alert.event.takeUnless { alert.headline.contains(it, ignoreCase = true) }
+            listOfNotNull(event, alert.headline.takeUnless { it.isBlank() || it == alert.description })
+                .forEach {
+                    Spacer(Modifier.height(4.dp))
+                    Text(it, color = Color.White, fontSize = 13.sp)
+                }
+        }
 
         if (alert.onset != null || alert.expires != null) {
             Spacer(Modifier.height(4.dp))
@@ -722,8 +734,40 @@ private fun AlertDetail(alert: WeatherAlert) {
             Text(alert.description, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
         }
 
+        if (alert.isFromMeteoAlarm) {
+            if (alert.instruction.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(alert.instruction, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
+            }
+            val origin = listOfNotNull(alert.sender, alert.issued?.format(formatter))
+            if (origin.isNotEmpty()) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(R.string.alert_issued, origin.joinToString(" · ")),
+                    color = Color.White.copy(alpha = 0.55f),
+                    fontSize = 12.sp,
+                )
+            }
+        }
     }
 }
+
+/** La fuente y el enlace que MeteoAlarm exige junto a sus avisos. Al tocarlo abre su web. */
+@Composable
+fun MeteoAlarmLink(modifier: Modifier = Modifier) {
+    val uriHandler = LocalUriHandler.current
+    Text(
+        stringResource(R.string.meteoalarm_source) + " · " + stringResource(R.string.meteoalarm_site),
+        color = Color.White.copy(alpha = 0.55f),
+        fontSize = 12.sp,
+        modifier = modifier
+            // Sin navegador instalado no hay nada que abrir.
+            .clickable { runCatching { uriHandler.openUri(METEOALARM_URL) } }
+            .padding(vertical = 6.dp),
+    )
+}
+
+private const val METEOALARM_URL = "https://www.meteoalarm.org"
 
 
 /**
@@ -740,5 +784,7 @@ internal fun glyphForType(type: AlertType): Glyph = when (type) {
     AlertType.THUNDERSTORM -> Glyph.BOLT
     AlertType.TEMPERATURE -> Glyph.THERMOMETER
     AlertType.FOG -> Glyph.FOG
+    AlertType.FLOOD -> Glyph.FLOOD
+    AlertType.FIRE -> Glyph.FIRE
     else -> Glyph.WARNING
 }

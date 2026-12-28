@@ -44,7 +44,13 @@ data class WeatherAlert(
      * y sale del texto de [event].
      */
     val publishedType: AlertType? = null,
+    /** Cuándo se emitió. Solo con MeteoAlarm, que obliga a enseñarlo. */
+    val issued: LocalDateTime? = null,
+    /** Servicio que lo emitió, con su nombre. Obligado igual que [issued]. */
+    val sender: String? = null,
 ) {
+    val isFromMeteoAlarm: Boolean get() = publishedType != null
+
     val type: AlertType get() = publishedType ?: AlertType.of(event)
 
     val level: AlertLevel get() = AlertLevel.fromNivel(nivel)
@@ -83,6 +89,8 @@ data class WeatherAlert(
         put("expires", expires?.toString() ?: JSONObject.NULL)
         put("probability", probability)
         publishedType?.let { put("type", it.name) }
+        issued?.let { put("issued", it.toString()) }
+        sender?.let { put("sender", it) }
     }
 
     companion object {
@@ -99,6 +107,8 @@ data class WeatherAlert(
             publishedType = json.optString("type").let { name ->
                 AlertType.entries.firstOrNull { it.name == name }
             },
+            issued = parseDateTime(json.optString("issued", "")),
+            sender = json.optString("sender").ifEmpty { null },
         )
 
         /**

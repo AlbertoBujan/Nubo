@@ -107,6 +107,10 @@ data class CityWeather(
     /** Hora local del sitio ahora mismo. */
     val nowThere: LocalDateTime get() = LocalDateTime.now(zone)
 
+    /** Los de [alerts] que no han caducado desde que se descargaron. */
+    val activeAlerts: List<WeatherAlert>
+        get() = nowThere.let { now -> alerts.filter { it.isActiveAt(now) } }
+
     /** Hora de predicción más próxima al momento actual. */
     private val closestHour: HourlyForecast?
         get() {

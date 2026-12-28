@@ -23,6 +23,7 @@ import com.nubo.nubo.domain.astro.SunTimes
 import com.nubo.nubo.data.remote.Coordinates
 import com.nubo.nubo.domain.geo.distanceKm
 import com.nubo.nubo.domain.model.SavedLocation
+import com.nubo.nubo.domain.model.isInMeteoAlarm
 import com.nubo.nubo.domain.model.zoneOf
 import com.nubo.nubo.domain.landscape.Landscape
 import com.nubo.nubo.domain.landscape.LandscapeChoice
@@ -68,6 +69,12 @@ class WeatherViewModel(
 
     /** Descarga en curso de cada ciudad, para no lanzar dos a la vez. */
     private val loads = mutableMapOf<String, Job>()
+
+    /** Pregunta en curso por los avisos de cada ciudad, aparte de la previsión. */
+    private val alertLoads = mutableMapOf<String, Job>()
+
+    /** Cuándo contestó MeteoAlarm por última vez sobre cada ciudad. */
+    private val alertsAnswered = mutableMapOf<String, LocalDateTime>()
 
     private var searchJob: Job? = null
 
@@ -141,6 +148,7 @@ class WeatherViewModel(
             refreshIfStale(location.locationId)
             detectLandscape(location)
         }
+        refreshLiveAlerts()
     }
 
     /**
@@ -259,6 +267,44 @@ class WeatherViewModel(
         _uiState.value.locations.forEach { refreshIfStale(it.locationId) }
     }
 
+    /**
+     * Pone al día los avisos de la ciudad que se ve, si son de MeteoAlarm.
+     *
+     * Sus condiciones no dejan enseñarlos con más de diez minutos de retraso, y
+     * la previsión se refresca mucho más despacio. Se llama cada minuto con la
+     * app a la vista. Un fallo no cuenta como respuesta: se insiste al minuto.
+     */
+    fun refreshLiveAlerts() {
+        val state = _uiState.value
+        val location = state.locations.getOrNull(state.currentIndex) ?: return
+        val id = location.locationId
+        if (!location.isInMeteoAlarm || state.cities[id]?.hasData != true) return
+        // Esa descarga ya trae los avisos.
+        if (loads[id]?.isActive == true || alertLoads[id]?.isActive == true) return
+
+        val age = alertsAnswered[id]?.let { Duration.between(it, now()) }
+        if (age != null && !age.isNegative && age < LIVE_ALERTS_AFTER) return
+
+        alertLoads[id] = viewModelScope.launch {
+            val fetched = askAlerts(location) as? AlertsResult.Fetched ?: return@launch
+            updateCity(id) { it.copy(alerts = fetched.alerts) }
+            storage.saveAlerts(id, fetched.alerts)
+        }
+    }
+
+    private suspend fun askAlerts(location: SavedLocation): AlertsResult {
+        val askedAt = now()
+        val result = try {
+            alertRepository.getAlerts(location)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            AlertsResult.Unavailable
+        }
+        if (result is AlertsResult.Fetched) alertsAnswered[location.locationId] = askedAt
+        return result
+    }
+
     /** Descarga predicción y avisos, actualiza el estado y persiste. */
     private suspend fun fetchInto(locationId: String) {
         val location = locationOf(locationId) ?: return
@@ -304,13 +350,7 @@ class WeatherViewModel(
         // avisos que ya se conocían: si no se ha podido preguntar se conserva
         // lo que hubiera, igual que con la calidad del aire. Solo una
         // respuesta de verdad sustituye a la anterior, y la lista vacía lo es.
-        val fetched = try {
-            alertRepository.getAlerts(location)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            AlertsResult.Unavailable
-        }
+        val fetched = askAlerts(location)
         updateCity(locationId) {
             it.copy(
                 alerts = if (fetched is AlertsResult.Fetched) fetched.alerts else it.alerts,
@@ -476,6 +516,7 @@ class WeatherViewModel(
             if (existingIndex >= 0) {
                 if (switchTo) _uiState.update { it.copy(currentIndex = existingIndex) }
                 refreshIfStale(location.locationId)
+                refreshLiveAlerts()
                 return@launch
             }
 
@@ -509,6 +550,7 @@ class WeatherViewModel(
             val locations = state.locations.toMutableList().apply { removeAt(index) }
             astroDay.remove(location.locationId)
             loads.remove(location.locationId)?.cancel()
+            alertLoads.remove(location.locationId)?.cancel()
 
             _uiState.update {
                 it.copy(
@@ -529,6 +571,7 @@ class WeatherViewModel(
             storage.removeWeather(location.locationId)
             storage.saveLandscape(location.locationId, LandscapeChoice())
             updateSunPhase()
+            refreshLiveAlerts()
         }
     }
 
@@ -570,6 +613,7 @@ class WeatherViewModel(
             storage.saveLocations(locations)
             refreshAstro(removed.location.locationId)
             refreshIfStale(removed.location.locationId)
+            refreshLiveAlerts()
             removed.weather?.let {
                 storage.saveLandscape(removed.location.locationId, it.landscape)
             }
@@ -627,6 +671,7 @@ class WeatherViewModel(
         val locationId = _uiState.value.locations[index].locationId
         viewModelScope.launch { refreshAstro(locationId) }
         refreshIfStale(locationId)
+        refreshLiveAlerts()
     }
 
     // ── Geolocalización ─────────────────────────────────────────────────────
@@ -796,6 +841,12 @@ class WeatherViewModel(
 
         /** Antigüedad a partir de la cual la previsión se vuelve a pedir sola. */
         private val STALE_AFTER: Duration = Duration.ofMinutes(30)
+
+        /**
+         * Lo mismo para los avisos de MeteoAlarm. Con el minuto entre miradas y los
+         * dos que se comparte el feed, el retraso no llega a siete.
+         */
+        private val LIVE_ALERTS_AFTER: Duration = Duration.ofMinutes(4)
 
         /**
          * Resultados que se muestran, de los 100 que se piden.

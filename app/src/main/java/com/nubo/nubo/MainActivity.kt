@@ -26,7 +26,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nubo.nubo.data.remote.AvailableUpdate
 import com.nubo.nubo.di.ServiceLocator
@@ -45,6 +47,7 @@ import com.nubo.nubo.ui.weather.UpdateCheckDialog
 import com.nubo.nubo.ui.weather.WeatherScreen
 import com.nubo.nubo.ui.weather.WeatherViewModel
 import com.nubo.nubo.work.BackgroundSchedule
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -138,6 +141,16 @@ private fun NuboApp(
     // En el primer arranque aún no hay ciudades y no hace nada: de esa carga se
     // ocupa el ViewModel. Sirve para cuando se vuelve con el proceso vivo.
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onAppVisible() }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                viewModel.refreshLiveAlerts()
+                delay(60_000)
+            }
+        }
+    }
 
     // Las tareas periódicas se reprograman con la preferencia guardada: WorkManager
     // pierde su registro tras reinstalar la app.

@@ -1,6 +1,7 @@
 package com.nubo.nubo.ui.weather
 
 import com.nubo.nubo.ui.components.CARD_INK_WIDTH
+import com.nubo.nubo.ui.components.MeteoAlarmLink
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.foundation.border
 import com.nubo.nubo.ui.theme.LocalNuboStyle
@@ -188,6 +189,8 @@ fun AboutDialog(onDismiss: () -> Unit) {
                 Body(stringResource(R.string.about_data_forecast))
                 Body(stringResource(R.string.about_data_air))
                 Body(stringResource(R.string.about_data_alerts))
+                Body(stringResource(R.string.meteoalarm_disclaimer))
+                MeteoAlarmLink()
                 Body(stringResource(R.string.about_data_places))
                 Body(stringResource(R.string.about_data_astro))
 

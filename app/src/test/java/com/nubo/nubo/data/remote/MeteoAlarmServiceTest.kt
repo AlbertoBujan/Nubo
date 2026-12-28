@@ -18,7 +18,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSystemClock
 import java.io.File
+import java.time.Duration
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
@@ -40,7 +42,9 @@ class MeteoAlarmServiceTest {
     private val asked = CopyOnWriteArrayList<String>()
     private var phoneLanguages = listOf("es-ES")
 
-    private val service = MeteoAlarmService(
+    private val service = service()
+
+    private fun service() = MeteoAlarmService(
         http = HttpClient(
             OkHttpClient.Builder().addInterceptor { chain ->
                 val path = chain.request().url.encodedPath
@@ -128,6 +132,18 @@ class MeteoAlarmServiceTest {
         assertEquals(AlertType.FLOOD, alert.type)
         assertEquals("Bouches-du-Rhône", alert.areaDescription)
         assertEquals(LocalDateTime.ofInstant(end.toInstant(), paris), alert.expires)
+    }
+
+    @Test
+    fun `reemitido sin cambios sale una vez, con la ultima hora de emision`() {
+        val here = geocode("NUTS3", "FR824")
+        feed("france", entry("primero", here), entry("segundo", here))
+        cap("primero", info("en-GB"), sent = start.minusHours(3))
+        cap("segundo", info("en-GB"), sent = start.minusHours(1))
+
+        val issued = marseille()!!.single().issued
+        assertEquals(LocalDateTime.ofInstant(start.minusHours(1).toInstant(), paris), issued)
+        assertEquals("Météo-France", marseille()!!.single().sender)
     }
 
     @Test
@@ -236,6 +252,31 @@ class MeteoAlarmServiceTest {
         assertEquals(emptyList<WeatherAlert>(), ask("IT", 41.9028, 12.4964))
     }
 
+    @Test(timeout = 20_000)
+    fun `un feed cortado es un fallo, no una lista mas corta`() {
+        val here = geocode("NUTS3", "FR824")
+        feed("france", entry("uno", here), entry("dos", here))
+        cap("uno", info("en-GB"))
+        val whole = answers.getValue("${FEED}france").second
+
+        for (cut in listOf(whole.indexOf("</entry>") + 8, whole.lastIndexOf("<cap:expires>"))) {
+            val service = service()
+            answers["${FEED}france"] = 200 to whole.take(cut)
+            assertNull(runBlocking { service.fetchAlerts("FR", 43.2965, 5.3698, paris) })
+        }
+    }
+
+    @Test
+    fun `un aviso que da 404 un momento se vuelve a pedir con el feed siguiente`() {
+        feed("france", entry("marsella", geocode("NUTS3", "FR824")))
+        answers["/api/v1/warnings/marsella"] = 404 to ""
+        assertEquals(emptyList<WeatherAlert>(), marseille())
+
+        cap("marsella", info("en-GB"))
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(3))
+        assertEquals(1, marseille()?.size)
+    }
+
     @Test
     fun `un aviso fuera de meteoalarm no se sigue`() {
         val foreign = entry("x", geocode("NUTS3", "FR824"))
@@ -285,10 +326,10 @@ class MeteoAlarmServiceTest {
         </entry>
     """
 
-    private fun cap(id: String, vararg infos: String) {
+    private fun cap(id: String, vararg infos: String, sent: OffsetDateTime = start) {
         answers["/api/v1/warnings/$id"] = 200 to """
             <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
-            <alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">${infos.joinToString("")}</alert>
+            <alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><sent>$sent</sent>${infos.joinToString("")}</alert>
         """.trim()
     }
 
@@ -302,6 +343,7 @@ class MeteoAlarmServiceTest {
         <info>
           <language>$language</language>
           <event>$language</event>
+          <senderName>Météo-France</senderName>
           <onset>$start</onset>
           <expires>$end</expires>
           <parameter><valueName>awareness_level</valueName><value>$level</value></parameter>

@@ -17,10 +17,12 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.CloudQueue
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Flood
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Landscape
+import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.Palette
@@ -68,6 +70,8 @@ enum class Glyph(val line: ImageVector) {
     BOLT(Icons.Outlined.Bolt),
     THERMOMETER(Icons.Outlined.Thermostat),
     FOG(Icons.Outlined.CloudQueue),
+    FLOOD(Icons.Outlined.Flood),
+    FIRE(Icons.Outlined.LocalFireDepartment),
     WARNING(Icons.Outlined.Warning),
     CLOCK(Icons.Outlined.Schedule),
     CALENDAR(Icons.Outlined.CalendarMonth),
@@ -157,6 +161,15 @@ private class IconPen(scope: DrawScope, ink: Color) : InkPen(scope, ink) {
                 scope.translate(0f, -1f) { inked(CLOUD, fill ?: GREY) }
                 line(5f, 18.5f, 19f, 18.5f, fill ?: CREAM)
                 line(8f, 21.8f, 16f, 21.8f, fill ?: CREAM)
+            }
+            Glyph.FLOOD -> {
+                inked(HOUSE, fill ?: CREAM)
+                bare(12f, 10.6f, 12f, 13.2f, ink, 2.6f)
+                stroke(FLOOD_WATER, fill ?: RAIN, 2.1f)
+            }
+            Glyph.FIRE -> {
+                inked(FLAME, fill ?: CORAL)
+                scope.drawPath(FLAME_CORE, if (fill == null) SUN else ink)
             }
             Glyph.WARNING -> {
                 inked(TRIANGLE, fill ?: SUN)
@@ -330,6 +343,35 @@ private val FLAKE = Path().apply {
         lineTo(fork.x, fork.y)
         at(8.6f, -0.36f).let { lineTo(it.x, it.y) }
     }
+}
+
+private val HOUSE = shape(12f, 2.6f, 3.4f, 9.6f, 5.6f, 9.6f, 5.6f, 17f, 18.4f, 17f, 18.4f, 9.6f, 20.6f, 9.6f)
+
+private val FLOOD_WATER = Path().apply {
+    moveTo(2.6f, 19f)
+    cubicTo(4.8f, 16.6f, 6.6f, 16.6f, 8.8f, 19f)
+    cubicTo(11f, 21.4f, 13f, 21.4f, 15.2f, 19f)
+    cubicTo(17.4f, 16.6f, 19.2f, 16.6f, 21.4f, 19f)
+}
+
+private val FLAME = Path().apply {
+    moveTo(12.6f, 2f)
+    cubicTo(13f, 6f, 19f, 8.6f, 19f, 14.6f)
+    cubicTo(19f, 19f, 16f, 22f, 12f, 22f)
+    cubicTo(8f, 22f, 5f, 19f, 5f, 14.8f)
+    cubicTo(5f, 11.8f, 6.6f, 9.6f, 8f, 8f)
+    cubicTo(8.3f, 9.6f, 8.9f, 10.6f, 9.8f, 11.2f)
+    cubicTo(9.6f, 7.6f, 10.4f, 4.4f, 12.6f, 2f)
+    close()
+}
+
+private val FLAME_CORE = Path().apply {
+    moveTo(12.4f, 12.4f)
+    cubicTo(13f, 14.4f, 15f, 15.2f, 15f, 17.4f)
+    cubicTo(15f, 19.2f, 13.7f, 20.2f, 12f, 20.2f)
+    cubicTo(10.3f, 20.2f, 9f, 19.2f, 9f, 17.4f)
+    cubicTo(9f, 15.4f, 11.4f, 14.6f, 12.4f, 12.4f)
+    close()
 }
 
 private val BOLT = shape(14f, 2.2f, 5f, 13.6f, 11f, 13.6f, 9.4f, 21.8f, 19f, 9.8f, 13f, 9.8f)

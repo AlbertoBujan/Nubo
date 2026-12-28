@@ -25,7 +25,7 @@ Nubo es una aplicación del tiempo para Android, sin cuenta, sin publicidad y si
 ### Avisos oficiales
 - Los avisos vigentes de tu zona, con su nivel y su vigencia: viento, costeros, lluvia, nieve, tormentas, temperaturas, niebla y más.
 - Señalados también en las horas y los días a los que afectan.
-- **Notificaciones** opcionales cuando se emite un aviso nuevo para alguna de tus ciudades.
+- **Notificaciones** opcionales cuando se emite un aviso nuevo para alguna de tus ciudades de España.
 
 ### Tus ciudades
 - Búsqueda en todo el mundo o por tu ubicación actual.

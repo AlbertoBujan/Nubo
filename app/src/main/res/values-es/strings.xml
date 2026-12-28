@@ -89,6 +89,7 @@
     <string name="alert_thaw">Deshielos</string>
     <string name="alert_flood">Inundaciones</string>
     <string name="alert_fire">Incendios forestales</string>
+    <string name="alert_issued">Emitido: %1$s</string>
     <string name="level_yellow">Amarillo</string>
     <string name="alerts_show_less">Ver menos avisos</string>
     <string name="alert_badge">%1$s, %2$s</string>
@@ -179,7 +180,7 @@
     <string name="about_build">Versión %1$s (build %2$d)</string>
     <string name="notifications">Notificaciones</string>
     <string name="alert_notifications">Avisos meteorológicos</string>
-    <string name="alert_notifications_hint">Recibe una notificación cuando se emita un aviso nuevo para alguna de tus ciudades. Hay avisos de España y casi toda Europa.</string>
+    <string name="alert_notifications_hint">Recibe una notificación cuando se emita un aviso nuevo para alguna de tus ciudades. Solo para ciudades de España.</string>
     <string name="alert_notifications_schedule">Nubo busca avisos nuevos cada %1$d horas, aunque la actualización en segundo plano esté apagada o sea menos frecuente.</string>
     <string name="alert_notifications_channel">Avisos meteorológicos nuevos de tus ciudades guardadas.</string>
     <string name="alert_notification_title">Aviso de %1$s en %2$s</string>

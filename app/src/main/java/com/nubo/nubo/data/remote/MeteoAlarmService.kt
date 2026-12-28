@@ -41,6 +41,9 @@ open class MeteoAlarmService(
     private class Country(val feed: SharedFetch<List<FeedEntry>>) {
         /** CAP de cada aviso del feed, por su URL. */
         val caps = ConcurrentHashMap<String, SharedFetch<String>>()
+
+        /** Los que dieron 404. Si el feed siguiente aún los lista, se vuelven a pedir. */
+        val missing: MutableSet<String> = ConcurrentHashMap.newKeySet()
     }
 
     private val countries = ConcurrentHashMap<String, Country>()
@@ -77,7 +80,9 @@ open class MeteoAlarmService(
             bodies.filterNotNull()
                 .filter { it != WITHDRAWN }
                 .flatMap { parseCap(it, codes, lat, lon, zone) }
-                .distinct()
+                // Reemitido sin cambios es el mismo aviso: queda el último.
+                .groupBy { it.copy(issued = null) }
+                .map { (alert, copies) -> alert.copy(issued = copies.mapNotNull { it.issued }.maxOrNull()) }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -94,6 +99,8 @@ open class MeteoAlarmService(
                 parseFeed(result.bytes).also { entries ->
                     // Un CAP no cambia; sobra cuando su aviso sale del feed.
                     country.caps.keys.retainAll(entries.map { it.capUrl }.toSet())
+                    country.caps.keys.removeAll(country.missing)
+                    country.missing.clear()
                 }
             },
         )
@@ -106,7 +113,7 @@ open class MeteoAlarmService(
             when {
                 result.isSuccess -> String(result.bytes, Charsets.UTF_8)
                 // Retirado entre la descarga del feed y la del aviso.
-                result.code == 404 || result.code == 410 -> WITHDRAWN
+                result.code == 404 || result.code == 410 -> WITHDRAWN.also { missing += url }
                 else -> null
             }
         }
@@ -143,7 +150,9 @@ open class MeteoAlarmService(
         parser.require(XmlPullParser.START_TAG, null, "feed")
 
         val entries = mutableListOf<FeedEntry>()
-        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+        // El de Android da por acabado un XML cortado sin quejarse, y faltarían avisos.
+        while (parser.next() != XmlPullParser.END_TAG || parser.name != "feed") {
+            check(parser.eventType != XmlPullParser.END_DOCUMENT) { CUT_FEED }
             if (parser.eventType == XmlPullParser.START_TAG && parser.name == "entry") {
                 parseEntry(parser)?.let { entries += it }
             }
@@ -160,6 +169,7 @@ open class MeteoAlarmService(
         var published = true
 
         while (parser.next() != XmlPullParser.END_TAG || parser.name != "entry") {
+            check(parser.eventType != XmlPullParser.END_DOCUMENT) { CUT_FEED }
             if (parser.eventType != XmlPullParser.START_TAG) continue
             when (parser.name) {
                 "link" -> if (parser.getAttributeValue(null, "type") == CAP_TYPE) {
@@ -204,6 +214,7 @@ open class MeteoAlarmService(
         val document = factory.newDocumentBuilder()
             .parse(ByteArrayInputStream(xml.toByteArray(Charsets.UTF_8)))
         check(document.documentElement.tagName == "alert") { "No es un CAP" }
+        val issued = WeatherAlert.parseDateTime(document.documentElement.childText("sent"), zone)
 
         val here = document.getElementsByTagName("info").let { infos ->
             (0 until infos.length).mapNotNull { infos.item(it) as? Element }
@@ -228,7 +239,7 @@ open class MeteoAlarmService(
         val now = LocalDateTime.now(zone)
         return here
             .filter { (info, _) -> info.languageTag() == chosen }
-            .mapNotNull { (info, areaName) -> toAlert(info, areaName, zone) }
+            .mapNotNull { (info, areaName) -> toAlert(info, areaName, issued, zone) }
             .filter { it.isActiveAt(now) }
     }
 
@@ -267,7 +278,12 @@ open class MeteoAlarmService(
         return Area(codes, polygons)
     }
 
-    private fun toAlert(info: Element, areaName: String, zone: ZoneId): WeatherAlert? {
+    private fun toAlert(
+        info: Element,
+        areaName: String,
+        issued: LocalDateTime?,
+        zone: ZoneId,
+    ): WeatherAlert? {
         // «2; yellow; Moderate» y «1; Wind»: cada país escribe el texto a su
         // manera, así que solo cuenta el número.
         var level: Int? = null
@@ -297,6 +313,8 @@ open class MeteoAlarmService(
             expires = WeatherAlert.parseDateTime(info.childText("expires"), zone),
             probability = "",
             publishedType = TYPES[type] ?: AlertType.GENERIC,
+            issued = issued,
+            sender = info.childText("senderName")?.ifEmpty { null },
         )
     }
 
@@ -314,6 +332,7 @@ open class MeteoAlarmService(
 
         /** Marca de un aviso que ya no existe; no es un fallo. */
         private const val WITHDRAWN = ""
+        private const val CUT_FEED = "Feed cortado"
 
         /** Con los nombres de AEMET, que son los que entiende [WeatherAlert]. */
         private val LEVELS = mapOf(2 to "amarillo", 3 to "naranja", 4 to "rojo")

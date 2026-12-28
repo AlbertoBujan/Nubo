@@ -882,14 +882,15 @@ private fun CityContent(
 
         Spacer(Modifier.height(16.dp))
 
-        if (city.alerts.isNotEmpty()) {
-            AlertBox(city.alerts, Modifier.padding(horizontal = CARD_MARGIN))
+        val alerts = city.activeAlerts
+        if (alerts.isNotEmpty()) {
+            AlertBox(alerts, Modifier.padding(horizontal = CARD_MARGIN))
             Spacer(Modifier.height(8.dp))
         }
 
         HourlyView(
             forecasts = city.hourly,
-            alerts = city.alerts,
+            alerts = alerts,
             nowThere = city.nowThere,
             animateFrom = trigger,
             modifier = Modifier.padding(horizontal = CARD_MARGIN),
@@ -899,7 +900,7 @@ private fun CityContent(
 
         DailyView(
             forecasts = city.daily,
-            alerts = city.alerts,
+            alerts = alerts,
             today = city.nowThere.toLocalDate(),
             airQualityByDay = city.airQualityByDay,
             animateFrom = trigger,

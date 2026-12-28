@@ -10,14 +10,13 @@ import com.nubo.nubo.data.repository.AlertRepository
 import com.nubo.nubo.data.repository.AlertsResult
 import com.nubo.nubo.di.ServiceLocator
 import com.nubo.nubo.domain.model.SavedLocation
-import com.nubo.nubo.domain.model.hasAlertSource
 import com.nubo.nubo.domain.model.zoneOf
 import com.nubo.nubo.domain.weather.AlertNotifications
 import kotlinx.coroutines.CancellationException
 import java.time.LocalDateTime
 
 /**
- * Busca avisos nuevos y los anuncia.
+ * Busca avisos nuevos de AEMET y los anuncia.
  *
  * No toca la previsión, así que una caída de Open-Meteo no deja sin avisos.
  */
@@ -35,9 +34,9 @@ class AlertsWorker @JvmOverloads constructor(
         // justo entonces, seguiría programada.
         if (!storage.loadAlertNotifications()) return Result.success()
 
-        // Donde no hay fuente de avisos se «contesta» siempre, sin preguntar a
-        // nadie: contar esas ciudades taparía que las demás no responden.
-        val locations = storage.loadLocations().filter { it.hasAlertSource }
+        // Solo España. MeteoAlarm no deja enseñar un aviso con más de diez
+        // minutos de retraso, y esta tarea corre cada muchas horas.
+        val locations = storage.loadLocations().filter { it.isInSpain }
 
         storage.saveNotifiedAlerts(
             AlertNotifications.forgetOthers(
@@ -48,22 +47,17 @@ class AlertsWorker @JvmOverloads constructor(
 
         if (locations.isEmpty()) return Result.success()
 
-        // Por fuente: que conteste MeteoAlarm no tapa que AEMET esté caída, ni al
-        // revés.
-        val retry = locations.groupBy { it.isInSpain }.values.map { cities ->
-            val answered = cities.count { check(it) }
-            Log.d(TAG, "Avisos: han contestado $answered/${cities.size} ciudades")
-            BackgroundSchedule.shouldRetry(answered, runAttemptCount)
-        }.any { it }
+        val answered = locations.count { check(it) }
+        Log.d(TAG, "Avisos: han contestado $answered/${locations.size} ciudades")
 
-        return if (retry) {
+        return if (BackgroundSchedule.shouldRetry(answered, runAttemptCount)) {
             Result.retry()
         } else {
             Result.success()
         }
     }
 
-    /** Mira una ciudad y anuncia lo nuevo; `false` si su fuente no ha contestado. */
+    /** Mira una ciudad y anuncia lo nuevo; `false` si AEMET no ha contestado. */
     private suspend fun check(location: SavedLocation): Boolean {
         val fetched = try {
             alertRepository.getAlerts(location)
