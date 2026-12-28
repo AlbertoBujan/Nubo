@@ -1,0 +1,29 @@
+README.md
+  s_7884b1f08e9ba5::t_6f78100b060977 7,11-14,16-47,49-53,57,59-61,63,65,81
+app/src/main/java/com/nubo/nubo/ui/scene/LandscapeScene.kt
+  s_7884b1f08e9ba5::t_d613ef517f74fe 157,212
+app/src/test/java/com/nubo/nubo/ui/scene/SceneTest.kt
+  s_7884b1f08e9ba5::t_508f03a1455bf4 124,217
+app/src/main/java/com/nubo/nubo/ui/scene/SceneLife.kt
+  s_7884b1f08e9ba5::t_8d8c903c4f95c7 45
+app/src/main/java/com/nubo/nubo/ui/scene/SceneSeason.kt
+  s_7884b1f08e9ba5::t_88d9e18b6a1335 29,63,65,84-86
+app/src/main/java/com/nubo/nubo/ui/weather/WeatherUiState.kt
+  s_7884b1f08e9ba5::t_5222b83c10e2fa 154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "73fcf0e698f96a6f82f332affb03dd81dc5b1453",
+  "prompts": {},
+  "sessions": {
+    "s_7884b1f08e9ba5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "212b37ea-6c14-40e7-bf65-c68280b31937",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
