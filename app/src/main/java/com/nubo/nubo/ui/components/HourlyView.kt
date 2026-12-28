@@ -35,10 +35,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -54,6 +50,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -197,7 +194,7 @@ fun HourlyView(
     // tarjetita, y de hecho ni siquiera usan este componente.
     Column(modifier.fillMaxWidth()) {
         SectionTitle(
-            icon = Icons.Outlined.Schedule,
+            icon = Glyph.CLOCK,
             text = stringResource(R.string.next_hours),
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
         )
@@ -623,16 +620,17 @@ private fun HourColumn(
             // lado. Partirlos es lo que permite quitar el tope.
             FlowRow(horizontalArrangement = Arrangement.Center) {
                 activeAlerts.forEach { aviso ->
-                    Icon(
+                    NuboIcon(
                         // El icono del fenómeno concreto (viento, costeros,
                         // nieve…) dice mucho más que un triángulo genérico.
-                        imageVector = iconForType(aviso.type),
+                        glyph = glyphForType(aviso.type),
                         contentDescription = stringResource(
                             R.string.alert_badge,
                             stringResource(aviso.type.labelRes),
                             stringResource(aviso.level.labelRes),
                         ),
                         tint = aviso.level.toColor(),
+                        fill = aviso.level.toColor(),
                         modifier = Modifier.size(13.dp),
                     )
                 }
@@ -1044,6 +1042,7 @@ private fun DrawScope.drawTemperatureCurve(
 /** Flecha que apunta en la dirección desde la que sopla el viento. */
 @Composable
 fun WindArrow(tipDegrees: Float, color: Color, modifier: Modifier = Modifier) {
+    val ink = LocalNuboStyle.current.takeIf { it.illustrated }?.ink
     Canvas(modifier) {
         val radius = size.minDimension / 2
         val center = Offset(size.width / 2, size.height / 2)
@@ -1075,18 +1074,26 @@ fun WindArrow(tipDegrees: Float, color: Color, modifier: Modifier = Modifier) {
             close()
         }
 
+        if (ink != null) {
+            drawPath(path, ink, style = Stroke(2.2.dp.toPx(), join = StrokeJoin.Round))
+        }
         drawPath(path, color)
     }
 }
 
 @Composable
 fun SectionTitle(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: Glyph,
     text: String,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
+        NuboIcon(
+            icon,
+            null,
+            tint = Color.White.copy(alpha = 0.7f),
+            modifier = Modifier.size(18.dp),
+        )
         Spacer(Modifier.width(8.dp))
         Text(text, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.W600)
     }

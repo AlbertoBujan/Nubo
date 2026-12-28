@@ -6,6 +6,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
+import com.nubo.nubo.ui.theme.LocalNuboStyle
 import kotlin.math.abs
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
@@ -43,23 +45,36 @@ fun MoonPhaseIcon(
      * iluminado no puede darse por sabido.
      */
     mirrored: Boolean,
+    /** Solo del estilo clásico; el ilustrado lleva sus colores. */
     tint: Color,
     modifier: Modifier = Modifier,
 ) {
+    val style = LocalNuboStyle.current
+    val light = if (style.illustrated) MOON else tint
     Canvas(modifier) {
         val radius = size.minDimension / 2f
         val centre = Offset(size.width / 2f, size.height / 2f)
         val lit = illumination.coerceIn(0.0, 1.0).toFloat()
 
-        val dark = tint.copy(alpha = 0.22f)
-        drawCircle(dark, radius, centre)
+        fun outline() {
+            if (!style.illustrated) return
+            drawCircle(style.ink, radius, centre, style = Stroke(1.5.dp.toPx()))
+        }
+
+        drawCircle(if (style.illustrated) DARK else tint.copy(alpha = 0.22f), radius, centre)
         // Un filo tenue: con luna nueva el disco apagado se confunde con el
         // fondo y la tarjeta se quedaría sin icono.
-        drawCircle(tint.copy(alpha = 0.45f), radius, centre, style = Stroke(width = density))
+        if (!style.illustrated) {
+            drawCircle(tint.copy(alpha = 0.45f), radius, centre, style = Stroke(width = density))
+        }
 
-        if (lit <= 0.01f) return@Canvas
+        if (lit <= 0.01f) {
+            outline()
+            return@Canvas
+        }
         if (lit >= 0.99f) {
-            drawCircle(tint, radius, centre)
+            drawCircle(light, radius, centre)
+            outline()
             return@Canvas
         }
 
@@ -93,6 +108,7 @@ fun MoonPhaseIcon(
             if (lit < 0.5f) PathOperation.Difference else PathOperation.Union,
         )
 
-        drawPath(shape, tint)
+        drawPath(shape, light)
+        outline()
     }
 }

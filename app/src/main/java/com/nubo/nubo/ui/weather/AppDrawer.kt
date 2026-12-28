@@ -1,9 +1,5 @@
 package com.nubo.nubo.ui.weather
 
-import com.nubo.nubo.ui.components.inkOutline
-import com.nubo.nubo.ui.theme.LocalNuboStyle
-import com.nubo.nubo.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -25,13 +21,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -45,11 +36,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nubo.nubo.BuildConfig
+import com.nubo.nubo.R
 import com.nubo.nubo.domain.model.Units
+import com.nubo.nubo.ui.components.Glyph
+import com.nubo.nubo.ui.components.NuboIcon
+import com.nubo.nubo.ui.components.inkOutline
+import com.nubo.nubo.ui.theme.LocalNuboStyle
 import kotlinx.coroutines.launch
 
 /**
@@ -143,9 +140,8 @@ fun AppDrawer(
                             .clickable { onToggleSettings(!showSettings) },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(
-                            if (showSettings) Icons.AutoMirrored.Filled.ArrowBack
-                            else Icons.Outlined.Settings,
+                        NuboIcon(
+                            if (showSettings) Glyph.BACK else Glyph.GEAR,
                             stringResource(
                                 if (showSettings) R.string.back else R.string.settings,
                             ),
@@ -265,7 +261,12 @@ fun AppDrawer(
                         hoveredElevation = 0.dp,
                     ),
                 ) {
-                    Icon(Icons.Filled.Add, stringResource(R.string.add_location))
+                    NuboIcon(
+                        Glyph.PLUS,
+                        stringResource(R.string.add_location),
+                        Modifier.size(24.dp),
+                        fill = LocalNuboStyle.current.onAccent,
+                    )
                 }
             }
 

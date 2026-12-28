@@ -1,8 +1,5 @@
 package com.nubo.nubo.ui.weather
 
-import com.nubo.nubo.ui.theme.LocalNuboStyle
-import com.nubo.nubo.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -25,10 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,17 +41,22 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import com.nubo.nubo.R
 import com.nubo.nubo.domain.weather.WeatherCode
-import com.nubo.nubo.ui.components.LocalUnits
 import com.nubo.nubo.ui.components.CARD_INK_WIDTH
+import com.nubo.nubo.ui.components.Glyph
+import com.nubo.nubo.ui.components.LocalUnits
+import com.nubo.nubo.ui.components.NuboIcon
 import com.nubo.nubo.ui.components.SkyIcon
-import kotlinx.coroutines.launch
+import com.nubo.nubo.ui.theme.LocalNuboStyle
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /**
  * Lista de ubicaciones guardadas del menú lateral.
@@ -302,7 +300,7 @@ private fun LocationCard(
             if (icon != null) {
                 SkyIcon(icon, null, size = 30.dp, tint = iconTint)
             } else {
-                Icon(Icons.Outlined.LocationOn, null, Modifier.size(30.dp), iconTint)
+                NuboIcon(Glyph.PIN, null, Modifier.size(30.dp), iconTint)
             }
             Spacer(Modifier.width(14.dp))
             Text(
@@ -341,8 +339,8 @@ private fun DeleteBackground(progress: Float, armed: Boolean) {
             .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            Icons.Outlined.Delete,
+        NuboIcon(
+            Glyph.TRASH,
             null,
             tint = Color.White.copy(alpha = 0.6f + 0.4f * tint),
             modifier = Modifier.size(if (armed) 26.dp else 22.dp),

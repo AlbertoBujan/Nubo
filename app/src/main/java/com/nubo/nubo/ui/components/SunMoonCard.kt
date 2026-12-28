@@ -17,9 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.WbSunny
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,7 +27,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,8 +39,6 @@ import java.time.LocalDateTime
 import kotlin.math.PI
 import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.filled.Brightness1
-import androidx.compose.material.icons.outlined.Brightness1
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
@@ -63,9 +57,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.material.icons.outlined.HourglassEmpty
-import androidx.compose.material.icons.outlined.TrendingDown
-import androidx.compose.material.icons.outlined.TrendingUp
 import com.nubo.nubo.domain.astro.DayLength
 import kotlin.math.abs
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -446,7 +437,7 @@ private fun MoonMilestones(nextFullMoon: LocalDateTime?, nextNewMoon: LocalDateT
         MoonMilestone(
             label = stringResource(R.string.next_full_moon),
             moment = nextFullMoon,
-            icon = Icons.Filled.Brightness1,
+            icon = Glyph.FULL_MOON,
             iconTint = Color(0xFFECEFF1),
         )
 
@@ -455,7 +446,7 @@ private fun MoonMilestones(nextFullMoon: LocalDateTime?, nextNewMoon: LocalDateT
         MoonMilestone(
             label = stringResource(R.string.next_new_moon),
             moment = nextNewMoon,
-            icon = Icons.Outlined.Brightness1,
+            icon = Glyph.NEW_MOON,
             iconTint = Color(0xFF78909C),
         )
     }
@@ -478,7 +469,7 @@ private fun DayLengthFacts(dayLength: DayLength) {
                 dayLength.today.toHours(),
                 dayLength.today.toMinutesPart(),
             ),
-            icon = Icons.Outlined.HourglassEmpty,
+            icon = Glyph.HOURGLASS,
             iconTint = Color(0xFFFFC107),
         )
 
@@ -501,9 +492,9 @@ private fun DayLengthFacts(dayLength: DayLength) {
                 else -> pluralStringResource(R.plurals.minutes_more, minutes.toInt(), minutes)
             },
             icon = if (change != null && change.isNegative) {
-                Icons.Outlined.TrendingDown
+                Glyph.TREND_DOWN
             } else {
-                Icons.Outlined.TrendingUp
+                Glyph.TREND_UP
             },
             iconTint = Color(0xFFFFC107).copy(alpha = 0.8f),
         )
@@ -515,7 +506,7 @@ private fun DayLengthFacts(dayLength: DayLength) {
 private fun MoonMilestone(
     label: String,
     moment: LocalDateTime?,
-    icon: ImageVector,
+    icon: Glyph,
     iconTint: Color,
 ) = CardFact(
     label = label,
@@ -532,11 +523,12 @@ private fun MoonMilestone(
 private fun CardFact(
     label: String,
     value: String,
-    icon: ImageVector,
+    icon: Glyph,
     iconTint: Color,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = iconTint, modifier = Modifier.size(10.dp))
+        // Diez dp son pocos para un dibujo con contorno.
+        NuboIcon(icon, null, tint = iconTint, modifier = Modifier.size(10.dp), growth = 1.5f)
         Spacer(Modifier.width(6.dp))
         Column {
             Text(

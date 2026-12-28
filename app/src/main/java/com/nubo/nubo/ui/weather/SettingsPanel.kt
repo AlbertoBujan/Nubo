@@ -1,11 +1,5 @@
 package com.nubo.nubo.ui.weather
 
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.SwitchColors
-import com.nubo.nubo.ui.theme.LocalNuboStyle
-import com.nubo.nubo.ui.components.labelRes
-import com.nubo.nubo.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,39 +12,32 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.Air
-import androidx.compose.material.icons.outlined.FormatSize
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Landscape
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material.icons.outlined.Straighten
-import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material.icons.outlined.Thermostat
-import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nubo.nubo.BuildConfig
+import com.nubo.nubo.R
 import com.nubo.nubo.domain.model.DistanceUnit
 import com.nubo.nubo.domain.model.SpeedUnit
 import com.nubo.nubo.domain.model.TemperatureUnit
 import com.nubo.nubo.domain.model.Units
+import com.nubo.nubo.ui.components.Glyph
+import com.nubo.nubo.ui.components.NuboIcon
 import com.nubo.nubo.ui.components.labelRes
 import com.nubo.nubo.ui.components.nameRes
 import com.nubo.nubo.ui.components.shortRes
+import com.nubo.nubo.ui.theme.LocalNuboStyle
 import com.nubo.nubo.work.BackgroundSchedule
 import kotlin.math.roundToInt
 
@@ -94,8 +81,8 @@ fun SettingsPanel(
             Modifier.padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                Icons.Outlined.FormatSize,
+            NuboIcon(
+                Glyph.TEXT_SIZE,
                 null,
                 tint = Color.White.copy(alpha = 0.6f),
                 modifier = Modifier.size(20.dp),
@@ -143,7 +130,7 @@ fun SettingsPanel(
 
         SectionLabel(stringResource(R.string.appearance))
         SettingsRow(
-            icon = Icons.Outlined.Palette,
+            icon = Glyph.PALETTE,
             label = stringResource(R.string.illustrated_background),
             onClick = { onIllustratedBackgroundChange(!illustratedBackground) },
             subtitle = stringResource(
@@ -164,7 +151,7 @@ fun SettingsPanel(
         // El clásico no tiene paisaje que elegir.
         if (illustratedBackground && landscapeCity != null) {
             SettingsRow(
-                icon = Icons.Outlined.Landscape,
+                icon = Glyph.LANDSCAPE,
                 label = stringResource(R.string.landscape_of, landscapeCity.name),
                 onClick = onChooseLandscape,
                 subtitle = landscapeCity.landscape.let { choice ->
@@ -187,7 +174,7 @@ fun SettingsPanel(
         // cuál está puesta y tocarla cambia a la otra: dos filas de radio por
         // magnitud dirían lo mismo ocupando el doble.
         SettingsRow(
-            icon = Icons.Outlined.Thermostat,
+            icon = Glyph.THERMOMETER,
             label = stringResource(R.string.temperature),
             onClick = {
                 onUnitsChange(units.copy(temperature = units.temperature.next()))
@@ -196,14 +183,14 @@ fun SettingsPanel(
             trailing = { UnitTag(stringResource(units.temperature.shortRes)) },
         )
         SettingsRow(
-            icon = Icons.Outlined.Air,
+            icon = Glyph.WIND,
             label = stringResource(R.string.wind_speed),
             onClick = { onUnitsChange(units.copy(speed = units.speed.next())) },
             subtitle = stringResource(units.speed.nameRes),
             trailing = { UnitTag(stringResource(units.speed.shortRes)) },
         )
         SettingsRow(
-            icon = Icons.Outlined.Straighten,
+            icon = Glyph.RULER,
             label = stringResource(R.string.distance),
             onClick = { onUnitsChange(units.copy(distance = units.distance.next())) },
             subtitle = stringResource(units.distance.nameRes),
@@ -225,13 +212,13 @@ fun SettingsPanel(
 
         BackgroundInterval.entries.forEach { entry ->
             SettingsRow(
-                icon = Icons.Outlined.Sync,
+                icon = Glyph.SYNC,
                 label = stringResource(entry.labelRes),
                 onClick = { onIntervalChange(entry) },
                 trailing = {
                     if (entry == interval) {
-                        Icon(
-                            Icons.Filled.Check,
+                        NuboIcon(
+                            Glyph.CHECK,
                             null,
                             tint = LocalNuboStyle.current.accent,
                             modifier = Modifier.size(20.dp),
@@ -247,7 +234,7 @@ fun SettingsPanel(
 
         SectionLabel(stringResource(R.string.notifications))
         SettingsRow(
-            icon = Icons.Outlined.Warning,
+            icon = Glyph.WARNING,
             label = stringResource(R.string.alert_notifications),
             onClick = { onAlertNotificationsChange(!alertNotifications) },
             subtitle = stringResource(R.string.alert_notifications_hint),
@@ -281,12 +268,12 @@ fun SettingsPanel(
 
         SectionLabel(stringResource(R.string.application))
         SettingsRow(
-            Icons.Outlined.SystemUpdate,
+            Glyph.UPDATE,
             stringResource(R.string.check_updates),
             onCheckUpdates,
         )
         SettingsRow(
-            Icons.Outlined.Info,
+            Glyph.INFO,
             stringResource(R.string.about_nubo),
             onShowAbout,
             subtitle = stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
@@ -328,7 +315,7 @@ private fun SectionLabel(text: String) {
 
 @Composable
 private fun SettingsRow(
-    icon: ImageVector,
+    icon: Glyph,
     label: String,
     onClick: () -> Unit,
     subtitle: String? = null,
@@ -341,7 +328,7 @@ private fun SettingsRow(
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
+        NuboIcon(icon, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(label, color = Color.White.copy(alpha = 0.9f), fontSize = 15.sp)

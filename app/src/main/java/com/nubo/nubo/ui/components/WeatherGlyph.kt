@@ -7,14 +7,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.semantics.Role
@@ -61,7 +58,7 @@ fun SkyIcon(
 }
 
 /** Dibuja los iconos sobre 24×24, con tinta y color plano como el paisaje. */
-private class GlyphPen(private val scope: DrawScope, private val ink: Color) {
+private class GlyphPen(scope: DrawScope, ink: Color) : InkPen(scope, ink) {
 
     fun draw(icon: WeatherIcon) = when (icon) {
         WeatherIcon.SUN -> sun(12f, 12f, 5f)
@@ -95,20 +92,6 @@ private class GlyphPen(private val scope: DrawScope, private val ink: Color) {
             cloud(0f, -2f, DARK)
         }
         WeatherIcon.UNKNOWN -> Unit
-    }
-
-    private fun inked(path: Path, color: Color) {
-        scope.drawPath(path, color)
-        scope.drawPath(
-            path,
-            ink,
-            style = Stroke(INK_WIDTH, cap = StrokeCap.Round, join = StrokeJoin.Round),
-        )
-    }
-
-    private fun line(x1: Float, y1: Float, x2: Float, y2: Float, color: Color, width: Float = 1.9f) {
-        scope.drawLine(ink, Offset(x1, y1), Offset(x2, y2), width + 1.8f, StrokeCap.Round)
-        scope.drawLine(color, Offset(x1, y1), Offset(x2, y2), width, StrokeCap.Round)
     }
 
     private fun sun(x: Float, y: Float, radius: Float) {
@@ -157,31 +140,7 @@ private class GlyphPen(private val scope: DrawScope, private val ink: Color) {
         cloud(0f, -1f, color)
     }
 
-    private fun circle(x: Float, y: Float, radius: Float) =
-        Path().apply { addOval(Rect(Offset(x, y), radius)) }
-
     private companion object {
-        const val INK_WIDTH = 1.5f
-        val SUN = Color(0xFFF6C65B)
-        val MOON = Color(0xFFF3E6BE)
-        val CREAM = Color(0xFFFFF0DC)
-        val GREY = Color(0xFFB9C8D0)
-        val DARK = Color(0xFF8397A6)
-        val RAIN = Color(0xFF7CC4E8)
-
-        /** La silueta de la nube de [NuboWeatherIcons], rellena. */
-        val CLOUD = Path().apply {
-            moveTo(17.92f, 7.02f)
-            cubicTo(17.45f, 4.18f, 14.97f, 2f, 12f, 2f)
-            cubicTo(9.82f, 2f, 7.83f, 3.18f, 6.78f, 5.06f)
-            cubicTo(4.09f, 5.41f, 2f, 7.74f, 2f, 10.5f)
-            cubicTo(2f, 13.53f, 4.47f, 16f, 7.5f, 16f)
-            lineTo(17.5f, 16f)
-            cubicTo(19.98f, 16f, 22f, 13.98f, 22f, 11.5f)
-            cubicTo(22f, 9.16f, 20.21f, 7.23f, 17.92f, 7.02f)
-            close()
-        }
-
         val BOLT = Path().apply {
             moveTo(13f, 13f)
             lineTo(8.5f, 19f)

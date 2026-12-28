@@ -40,17 +40,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.outlined.AcUnit
-import androidx.compose.material.icons.outlined.Air
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.CloudQueue
-import androidx.compose.material.icons.outlined.Thermostat
-import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material.icons.outlined.WaterDrop
-import androidx.compose.material.icons.outlined.Waves
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -65,7 +54,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -333,8 +321,8 @@ private fun MoreAlertsChip(hidden: Int, expanded: Boolean, onClick: () -> Unit) 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (expanded) {
-                Icon(
-                    Icons.Filled.ExpandLess,
+                NuboIcon(
+                    Glyph.COLLAPSE,
                     contentDescription = stringResource(R.string.alerts_show_less),
                     tint = Color.White.copy(alpha = 0.85f),
                     modifier = Modifier.size(18.dp),
@@ -506,14 +494,15 @@ private fun AlertSquare(
             verticalArrangement = Arrangement.Center,
         ) {
             with(shared) {
-                Icon(
-                    iconForType(group.type),
+                NuboIcon(
+                    glyphForType(group.type),
                     contentDescription = stringResource(
                         R.string.alert_badge,
                         stringResource(group.type.labelRes),
                         stringResource(group.level.labelRes),
                     ),
                     tint = color,
+                    fill = color,
                     modifier = Modifier
                         .sharedElement(
                             rememberSharedContentState(iconKey(group)),
@@ -618,10 +607,11 @@ private fun AlertPanel(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 with(shared) {
-                    Icon(
-                        iconForType(group.type),
+                    NuboIcon(
+                        glyphForType(group.type),
                         contentDescription = null,
                         tint = color,
+                        fill = color,
                         modifier = Modifier
                             .sharedElement(
                                 rememberSharedContentState(iconKey(group)),
@@ -742,13 +732,13 @@ private fun AlertDetail(alert: WeatherAlert) {
  * Se comparte con el carrusel horario para que un aviso de viento se vea igual
  * en la tarjeta desplegable y en la hora concreta a la que afecta.
  */
-internal fun iconForType(type: AlertType): ImageVector = when (type) {
-    AlertType.WIND -> Icons.Outlined.Air
-    AlertType.COASTAL -> Icons.Outlined.Waves
-    AlertType.RAIN -> Icons.Outlined.WaterDrop
-    AlertType.SNOW -> Icons.Outlined.AcUnit
-    AlertType.THUNDERSTORM -> Icons.Outlined.Bolt
-    AlertType.TEMPERATURE -> Icons.Outlined.Thermostat
-    AlertType.FOG -> Icons.Outlined.CloudQueue
-    else -> Icons.Outlined.Warning
+internal fun glyphForType(type: AlertType): Glyph = when (type) {
+    AlertType.WIND -> Glyph.WIND
+    AlertType.COASTAL -> Glyph.WAVE
+    AlertType.RAIN -> Glyph.DROP
+    AlertType.SNOW -> Glyph.SNOWFLAKE
+    AlertType.THUNDERSTORM -> Glyph.BOLT
+    AlertType.TEMPERATURE -> Glyph.THERMOMETER
+    AlertType.FOG -> Glyph.FOG
+    else -> Glyph.WARNING
 }

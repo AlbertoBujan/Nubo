@@ -11,7 +11,7 @@ import java.time.LocalDateTime
  *
  * No lleva texto ni icono, solo los dos enums: la capa de dominio no sabe
  * dibujar ni traducir, y quien convierte esto en un icono de color es
- * `DailyView` a través de `iconForType` y `toColor`.
+ * `DailyView` a través de `glyphForType` y `toColor`.
  */
 data class DayAlert(val type: AlertType, val level: AlertLevel)
 

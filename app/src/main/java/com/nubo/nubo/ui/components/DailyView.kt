@@ -19,11 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -101,7 +97,7 @@ fun DailyView(
 
     Column(Modifier.fillMaxWidth()) {
         SectionTitle(
-            icon = Icons.Outlined.CalendarMonth,
+            icon = Glyph.CALENDAR,
             text = stringResource(R.string.next_days),
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
         )
@@ -320,8 +316,8 @@ private fun DailyRow(
                 )
 
                 // Sin flecha, nadie descubre que la fila se abre.
-                Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                NuboIcon(
+                    Glyph.CHEVRON,
                     contentDescription = stringResource(
                         if (expanded) R.string.collapse else R.string.expand,
                     ),
@@ -514,6 +510,7 @@ private fun AlertDots(
     // a avisar de dónde están: sin esto la franja seguiría partida por las
     // alturas de la última vez que estuvo abierta.
     DisposableEffect(Unit) { onDispose(onDotsGone) }
+    val illustrated = LocalNuboStyle.current.illustrated
 
     Column {
         alerts.forEachIndexed { index, aviso ->
@@ -521,15 +518,22 @@ private fun AlertDots(
             Box(
                 modifier = Modifier
                     .size(ALERT_BADGE_SIZE)
-                    .clip(CircleShape)
-                    .background(aviso.level.toColor())
+                    // El dibujado va sin disco: ya lleva el color del nivel, y dos
+                    // contornos de tinta en tan poco sitio lo taparían.
+                    .then(
+                        if (illustrated) {
+                            Modifier
+                        } else {
+                            Modifier.clip(CircleShape).background(aviso.level.toColor())
+                        },
+                    )
                     .onGloballyPositioned {
                         onDotCenter(index, it.positionInRoot().y + it.size.height / 2f)
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = iconForType(aviso.type),
+                NuboIcon(
+                    glyph = glyphForType(aviso.type),
                     // Sin el texto al lado, el icono es lo único que queda, y
                     // el nivel solo se ve en el color: un lector de pantalla
                     // no ve colores, así que los dice los dos.
@@ -539,7 +543,10 @@ private fun AlertDots(
                         stringResource(aviso.level.labelRes),
                     ),
                     tint = ALERT_GLYPH_COLOR,
-                    modifier = Modifier.size(ALERT_GLYPH_SIZE),
+                    fill = aviso.level.toColor(),
+                    modifier = Modifier.size(
+                        if (illustrated) ALERT_BADGE_SIZE else ALERT_GLYPH_SIZE,
+                    ),
                 )
             }
         }

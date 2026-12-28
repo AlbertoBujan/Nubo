@@ -1,8 +1,5 @@
 package com.nubo.nubo.ui.weather
 
-import com.nubo.nubo.ui.components.inkStroke
-import androidx.compose.runtime.CompositionLocalProvider
-import com.nubo.nubo.ui.theme.LocalNuboStyle
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,48 +27,45 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -84,18 +78,20 @@ import com.nubo.nubo.domain.model.CityError
 import com.nubo.nubo.domain.weather.WeatherCode
 import com.nubo.nubo.ui.components.AlertBox
 import com.nubo.nubo.ui.components.DailyView
+import com.nubo.nubo.ui.components.Glyph
 import com.nubo.nubo.ui.components.HourlyView
 import com.nubo.nubo.ui.components.LocalUnits
-import com.nubo.nubo.ui.components.countUpTo
-import java.time.LocalDateTime
-import com.nubo.nubo.ui.components.SunMoonCard
-import com.nubo.nubo.ui.components.describe
-import com.nubo.nubo.ui.components.labelRes
+import com.nubo.nubo.ui.components.NuboIcon
 import com.nubo.nubo.ui.components.SkyIcon
+import com.nubo.nubo.ui.components.SunMoonCard
+import com.nubo.nubo.ui.components.countUpTo
+import com.nubo.nubo.ui.components.describe
+import com.nubo.nubo.ui.components.inkStroke
+import com.nubo.nubo.ui.components.labelRes
+import com.nubo.nubo.ui.theme.LocalNuboStyle
+import java.time.LocalDateTime
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import kotlinx.coroutines.flow.drop
 
 /**
@@ -455,8 +451,8 @@ fun WeatherScreen(
                     // Se dibuja a tamaño dividido por la escala final para que
                     // al aterrizar mida exactamente PIN_SIZE: viaja dentro de
                     // la misma capa que el nombre, así que encoge con él.
-                    Icon(
-                        Icons.Outlined.LocationOn,
+                    NuboIcon(
+                        Glyph.PIN,
                         null,
                         tint = Color.White,
                         modifier = Modifier
@@ -569,8 +565,8 @@ private fun TopBar(
                         .clickable(onClick = onOpenMenu),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        Icons.Filled.Menu,
+                    NuboIcon(
+                        Glyph.MENU,
                         stringResource(R.string.menu),
                         tint = Color.White,
                         modifier = Modifier.size(22.dp),
@@ -602,8 +598,8 @@ private fun TopBar(
                         color = Color.White.copy(alpha = 0.8f),
                     )
                 } else {
-                    Icon(
-                        Icons.Outlined.Schedule,
+                    NuboIcon(
+                        Glyph.CLOCK,
                         null,
                         tint = Color.White.copy(alpha = 0.7f),
                         modifier = Modifier.size(12.dp),
@@ -943,8 +939,8 @@ private fun LoadingState(cityName: String) {
 @Composable
 private fun ErrorState(error: CityError, onRetry: () -> Unit) {
     CenteredMessage {
-        Icon(
-            Icons.Outlined.CloudOff,
+        NuboIcon(
+            Glyph.CLOUD_OFF,
             null,
             tint = Color.White.copy(alpha = 0.55f),
             modifier = Modifier.size(64.dp),
@@ -964,8 +960,8 @@ private fun ErrorState(error: CityError, onRetry: () -> Unit) {
 @Composable
 private fun NoDataState(cityName: String, onRetry: () -> Unit) {
     CenteredMessage {
-        Icon(
-            Icons.Outlined.CloudOff,
+        NuboIcon(
+            Glyph.CLOUD_OFF,
             null,
             tint = Color.White.copy(alpha = 0.55f),
             modifier = Modifier.size(64.dp),
