@@ -1,0 +1,77 @@
+README.md
+  s_03bb52866f06ff::t_7ffc75cdad3cb9 7,25,83
+app/src/main/java/com/nubo/nubo/data/notification/AlertNotifier.kt
+  s_eb3083ed67bb26::t_2e8e40441c3c45 53
+app/src/main/java/com/nubo/nubo/data/remote/AlertService.kt
+  s_eb3083ed67bb26::t_953d6b5ba6ce3f 223,226,235
+app/src/main/java/com/nubo/nubo/data/remote/MeteoAlarmService.kt
+  s_03bb52866f06ff::t_02ebea389fefc4 1-380
+app/src/main/java/com/nubo/nubo/data/remote/MeteoAlarmZones.kt
+  s_eb3083ed67bb26::t_aacd98b496d654 1-98
+app/src/main/java/com/nubo/nubo/data/repository/Repositories.kt
+  s_eb3083ed67bb26::t_a5a927078d724c 8,19,208,218-221,230,234,239-240,244-254
+app/src/main/java/com/nubo/nubo/di/ServiceLocator.kt
+  s_eb3083ed67bb26::t_2ef0b5f2ee8029 12-13,67-77,97
+app/src/main/java/com/nubo/nubo/domain/geo/Outline.kt
+  s_eb3083ed67bb26::t_116342b22b0ff4 1-68
+app/src/main/java/com/nubo/nubo/domain/model/AlertCoverage.kt
+  s_eb3083ed67bb26::t_57bd0a58b4c0ba 1-19
+app/src/main/java/com/nubo/nubo/domain/model/AlertType.kt
+  s_eb3083ed67bb26::t_8c47517e15317f 11-13,26-27
+app/src/main/java/com/nubo/nubo/domain/model/SavedLocation.kt
+  s_eb3083ed67bb26::t_e46d338c7c5e64 21
+app/src/main/java/com/nubo/nubo/domain/model/WeatherAlert.kt
+  s_eb3083ed67bb26::t_576129e3034a98 26,28,42-46,48-49,85,99-101
+app/src/main/java/com/nubo/nubo/domain/weather/AlertGroups.kt
+  s_eb3083ed67bb26::t_3a25b6bbf5f19f 50
+app/src/main/java/com/nubo/nubo/domain/weather/AlertNotifications.kt
+  s_03bb52866f06ff::t_5f08a51bce26b9 28-47,49-62,78
+app/src/main/java/com/nubo/nubo/domain/weather/DayAlerts.kt
+  s_eb3083ed67bb26::t_640cfab0aa232e 58
+app/src/main/java/com/nubo/nubo/ui/components/WeatherLabels.kt
+  s_eb3083ed67bb26::t_758cbe05838f97 150-151
+app/src/main/java/com/nubo/nubo/work/AlertsWorker.kt
+  s_eb3083ed67bb26::t_2840f536aa8c13 13,20,38-40,51-57,59,66
+app/src/main/res/values-es/strings.xml
+  s_eb3083ed67bb26::t_3e5522ab0fa857 90-91,168,172,182
+app/src/main/res/values/strings.xml
+  s_eb3083ed67bb26::t_16b98f1e5ff275 100-101,178,182,193
+app/src/test/java/com/nubo/nubo/data/remote/MeteoAlarmServiceTest.kt
+  s_03bb52866f06ff::t_48cc240962ae31 1-319
+app/src/test/java/com/nubo/nubo/data/repository/AlertRepositoryTest.kt
+  s_03bb52866f06ff::t_cd338831dcf23c 5-7,41-49,63,100-130
+app/src/test/java/com/nubo/nubo/data/repository/RefreshLimitsTest.kt
+  s_03bb52866f06ff::t_77adbecb1de8dd 10-11,104-109
+app/src/test/java/com/nubo/nubo/domain/model/ModelsTest.kt
+  s_03bb52866f06ff::t_dc344a456bf171 126-128
+app/src/test/java/com/nubo/nubo/domain/weather/AlertNotificationsTest.kt
+  s_03bb52866f06ff::t_b1744a1dc026c6 3,40-59
+app/src/test/java/com/nubo/nubo/work/BackgroundWorkersTest.kt
+  s_03bb52866f06ff::t_37aa3dacbffaeb 134-148
+tools/meteoalarm-zones.py
+  s_eb3083ed67bb26::t_ab5f8d728464e4 1-122
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0009ba4a559e1e7482fe53d16a0e85658dba9d56",
+  "prompts": {},
+  "sessions": {
+    "s_03bb52866f06ff": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1cd6eafb-b910-4003-8eba-3bde0d6475e1",
+        "model": "unknown"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    },
+    "s_eb3083ed67bb26": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a138d84c-d7be-4102-923f-83aa74325387",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
