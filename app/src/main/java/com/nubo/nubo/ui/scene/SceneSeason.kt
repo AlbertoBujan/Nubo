@@ -1,28 +1,17 @@
 package com.nubo.nubo.ui.scene
 
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import com.nubo.nubo.domain.landscape.Settlement
-import com.nubo.nubo.domain.landscape.Terrain
 import com.nubo.nubo.domain.weather.SunPhase
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
-
-/** Gente, coches y playa: lo que cambia con la hora. */
-internal fun ScenePen.drawStreetLife(elapsed: Float) {
-    if (life.beach) drawParasols()
-    if (life.people && spec.landscape.settlement != Settlement.WILD) drawPeople(elapsed)
-    if (hasRoad) drawCars(elapsed)
-}
 
 // ── Estaciones ──────────────────────────────────────────────────────────────
 
@@ -37,7 +26,7 @@ internal fun ScenePen.drawGroundcover() {
     val random = Random(33)
     repeat(26) { index ->
         val x = random.nextFloat() * width
-        val center = Offset(x, groundAt(x) + ((if (hasRoad) 12f else 2f) + random.nextFloat() * 7f) * dp)
+        val center = Offset(x, groundAt(x) + (2f + random.nextFloat() * 7f) * dp)
         val color = light.tint(colors[index % colors.size])
         if (life.season == Season.SPRING) {
             scope.drawCircle(color, 1.7f * dp, center)
@@ -71,76 +60,9 @@ internal fun ScenePen.drawBlossom(base: Offset, height: Float) {
     }
 }
 
-// ── Calle ───────────────────────────────────────────────────────────────────
+// ── Playa ───────────────────────────────────────────────────────────────────
 
-private val ScenePen.hasRoad
-    get() = when (spec.landscape.settlement) {
-        Settlement.METROPOLIS, Settlement.CITY, Settlement.TOWN -> true
-        else -> false
-    }
-
-/** Carretera al pie de los edificios. */
-internal fun ScenePen.drawRoad() {
-    if (!hasRoad) return
-    val road = ridge(ground.map { it + ROAD_DP })
-    scope.drawPath(road, light.ink, style = Stroke(8f * dp))
-    scope.drawPath(road, light.tint(ASPHALT), style = Stroke(5.6f * dp))
-}
-
-private fun ScenePen.drawCars(elapsed: Float) {
-    repeat(life.traffic) { index ->
-        val toRight = index % 2 == 0
-        val passes = 22 + index * 5
-        val travel = (index * 0.37f + elapsed / SCENE_CYCLE_SECONDS * passes).mod(1f)
-        val along = travel * 1.3f - 0.15f
-        val x = (if (toRight) along else 1f - along) * width
-        val base = Offset(x, groundAt(x) + (ROAD_DP + 1.6f) * dp)
-        val front = if (toRight) 1f else -1f
-
-        if (light.lampsOn) {
-            val lamp = base + Offset(front * 7.5f * dp, -3f * dp)
-            scope.drawPath(
-                poly(lamp, 0f, -1f, front * 24f, -5f, front * 24f, 4f, 0f, 1f),
-                Brush.horizontalGradient(
-                    listOf(LAMP.copy(alpha = 0.55f), Color.Transparent),
-                    startX = lamp.x, endX = lamp.x + front * 24f * dp,
-                ),
-            )
-        }
-        shape(poly(base, -4.5f, -5f, -2.6f, -8.6f, 3f, -8.6f, 5f, -5f), if (light.lampsOn) LAMP else CREAM)
-        scope.drawRoundRect(light.ink, base + Offset(-8.6f * dp, -6.2f * dp), Size(17.2f * dp, 6f * dp), CornerRadius(2.4f * dp))
-        scope.drawRoundRect(light.tint(CARS[index % CARS.size]), base + Offset(-7.4f * dp, -5f * dp), Size(14.8f * dp, 3.8f * dp), CornerRadius(1.6f * dp))
-        for (wheel in listOf(-4.4f, 4.4f)) scope.drawCircle(light.ink, 1.9f * dp, base + Offset(wheel * dp, -0.3f * dp))
-        if (light.lampsOn) {
-            scope.drawCircle(TAIL_LIGHT, 1.1f * dp, base + Offset(-front * 7.4f * dp, -3.2f * dp))
-        }
-    }
-}
-
-/** Paseantes, con paraguas si llueve. */
-private fun ScenePen.drawPeople(elapsed: Float) {
-    val wet = spec.weather.fall != null && !spec.weather.isSnow
-    for ((index, walker) in WALKERS.withIndex()) {
-        val end = walker.to
-        if (!fits(end + 5f)) continue
-        // Van y vuelven: una onda en triángulo, con vueltas enteras por ciclo.
-        val t = (elapsed / SCENE_CYCLE_SECONDS * walker.trips + index * 0.3f).mod(1f)
-        val reach = walker.from + (end - walker.from) * (1f - abs(2f * t - 1f))
-        val x = if (walker.left) reach * dp else width - reach * dp
-        val step = sin(cycleAngle(elapsed, 900) + index)
-        val base = Offset(x, groundAt(x) + (if (hasRoad) 3f else 9.5f) * dp)
-        val foot = 1.5f * step
-        scope.drawLine(light.ink, base + Offset(0f, -4f * dp), base + Offset(foot * dp, 0f), 1.4f * dp, StrokeCap.Round)
-        scope.drawLine(light.ink, base + Offset(0f, -4f * dp), base + Offset(-foot * dp, 0f), 1.4f * dp, StrokeCap.Round)
-        scope.drawLine(light.ink, base + Offset(0f, -8.4f * dp), base + Offset(0f, -4f * dp), 4.4f * dp, StrokeCap.Round)
-        scope.drawLine(light.tint(walker.coat), base + Offset(0f, -8.2f * dp), base + Offset(0f, -4.2f * dp), 2.8f * dp, StrokeCap.Round)
-        scope.drawCircle(light.ink, 2.4f * dp, base + Offset(0f, -12f * dp))
-        scope.drawCircle(light.tint(SKIN), 1.6f * dp, base + Offset(0f, -12f * dp))
-        if (wet) drawUmbrella(base + Offset(0f, -14.5f * dp), 6.5f, walker.umbrella, pole = 6f)
-    }
-}
-
-/** Media cúpula con gajos: vale de paraguas y de sombrilla. */
+/** Media cúpula con gajos. */
 private fun ScenePen.drawUmbrella(top: Offset, radius: Float, color: Color, pole: Float) {
     scope.drawLine(light.ink, top, top + Offset(0f, pole * dp), 1.1f * dp, StrokeCap.Round)
     val dome = Path().apply {
@@ -159,7 +81,9 @@ private fun ScenePen.drawUmbrella(top: Offset, radius: Float, color: Color, pole
     scope.drawPath(dome, light.ink, style = Stroke(1.2f * dp))
 }
 
-private fun ScenePen.drawParasols() {
+/** Sombrillas y toallas, los días de playa. */
+internal fun ScenePen.drawParasols() {
+    if (!life.beach) return
     // En móviles estrechos se arriman a la orilla, y las que se montarían no salen.
     val spots = listOf(true to 126f, false to 134f, false to 118f)
     val used = mutableListOf<Pair<Boolean, Float>>()
@@ -244,35 +168,12 @@ internal fun ScenePen.drawFireworks(elapsed: Float) {
 
 // ── Paleta y medidas ────────────────────────────────────────────────────────
 
-/** Trayecto de un paseante, en dp desde su borde. */
-private class Walker(
-    val left: Boolean,
-    val from: Float,
-    val to: Float,
-    val trips: Int,
-    val coat: Color,
-    val umbrella: Color,
-)
-
-private val WALKERS = listOf(
-    Walker(true, 10f, 84f, 11, Color(0xFFD9604F), Color(0xFFF0BE72)),
-    Walker(false, 30f, 108f, 9, Color(0xFF4FA3A0), Color(0xFFE8776A)),
-    Walker(true, 48f, 116f, 8, Color(0xFFF0C267), Color(0xFF7C8FC0)),
-)
-
-/** A cuántos dp por debajo del borde del prado va el centro de la carretera. */
-private const val ROAD_DP = 6.5f
-
 /** El ciclo del reloj es múltiplo, para que no corten un estallido al reiniciarse. */
 private const val BURST_SECONDS = 2.5f
 
 /** Radio de una sombrilla. */
 private const val PARASOL_DP = 8f
 
-private val ASPHALT = Color(0xFF6C7488)
-private val SKIN = Color(0xFFE8B48E)
-private val TAIL_LIGHT = Color(0xFFFF6B5E)
-private val CARS = listOf(Color(0xFFE8776A), Color(0xFF6FB3D0), Color(0xFFF0C267))
 private val FLOWERS = listOf(Color(0xFFF2A0B5), Color(0xFFFFE08A), Color(0xFFF7F1E4), Color(0xFFB79BDD))
 private val FALLEN = listOf(Color(0xFFD9833F), Color(0xFFB9572F), Color(0xFFE8B355))
 private val PARASOLS = listOf(Color(0xFFE8776A), Color(0xFF6FB3D0), Color(0xFFF0C267))

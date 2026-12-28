@@ -46,8 +46,6 @@ internal fun ScenePen.drawBuildings() {
             if (fits(99f)) drawTent(ground(false, 82f))
         }
     }
-    // Por delante de los edificios: tapa sus bajos y hace de acera.
-    drawRoad()
 }
 
 /** Lo que se mece, humea o flota; se repinta con el reloj. */

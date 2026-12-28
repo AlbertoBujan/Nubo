@@ -151,7 +151,7 @@ data class CityWeather(
     /** Lo que decide el dibujo del fondo. */
     val scene: SceneSpec get() = sceneFor(landscape.shown)
 
-    /** La escena con otro paisaje: qué gente, humo o playa hay depende de él. */
+    /** La escena con otro paisaje: qué luces, humo o playa hay depende de él. */
     fun sceneFor(place: Landscape): SceneSpec {
             val phase = sunPhase
             val weather = SceneWeather.fromSkyCode(skyCode)

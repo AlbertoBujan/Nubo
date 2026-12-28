@@ -154,7 +154,7 @@ private fun SceneLayers(
             Canvas(full.graphicsLayer()) {
                 with(ScenePen(this, light, size.width, size.height, topInset, text, slant, sky)) {
                     drawForeground(slow.floatValue)
-                    drawStreetLife(slow.floatValue)
+                    drawParasols()
                     drawHeatShimmer(slow.floatValue)
                     drawFrostSparkles(slow.floatValue)
                     if (spec.weather.isFog) drawFog(slow.floatValue)
@@ -209,7 +209,7 @@ fun LandscapeThumbnail(spec: SceneSpec, modifier: Modifier = Modifier) {
                     drawTerrain()
                     drawBuildings()
                     drawForeground(THUMBNAIL_MOMENT)
-                    drawStreetLife(THUMBNAIL_MOMENT)
+                    drawParasols()
                     if (spec.weather.isFog) drawFog(THUMBNAIL_MOMENT)
                 }
             }

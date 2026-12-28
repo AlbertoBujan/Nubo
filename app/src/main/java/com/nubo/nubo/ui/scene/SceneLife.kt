@@ -42,7 +42,7 @@ internal fun isNewYear(now: LocalDateTime): Boolean =
 private const val FIREWORKS_MINUTES = 20
 
 /**
- * Lo que hace la gente del sitio a esa hora.
+ * Lo que cambia en el sitio con la hora y la fecha.
  *
  * Va por escalones y no de forma continua: cada cambio funde un dibujo con otro,
  * y con un valor nuevo por minuto se estaría fundiendo siempre.
@@ -52,9 +52,6 @@ data class SceneLife(
     val lights: Int = 70,
     /** Humo de las chimeneas, de 0 a 3. */
     val smoke: Int = 0,
-    val people: Boolean = false,
-    /** Coches a la vez, de 0 a 3. */
-    val traffic: Int = 0,
     /** Sombrillas en la playa. */
     val beach: Boolean = false,
     /** Barcos de pesca faenando de madrugada. */
@@ -74,7 +71,6 @@ data class SceneLife(
         ): SceneLife {
             val hour = now.hour + now.minute / 60f
             val place = landscape.settlement
-            val inhabited = place != Settlement.WILD
             val coast = landscape.terrain == Terrain.COAST
             val dark = needsLamps(phase, weather)
             return SceneLife(
@@ -84,10 +80,6 @@ data class SceneLife(
                 } else {
                     0
                 },
-                // Con tormenta o nevada fuerte no hay nadie fuera.
-                people = inhabited && hour in 8f..23f &&
-                    !weather.isStorm && weather != SceneWeather.HEAVY_SNOW,
-                traffic = trafficAt(hour, place),
                 beach = coast && phase == SunPhase.DAY && (temperature ?: 0) >= BEACH_DEGREES &&
                     (weather == SceneWeather.CLEAR || weather == SceneWeather.PARTLY),
                 fishing = coast && dark && hour in 4f..9f && !weather.isStorm,
@@ -133,20 +125,6 @@ internal fun smokeAt(hour: Float, temperature: Int?): Int {
     if (hour < 6f) return (cold - 1).coerceAtLeast(0)
     val cooking = hour in 13f..15.5f || hour in 20f..22f
     return if (cooking) maxOf(cold, 2) else cold
-}
-
-internal fun trafficAt(hour: Float, place: Settlement): Int {
-    val most = when (place) {
-        Settlement.METROPOLIS -> 3
-        Settlement.CITY -> 2
-        Settlement.TOWN -> 1
-        else -> return 0
-    }
-    return when {
-        hour < 1f || hour >= 23f -> (most - 1).coerceAtLeast(0)
-        hour < 6f -> if (most == 3) 1 else 0
-        else -> most
-    }
 }
 
 // ── Sol y luna ──────────────────────────────────────────────────────────────

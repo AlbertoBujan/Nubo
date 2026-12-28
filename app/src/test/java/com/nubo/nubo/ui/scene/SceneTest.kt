@@ -121,7 +121,7 @@ class SceneContrastTest {
     )
 
     private val busy = SceneLife(
-        lights = 82, smoke = 3, people = true, traffic = 3, beach = true, fishing = true,
+        lights = 82, smoke = 3, beach = true, fishing = true,
     )
 
     /** Cada tiempo, más lo que el aire y el viento añaden a un cielo abierto. */
@@ -214,7 +214,7 @@ class SceneContrastTest {
                 drawTerrain()
                 drawBuildings()
                 drawForeground(elapsed)
-                drawStreetLife(elapsed)
+                drawParasols()
                 drawHeatShimmer(elapsed)
                 drawFrostSparkles(elapsed)
                 if (spec.weather.isFog) drawFog(elapsed)

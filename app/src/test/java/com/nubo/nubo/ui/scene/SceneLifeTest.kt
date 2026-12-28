@@ -77,15 +77,6 @@ class SceneLifeTest {
         assertTrue(at("2027-01-01T00:00") && at("2027-01-01T00:19"))
         assertFalse(at("2026-12-31T23:59") || at("2027-01-01T00:20") || at("2027-01-01T12:05"))
     }
-
-    @Test
-    fun `sin gente donde no vive nadie ni en plena tormenta`() {
-        assertTrue(life("2026-12-28T12:00").people)
-        assertFalse(life("2026-12-28T12:00", Settlement.WILD).people)
-        assertFalse(life("2026-12-28T03:00").people)
-        assertFalse(life("2026-12-28T12:00", weather = SceneWeather.THUNDER).people)
-        assertEquals(0, life("2026-12-28T12:00").traffic)
-    }
 }
 
 class SkyPositionTest {

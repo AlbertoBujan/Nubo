@@ -4,44 +4,65 @@
 
 # Nubo ⛅
 
-Nubo es una aplicación meteorológica minimalista y moderna para Android, escrita en **Kotlin con Jetpack Compose**. La predicción la proporciona [Open-Meteo](https://open-meteo.com/) y los avisos meteorológicos la [AEMET](https://opendata.aemet.es/).
-
-## Un paisaje para cada sitio 🏔️🌊
-
-El fondo es una ilustración que cambia con el lugar, la hora y el tiempo que hace allí. Estas capturas son de ciudades reales, tomadas el mismo día con pocos minutos de diferencia:
+Nubo es una aplicación del tiempo para Android, sin cuenta, sin publicidad y sin analítica. Enseña la previsión de cualquier lugar del mundo, con datos de [Open-Meteo](https://open-meteo.com/), y los avisos oficiales de la [AEMET](https://opendata.aemet.es/) en España. Está escrita en **Kotlin con Jetpack Compose**.
 
 <table>
   <tr>
-    <td align="center"><img src="assets/capturas/costa-sol.webp" width="200" alt="Valparaíso, ciudad de costa con sol"/><br/>Costa, de día</td>
-    <td align="center"><img src="assets/capturas/costa-amanecer.webp" width="200" alt="Tokio, ciudad de costa al amanecer"/><br/>Costa, al amanecer</td>
-    <td align="center"><img src="assets/capturas/montana-dia.webp" width="200" alt="Banff, pueblo de montaña de día"/><br/>Montaña, de día</td>
-    <td align="center"><img src="assets/capturas/montana-noche.webp" width="200" alt="Zermatt, pueblo de montaña de noche con la luna"/><br/>Montaña, de noche</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="assets/capturas/lluvia.webp" width="200" alt="Quito con lluvia"/><br/>Lluvia</td>
-    <td align="center"><img src="assets/capturas/llovizna.webp" width="200" alt="Cuzco con llovizna y arcoíris"/><br/>Llovizna</td>
-    <td align="center"><img src="assets/capturas/nieve.webp" width="200" alt="Juneau con nieve"/><br/>Nieve</td>
-    <td align="center"><img src="assets/capturas/niebla.webp" width="200" alt="Anchorage con niebla"/><br/>Niebla</td>
+    <td align="center"><img src="assets/capturas/costa-sol.webp" width="200" alt="Previsión de Valparaíso, despejado, con la gráfica por horas y los próximos días"/></td>
+    <td align="center"><img src="assets/capturas/lluvia.webp" width="200" alt="Previsión de Quito con chubascos y su probabilidad por horas y por días"/></td>
+    <td align="center"><img src="assets/capturas/montana-noche.webp" width="200" alt="Previsión de Zermatt de noche, bajo cero"/></td>
+    <td align="center"><img src="assets/capturas/nieve.webp" width="200" alt="Previsión de Juneau con nieve"/></td>
   </tr>
 </table>
 
-- **Quince paisajes:** costa, montaña o interior, con metrópolis, ciudad, ciudad pequeña, pueblo o lugar aislado. Nubo elige el que le toca a cada sitio.
-- **La hora de allí:** amanecer, día, atardecer y noche, con el sol y la luna donde les toca y su fase.
-- **La vida de allí:** ventanas que se van apagando de madrugada, chimeneas que humean a la hora de comer o con frío, coches, paseantes con paraguas y las cuatro estaciones.
-- **El tiempo de allí:** varias intensidades de lluvia y de nieve, niebla, tormenta, granizo, hielo, viento fuerte, calima, calor y escarcha.
+## Qué ofrece ✨
 
-<p align="center">
-  <img src="assets/capturas/selector.webp" width="240" alt="Selector de paisaje con sus opciones"/>
-</p>
+### Previsión
+- **Próximas 24 horas:** estado del cielo, probabilidad de precipitación y viento con su dirección, sobre una gráfica de temperatura y punto de rocío.
+- **Siete días:** mínimas y máximas en una barra que permite compararlos de un vistazo. Al desplegar un día salen la sensación térmica, la humedad, el índice UV y la calidad del aire.
+- **Sol y luna:** salida y puesta, duración del día y su diferencia con ayer, fase lunar y próximas lunas llena y nueva. Se calculan en el teléfono, sin red.
 
-¿No te cuadra el paisaje? En **Ajustes → Aspecto** puedes elegir otro para cada ciudad o volver al fondo clásico, un degradado del cielo.
+### Avisos de la AEMET
+- Los avisos vigentes de tu zona, con su nivel y su vigencia: viento, costeros, lluvia, nieve, tormentas, temperaturas, niebla y más.
+- Señalados también en las horas y los días a los que afectan.
+- **Notificaciones** opcionales cuando se emite un aviso nuevo para alguna de tus ciudades.
 
-## Características ✨
-- **Multilocalización:** Guarda y desliza entre tus ciudades favoritas de todo el mundo para ver el tiempo al instante.
-- **Predicción a corto y largo plazo:** El tiempo actual, su evolución por horas con gráfico de temperatura y punto de rocío, y el pronóstico de los próximos días.
-- **Avisos de AEMET:** Los avisos vigentes de tu zona, en España, con su nivel, zona y vigencia, señalados también en las horas y los días a los que afectan.
-- **Ciclo solar y lunar:** Orto y ocaso del sol y de la luna, con la fase lunar del día.
-- **Actualizaciones in-app:** Nubo descarga e instala las nuevas versiones directamente desde GitHub Releases.
+### Tus ciudades
+- Búsqueda en todo el mundo o por tu ubicación actual.
+- Desliza para pasar de una a otra. En el menú se reordenan y se eliminan.
+- Cada una va en su hora local.
+
+### A tu manera
+- **Unidades:** °C o °F, km/h o mph, kilómetros o millas.
+- **Tamaño de la interfaz** en cuatro pasos, para leerla con comodidad.
+- **Actualización en segundo plano** cada 6, 12 o 24 horas, o desactivada.
+- En español y en inglés.
+
+### Un paisaje para cada sitio
+El fondo es una ilustración que acompaña a la previsión: costa, montaña o interior, de la metrópolis al lugar aislado, con la hora, la estación y el tiempo que hace allí. En **Ajustes → Aspecto** puedes elegir otro paisaje para cada ciudad o volver al fondo clásico, un degradado del cielo.
+
+<details>
+<summary>Ver más paisajes</summary>
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/capturas/costa-amanecer.webp" width="160" alt="Tokio, ciudad de costa al amanecer"/><br/>Amanecer</td>
+    <td align="center"><img src="assets/capturas/montana-dia.webp" width="160" alt="Banff, pueblo de montaña de día"/><br/>Montaña</td>
+    <td align="center"><img src="assets/capturas/llovizna.webp" width="160" alt="Cuzco con llovizna y arcoíris"/><br/>Llovizna</td>
+    <td align="center"><img src="assets/capturas/niebla.webp" width="160" alt="Anchorage con niebla"/><br/>Niebla</td>
+    <td align="center"><img src="assets/capturas/selector.webp" width="160" alt="Selector de paisaje con sus opciones"/><br/>Selector</td>
+  </tr>
+</table>
+
+</details>
+
+## Instalación 📲
+
+Nubo se distribuye fuera de Google Play. Descarga el APK de la [última versión](https://github.com/AlbertoBujan/Nubo/releases/latest) e instálalo; hace falta Android 7.0 o posterior. A partir de ahí, la propia app avisa de las versiones nuevas y las instala.
+
+## Privacidad 🔒
+
+Tus ciudades se guardan en el teléfono. Solo salen de él sus coordenadas, su nombre y lo que escribes en el buscador, hacia los servicios que dan los datos.
 
 ## Desarrollo 🛠️
 
@@ -57,6 +78,7 @@ Para publicar una versión: sube `versionName` y `versionCode` en `app/build.gra
 
 ## Créditos 🏆
 - Predicción meteorológica de [Open-Meteo](https://open-meteo.com/).
+- Nombre de la ubicación actual de [BigDataCloud](https://www.bigdatacloud.com/).
 - Avisos del servicio público de la [AEMET (Agencia Estatal de Meteorología)](https://opendata.aemet.es/).
 - El estilo de los paisajes se inspira en el videojuego [Cairn](https://www.thegamebakers.com/).
 - Animación Lottie (Loading Sun) creada originalmente por [Michelle Hardi](https://lottiefiles.com/hardi).
