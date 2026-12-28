@@ -1,0 +1,19 @@
+README.md
+  s_eb3083ed67bb26::t_4b4549a156aa7e 12-14,49-50,52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "07952e512f09e211a606d53d3aa63c6f65447188",
+  "prompts": {},
+  "sessions": {
+    "s_eb3083ed67bb26": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a138d84c-d7be-4102-923f-83aa74325387",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
