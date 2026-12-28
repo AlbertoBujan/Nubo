@@ -75,7 +75,7 @@ data class SceneLife(
             val dark = needsLamps(phase, weather)
             return SceneLife(
                 lights = if (dark) lightsAt(hour, place) else 0,
-                smoke = if (place == Settlement.VILLAGE || place == Settlement.TOWN) {
+                smoke = if (place in Settlement.SMALL_HAMLET..Settlement.TOWN) {
                     smokeAt(hour, temperature)
                 } else {
                     0

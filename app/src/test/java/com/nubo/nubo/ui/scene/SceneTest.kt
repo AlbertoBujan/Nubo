@@ -158,6 +158,39 @@ class SceneContrastTest {
     }
 
     @Test
+    fun `a las once ninguna poblacion se queda a oscuras`() {
+        for ((widthDp, textScale) in listOf(411 to 1f, 360 to 1f, 248 to 1f, 248 to 1.3f)) for (terrain in Terrain.entries)
+            for (settlement in Settlement.entries - Settlement.WILD) for (hour in listOf(23f, 23.9f)) {
+                fun at(lights: Int) = render(
+                    SceneSpec(Landscape(terrain, settlement), SunPhase.NIGHT, life = SceneLife(lights = lights)), widthDp, textScale,
+                )
+                // Una ventana entera mide unos 10 píxeles a esta escala.
+                val lit = changed(at(lightsAt(hour, settlement)), at(0))
+                assertTrue("$settlement, $terrain, $widthDp dp, letra $textScale, $hour h: $lit", lit >= 8)
+            }
+    }
+
+    @Test
+    fun `cada poblacion ocupa mas que la anterior`() {
+        val sizes = Settlement.entries - Settlement.WILD
+        for (terrain in Terrain.entries) {
+            val built = sizes.map { size ->
+                val spec = SceneSpec(Landscape(terrain, size))
+                changed(render(spec, 411, 1f), render(spec, 411, 1f, buildings = false))
+            }
+            built.zipWithNext { smaller, bigger -> assertTrue("$terrain: $built", bigger > smaller * 1.05) }
+        }
+    }
+
+    /** Cuántos píxeles cambian de un dibujo a otro. */
+    private fun changed(a: Bitmap, b: Bitmap): Int {
+        fun pixels(image: Bitmap) =
+            IntArray(image.width * image.height).also { image.getPixels(it, 0, image.width, 0, 0, image.width, image.height) }
+        val other = pixels(b)
+        return pixels(a).withIndex().count { (i, pixel) -> pixel != other[i] }
+    }
+
+    @Test
     fun `el sol no estorba al texto en ningun momento del dia`() {
         val spec = SceneSpec(Landscape(Terrain.COAST, Settlement.TOWN))
         for (percent in 0..100 step 2) {
@@ -204,6 +237,7 @@ class SceneContrastTest {
         textScale: Float,
         sky: SkyPosition = SkyPosition(),
         elapsed: Float = 2f,
+        buildings: Boolean = true,
     ): Bitmap {
         val bitmap = Bitmap.createBitmap((widthDp * SCALE).toInt(), (320 * SCALE).toInt(), Bitmap.Config.ARGB_8888)
         val size = Size(bitmap.width.toFloat(), bitmap.height.toFloat())
@@ -212,7 +246,7 @@ class SceneContrastTest {
                 drawSkyGradient()
                 drawSky(elapsed)
                 drawTerrain()
-                drawBuildings()
+                if (buildings) drawBuildings()
                 drawForeground(elapsed)
                 drawParasols()
                 drawHeatShimmer(elapsed)

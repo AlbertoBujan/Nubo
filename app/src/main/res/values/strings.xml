@@ -258,9 +258,15 @@
     <string name="terrain_coast">Coast</string>
     <string name="terrain_mountain">Mountain</string>
     <string name="terrain_inland">Inland</string>
-    <string name="settlement_metropolis">Metropolis</string>
+    <string name="settlement_small_hamlet">Small hamlet</string>
+    <string name="settlement_medium_hamlet">Medium hamlet</string>
+    <string name="settlement_large_hamlet">Large hamlet</string>
+    <string name="settlement_village">Small village</string>
+    <string name="settlement_medium_village">Medium village</string>
+    <string name="settlement_large_village">Large village</string>
     <string name="settlement_town">Small city</string>
-    <string name="settlement_city">City</string>
-    <string name="settlement_village">Village</string>
+    <string name="settlement_medium_city">Medium city</string>
+    <string name="settlement_city">Large city</string>
+    <string name="settlement_metropolis">Megalopolis</string>
     <string name="settlement_wild">Remote</string>
 </resources>

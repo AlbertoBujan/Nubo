@@ -57,8 +57,10 @@ class SceneLifeTest {
         assertTrue(smokeAt(21f, null) > 0)
         assertTrue(smokeAt(17f, 8) < smokeAt(17f, 3) && smokeAt(17f, 3) < smokeAt(17f, -2))
         assertTrue(smokeAt(4f, -2) < smokeAt(17f, -2))
-        // Solo hay chimeneas en pueblos y ciudades pequeñas.
-        assertEquals(0, life("2026-12-28T14:00", Settlement.METROPOLIS, temperature = -5).smoke)
+        // Hay chimeneas hasta la ciudad pequeña.
+        val smoky = Settlement.entries.filter { life("2026-12-28T14:00", it, temperature = -5).smoke > 0 }
+        assertEquals(Settlement.entries.subList(1, 8), smoky)
+        assertEquals(Settlement.TOWN, smoky.last())
     }
 
     @Test
