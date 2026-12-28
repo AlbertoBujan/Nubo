@@ -1,0 +1,45 @@
+app/src/main/java/com/nubo/nubo/domain/weather/DayAlerts.kt
+  s_eb3083ed67bb26::t_d349abd0afe29f 14
+app/src/main/java/com/nubo/nubo/ui/components/AlertBox.kt
+  s_eb3083ed67bb26::t_0e5d01f579f9e6 324-325,497-498,505,610-611,614,735-743
+app/src/main/java/com/nubo/nubo/ui/components/DailyView.kt
+  s_eb3083ed67bb26::t_5f1288aa9fe11b 100,319-320,513,521-529,535-536,546-549
+app/src/main/java/com/nubo/nubo/ui/components/HourlyView.kt
+  s_eb3083ed67bb26::t_a3e32f0235293b 53,197,623,626,633,1045,1077-1079,1086,1091-1096
+app/src/main/java/com/nubo/nubo/ui/components/InkPen.kt
+  s_eb3083ed67bb26::t_caba2c7c6fb4b0 1-62
+app/src/main/java/com/nubo/nubo/ui/components/MoonPhaseIcon.kt
+  s_eb3083ed67bb26::t_e572ed8bf87fee 9-10,48,52-53,59-64,67-69,71-74,76-77,111-112
+app/src/main/java/com/nubo/nubo/ui/components/NuboIcon.kt
+  s_eb3083ed67bb26::t_f44f7783f7c168 1-436
+app/src/main/java/com/nubo/nubo/ui/components/SunMoonCard.kt
+  s_eb3083ed67bb26::t_7adfb47e3aed98 440,449,472,495,497,509,526,530-531
+app/src/main/java/com/nubo/nubo/ui/components/WeatherGlyph.kt
+  s_eb3083ed67bb26::t_5c54976357fd54 61
+app/src/main/java/com/nubo/nubo/ui/weather/AppDrawer.kt
+  s_eb3083ed67bb26::t_4c7a3ab43de47a 39,44,46-49,143-144,264-269
+app/src/main/java/com/nubo/nubo/ui/weather/LocationList.kt
+  s_eb3083ed67bb26::t_270cfed47348a7 44,50,53-55,57,59,303,342-343
+app/src/main/java/com/nubo/nubo/ui/weather/SearchLocationSheet.kt
+  s_eb3083ed67bb26::t_c659123b95acd1 17-19,28,36,39,41,44-47,105,120,196-197,232-233
+app/src/main/java/com/nubo/nubo/ui/weather/SettingsPanel.kt
+  s_eb3083ed67bb26::t_531eb6fa85cdc4 18-19,25,30,35-36,40,84-85,133,154,177,186,193,215,220-221,237,271,276,318,331
+app/src/main/java/com/nubo/nubo/ui/weather/WeatherScreen.kt
+  s_eb3083ed67bb26::t_0fc9858e013353 38,44,48,52,55-56,62,68,81,84-85,87,89,91-92,454-455,568-569,601-602,942-943,963-964
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "71400aff9e3660f056fa1cacd5af443466f9ea6e",
+  "prompts": {},
+  "sessions": {
+    "s_eb3083ed67bb26": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a138d84c-d7be-4102-923f-83aa74325387",
+        "model": "unknown"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
