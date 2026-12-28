@@ -1,12 +1,29 @@
 package com.nubo.nubo.data.local
 
 import android.content.Context
+import android.os.Looper
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.lifecycle.viewModelScope
 import com.nubo.nubo.data.local.FlutterPreferencesMigration.Companion.FLUTTER_LOCATIONS_KEY
 import com.nubo.nubo.data.local.FlutterPreferencesMigration.Companion.FLUTTER_PREFS
 import com.nubo.nubo.data.local.FlutterPreferencesMigration.Companion.LIST_PREFIX
+import com.nubo.nubo.data.remote.Coordinates
+import com.nubo.nubo.data.repository.AlertRepository
+import com.nubo.nubo.data.repository.AlertsResult
+import com.nubo.nubo.data.repository.LandscapeRepository
+import com.nubo.nubo.data.repository.LocationRepository
+import com.nubo.nubo.data.repository.WeatherForecastResult
+import com.nubo.nubo.data.repository.WeatherRepository
+import com.nubo.nubo.data.repository.WeatherRepositoryException
+import com.nubo.nubo.domain.landscape.Landscape
+import com.nubo.nubo.domain.landscape.Settlement
+import com.nubo.nubo.domain.landscape.Terrain
+import com.nubo.nubo.domain.model.ErrorReason
+import com.nubo.nubo.domain.model.SavedLocation
+import com.nubo.nubo.ui.weather.WeatherViewModel
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -16,6 +33,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.IOException
 
@@ -61,6 +79,50 @@ class InterruptedMigrationTest {
         assertEquals(names, WeatherStorage(context, store).loadLocations().map { it.nombre })
         assertTrue(migration.isDone())
         assertEquals(names, WeatherStorage(context, store).loadLocations().map { it.nombre })
+    }
+
+    @Test
+    fun `con el disco lleno la app abre con las ciudades completadas`() {
+        context.getSharedPreferences(FLUTTER_PREFS, Context.MODE_PRIVATE).edit()
+            .putString(FLUTTER_LOCATIONS_KEY, """$LIST_PREFIX!["15030|A Coruña"]""")
+            .commit()
+        val landscape = Landscape(Terrain.COAST, Settlement.MEDIUM_CITY)
+        val vm = WeatherViewModel(
+            weatherRepository = object : WeatherRepository {
+                override suspend fun getForecast(location: SavedLocation): WeatherForecastResult =
+                    throw WeatherRepositoryException(ErrorReason.NETWORK)
+            },
+            alertRepository = object : AlertRepository {
+                override suspend fun getAlerts(location: SavedLocation) = AlertsResult.Unavailable
+            },
+            locationRepository = object : LocationRepository {
+                override suspend fun searchByName(query: String) = emptyList<SavedLocation>()
+                override suspend fun findNearest(lat: Double, lon: Double): SavedLocation? = null
+                override suspend fun getCurrentPosition(): Coordinates = error("No se usa")
+                override suspend fun zonaAvisoFor(location: SavedLocation): String? = null
+                override suspend fun resolveLegacy(location: SavedLocation) =
+                    location.copy(lat = 43.37, lon = -8.4, countryCode = "ES", timeZone = "Europe/Madrid")
+            },
+            landscapeRepository = object : LandscapeRepository {
+                override suspend fun detect(location: SavedLocation) = landscape
+            },
+            storage = WeatherStorage(context, FlakyStore()),
+        )
+        try {
+            // Una escritura sin proteger lanzaría aquí, que es donde se cerraba la app.
+            val deadline = System.nanoTime() + 10_000_000_000
+            while (vm.uiState.value.cities["15030"]?.landscape?.detected != landscape) {
+                shadowOf(Looper.getMainLooper()).idle()
+                check(System.nanoTime() < deadline) { "La app no ha llegado a abrir" }
+                Thread.yield()
+            }
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertEquals(43.37, vm.uiState.value.locations.single().lat!!, 0.0)
+            assertEquals(false, migration.isDone())
+        } finally {
+            vm.viewModelScope.cancel()
+        }
     }
 
     @Test

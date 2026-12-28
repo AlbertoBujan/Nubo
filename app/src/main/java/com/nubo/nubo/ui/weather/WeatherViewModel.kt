@@ -1,5 +1,6 @@
 package com.nubo.nubo.ui.weather
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nubo.nubo.data.local.WeatherStorage
@@ -39,6 +40,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import java.io.IOException
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -171,7 +173,7 @@ class WeatherViewModel(
 
         // Se persisten ya en el formato nuevo para no repetir la resolución
         // en cada arranque.
-        if (completed.any { it.hasCoordinates }) storage.saveLocations(completed)
+        if (completed.any { it.hasCoordinates }) unlessDiskFails { storage.saveLocations(completed) }
         return completed
     }
 
@@ -288,7 +290,7 @@ class WeatherViewModel(
         alertLoads[id] = viewModelScope.launch {
             val fetched = askAlerts(location) as? AlertsResult.Fetched ?: return@launch
             updateCity(id) { it.copy(alerts = fetched.alerts) }
-            storage.saveAlerts(id, fetched.alerts)
+            unlessDiskFails { storage.saveAlerts(id, fetched.alerts) }
         }
     }
 
@@ -422,7 +424,9 @@ class WeatherViewModel(
         // La ciudad puede haberse borrado mientras se preguntaba.
         if (locationOf(locationId) == null) return
         updateCity(locationId) { it.copy(landscape = change(it.landscape)) }
-        _uiState.value.cities[locationId]?.let { storage.saveLandscape(locationId, it.landscape) }
+        _uiState.value.cities[locationId]?.let {
+            unlessDiskFails { storage.saveLandscape(locationId, it.landscape) }
+        }
     }
 
     // ── Datos solares y lunares ─────────────────────────────────────────────
@@ -824,6 +828,20 @@ class WeatherViewModel(
 
     // ── Utilidades ──────────────────────────────────────────────────────────
 
+    /**
+     * Guarda algo que se puede volver a averiguar.
+     *
+     * Con el disco lleno la app sigue con lo que tiene en memoria; sin esto se
+     * cerraba en cada arranque.
+     */
+    private suspend fun unlessDiskFails(save: suspend () -> Unit) {
+        try {
+            save()
+        } catch (e: IOException) {
+            Log.w(TAG, "No se ha podido guardar: ${e.message}")
+        }
+    }
+
     private fun updateCity(locationId: String, transform: (CityWeather) -> CityWeather) {
         _uiState.update { state ->
             val name = state.locations.firstOrNull { it.locationId == locationId }?.nombre
@@ -835,6 +853,7 @@ class WeatherViewModel(
     }
 
     companion object {
+        private const val TAG = "WeatherViewModel"
         private const val SUN_PHASE_REFRESH_MILLIS = 60_000L
         private const val SEARCH_DEBOUNCE_MILLIS = 200L
 
