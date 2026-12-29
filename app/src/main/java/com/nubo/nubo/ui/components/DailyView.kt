@@ -165,7 +165,7 @@ fun DailyView(
 
 /** Lo que ocupa el más ancho de [texts], con la letra del tema. */
 @Composable
-private fun widestOf(texts: List<String>, size: TextUnit, weight: FontWeight? = null): Dp {
+internal fun widestOf(texts: List<String>, size: TextUnit, weight: FontWeight? = null): Dp {
     val measurer = rememberTextMeasurer()
     val style = LocalTextStyle.current.merge(TextStyle(fontSize = size, fontWeight = weight))
     val width = texts.maxOfOrNull { measurer.measure(it, style).size.width } ?: 0

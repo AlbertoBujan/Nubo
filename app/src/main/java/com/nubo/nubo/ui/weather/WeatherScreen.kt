@@ -80,6 +80,7 @@ import com.nubo.nubo.domain.weather.WeatherCode
 import com.nubo.nubo.ui.components.AlertBox
 import com.nubo.nubo.ui.components.AlertsUnchecked
 import com.nubo.nubo.ui.components.DailyView
+import com.nubo.nubo.ui.components.DayRange
 import com.nubo.nubo.ui.components.Glyph
 import com.nubo.nubo.ui.components.HourlyView
 import com.nubo.nubo.ui.components.LocalUnits
@@ -88,6 +89,7 @@ import com.nubo.nubo.ui.components.MeteoAlarmLink
 import com.nubo.nubo.ui.components.NuboIcon
 import com.nubo.nubo.ui.components.SkyIcon
 import com.nubo.nubo.ui.components.SunMoonCard
+import com.nubo.nubo.ui.components.VersusYesterday
 import com.nubo.nubo.ui.components.countUpTo
 import com.nubo.nubo.ui.components.describe
 import com.nubo.nubo.ui.components.inkStroke
@@ -831,8 +833,6 @@ private fun CityContent(
     // valor en grados Celsius y saltaría al de la otra escala al terminar.
     val units = LocalUnits.current
     val degrees = countUpTo(city.currentTemperature?.let(units::temperature), trigger)
-    val high = countUpTo(max?.let(units::temperature), trigger)
-    val low = countUpTo(min?.let(units::temperature), trigger)
 
     Column(
         Modifier
@@ -872,17 +872,9 @@ private fun CityContent(
         )
 
         if (max != null || min != null) {
-            Text(
-                stringResource(
-                    R.string.low_high,
-                    low?.let { "$it°" } ?: stringResource(R.string.no_value),
-                    high?.let { "$it°" } ?: stringResource(R.string.no_value),
-                ),
-                color = Color.White.copy(alpha = header.rangeAlpha),
-                fontSize = header.rangeSize.sp,
-                fontWeight = header.smallWeight,
-            )
+            DayRange(min, max, city.currentTemperature, trigger)
         }
+        VersusYesterday(city.maxTodayAndYesterday)
 
         Spacer(Modifier.height(16.dp))
 
@@ -908,7 +900,7 @@ private fun CityContent(
         Spacer(Modifier.height(16.dp))
 
         DailyView(
-            forecasts = city.daily,
+            forecasts = city.upcomingDays,
             alerts = alerts,
             today = city.nowThere.toLocalDate(),
             airQualityByDay = city.airQualityByDay,

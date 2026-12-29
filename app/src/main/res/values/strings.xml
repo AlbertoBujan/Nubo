@@ -16,6 +16,9 @@
     <string name="today">Today</string>
     <string name="tomorrow">Tomorrow</string>
     <string name="low_high">Low: %1$s · High: %2$s</string>
+    <string name="warmer_than_yesterday">%1$d° above yesterday</string>
+    <string name="cooler_than_yesterday">%1$d° below yesterday</string>
+    <string name="similar_to_yesterday">Like yesterday</string>
     <string name="no_value" translatable="false">--</string>
     <string name="loading_city">Loading %1$s…</string>
     <string name="no_data_for">No data for %1$s</string>

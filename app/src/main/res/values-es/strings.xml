@@ -8,6 +8,9 @@
     <string name="today">Hoy</string>
     <string name="tomorrow">Mañana</string>
     <string name="low_high">Mín: %1$s · Máx: %2$s</string>
+    <string name="warmer_than_yesterday">%1$d° más que ayer</string>
+    <string name="cooler_than_yesterday">%1$d° menos que ayer</string>
+    <string name="similar_to_yesterday">Parecido a ayer</string>
     <string name="loading_city">Cargando %1$s…</string>
     <string name="no_data_for">Sin datos para %1$s</string>
     <string name="retry">Reintentar</string>

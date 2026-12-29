@@ -226,7 +226,7 @@ class SceneLight(val spec: SceneSpec) {
         fun sky(vararg rgb: Long) = rgb.map { Color(it) }
 
         // El texto de la cabecera es blanco: ninguno puede ser claro donde va.
-        val DAY_SKY = sky(0xFF2580AB, 0xFF2F8DB0, 0xFF4DA3B2)
+        val DAY_SKY = sky(0xFF2580AB, 0xFF2F8DB0, 0xFF489CAB)
         val DAY_GREY = sky(0xFF3B6C87, 0xFF477B92, 0xFF5E929F)
         val SUNRISE_SKY = sky(0xFF45518F, 0xFF87639E, 0xFFDE8E84)
         val SUNRISE_GREY = sky(0xFF4A5078, 0xFF6C6488, 0xFFA27C8B)

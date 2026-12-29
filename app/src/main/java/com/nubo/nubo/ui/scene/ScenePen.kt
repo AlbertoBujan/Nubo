@@ -163,15 +163,15 @@ internal fun cycleAngle(elapsed: Float, turns: Int): Float =
 internal const val TWO_PI = 2f * PI.toFloat()
 
 /** De la barra de estado al título «Próximas horas», que cae así sobre hierba lisa. */
-internal const val SCENE_HORIZON_DP = 242f
+internal const val SCENE_HORIZON_DP = 262f
 
 /** Lo que de la cabecera no es texto y no crece con la letra: la barra y un margen. */
 private const val FIXED_HEADER_DP = 56f
 
-/** Media anchura de «Mín: 10° · Máx: 13°», con aire. */
+/** Media anchura de «4° menos que ayer», con aire. */
 private const val TEXT_HALF_DP = 66f
 
-/** Cuerpos de los cuatro textos de la cabecera, en sp; ver `CityContent`. */
+/** Cuerpos de los cinco textos de la cabecera, en sp; ver `CityContent`. */
 private val HEADER_SIZES = NuboStyle.Illustrated.header.sizes
 
 /**

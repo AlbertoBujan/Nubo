@@ -143,7 +143,7 @@ data class NuboStyle(
 /** Android 7 no sabe variar una fuente, y Nunito es un solo fichero variable. */
 internal val HAS_NUNITO = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
 
-/** Los cuatro textos de la cabecera; los tamaños, en sp. */
+/** Los textos de la cabecera; los tamaños, en sp. [rangeSize] es el de las dos últimas líneas. */
 @Immutable
 data class HeaderStyle(
     val nameSize: Int,
@@ -156,7 +156,7 @@ data class HeaderStyle(
     val rangeAlpha: Float,
     val smallWeight: FontWeight,
 ) {
-    val sizes: List<Int> get() = listOf(nameSize, temperatureSize, skySize, rangeSize)
+    val sizes: List<Int> get() = listOf(nameSize, temperatureSize, skySize, rangeSize, rangeSize)
 }
 
 /** Estático porque cambia al tocar el ajuste o al cambiar la luz, y entonces cambia todo. */

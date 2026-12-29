@@ -67,6 +67,8 @@ class PartialForecastTest {
             "horas a null" to
                 """{"hourly":{"time":["2099-01-01T00:00"],"temperature_2m":[null]},$DAILY}""",
             "días sin temperatura" to """{$HOURLY,"daily":{"time":["2099-01-01"]}}""",
+            "solo días pasados" to
+                """{$HOURLY,"daily":{"time":["2020-01-01"],"temperature_2m_max":[12]}}""",
         ).forEach { (name, body) ->
             forecast = body
             val error = assertThrows(name, OpenMeteoException::class.java) { ask() }

@@ -238,6 +238,29 @@ data class CityWeather(
             .mapValues { (_, samples) -> samples.maxOf { it.europeanAqi } }
 
     /**
+     * De hoy en adelante: [daily] trae también ayer, y una caché vieja, más días pasados.
+     *
+     * Si ya han pasado todos se enseñan igual, que es mejor que nada.
+     */
+    val upcomingDays: List<DailyForecast>
+        get() {
+            val today = nowThere.toLocalDate()
+            return daily.filter { it.date >= today }.ifEmpty { daily }
+        }
+
+    /**
+     * Máximas de hoy y de ayer, o nulo si falta alguna.
+     *
+     * Las máximas y no la temperatura de esta hora, que cambia con cualquier nube.
+     */
+    val maxTodayAndYesterday: Pair<Int, Int>?
+        get() {
+            val today = nowThere.toLocalDate()
+            fun maxOf(date: LocalDate) = daily.firstOrNull { it.date == date }?.tempMax
+            return (maxOf(today) ?: return null) to (maxOf(today.minusDays(1)) ?: return null)
+        }
+
+    /**
      * [spread], si es de la misma tanda que la previsión o de la víspera.
      *
      * Si el ensemble falla se conserva el anterior, pero lo incierto que era un día
@@ -246,7 +269,10 @@ data class CityWeather(
     val currentSpread: List<DailySpread>
         get() {
             val asked = spread.firstOrNull()?.date ?: return emptyList()
-            val forecastStart = daily.firstOrNull()?.date ?: return emptyList()
+            // El primer día de `daily` es la víspera de la descarga, así que no sirve.
+            val forecastStart = lastUpdated?.atZone(zone)?.toLocalDate()
+                ?: daily.firstOrNull()?.date
+                ?: return emptyList()
             return if (asked < forecastStart.minusDays(1)) emptyList() else spread
         }
 
@@ -255,9 +281,9 @@ data class CityWeather(
     /** Máxima y mínima de hoy; si hoy no está, se usa el primer día. */
     val todayRange: Pair<Int?, Int?>
         get() {
-            if (daily.isEmpty()) return null to null
             val today = nowThere.toLocalDate()
-            val day = daily.firstOrNull { it.date == today } ?: daily.first()
+            val days = upcomingDays
+            val day = days.firstOrNull { it.date == today } ?: days.firstOrNull() ?: return null to null
             return day.tempMax to day.tempMin
         }
 

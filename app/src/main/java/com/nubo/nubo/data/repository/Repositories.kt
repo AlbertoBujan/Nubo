@@ -21,6 +21,7 @@ import com.nubo.nubo.domain.model.SavedLocation
 import com.nubo.nubo.domain.model.WeatherAlert
 import com.nubo.nubo.domain.model.hasAlertSource
 import com.nubo.nubo.domain.model.zoneOf
+import java.time.LocalDate
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
@@ -190,7 +191,11 @@ class WeatherRepositoryImpl(
             // ciudad y pisaría la caché. Un hueco suelto sí se acepta.
             val daily = DailyForecast.fromOpenMeteoJson(rawJson)
             val hourly = HourlyForecast.fromOpenMeteoJson(rawJson)
-            if (hourly.all { it.temperature == null } || daily.all { it.tempMax == null }) {
+            // Ayer también viene, y él solo no es una previsión.
+            val today = LocalDate.now(zoneOf(timeZone))
+            if (hourly.all { it.temperature == null } ||
+                daily.none { it.date >= today && it.tempMax != null }
+            ) {
                 throw OpenMeteoException(ErrorReason.UNREADABLE)
             }
             val airQuality = airJson?.let { AirQualityForecast.fromOpenMeteoJson(it) }.orEmpty()

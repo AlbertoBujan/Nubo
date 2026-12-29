@@ -118,6 +118,7 @@ class SceneContrastTest {
         Zone("temperatura", 106, 161, 62, 1f),
         Zone("cielo", 189, 211, 70, 0.9f),
         Zone("máxima y mínima", 215, 231, 60, 0.8f),
+        Zone("respecto a ayer", 235, 251, 62, 0.8f),
     )
 
     private val busy = SceneLife(
