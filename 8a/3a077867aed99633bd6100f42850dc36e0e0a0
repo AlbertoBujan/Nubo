@@ -1,0 +1,27 @@
+app/build.gradle.kts
+  s_da0af7ac2205ea::t_64aea37d65aab2 118-119
+app/src/main/java/com/nubo/nubo/ui/weather/WeatherScreen.kt
+  s_da0af7ac2205ea::t_acfac4dda4565a 658
+app/src/main/java/com/nubo/nubo/ui/weather/WeatherUiState.kt
+  s_da0af7ac2205ea::t_06c48485e16473 30,104-110,115-116
+app/src/main/java/com/nubo/nubo/ui/weather/WeatherViewModel.kt
+  s_da0af7ac2205ea::t_f48defd9629a43 45,65-66,105,148,190,192-193,197-208,270-271,445,626,851,857
+app/src/test/java/com/nubo/nubo/ui/weather/CityClockTest.kt
+  s_da0af7ac2205ea::t_0d3a745ae31e9c 1-177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8a3a077867aed99633bd6100f42850dc36e0e0a0",
+  "prompts": {},
+  "sessions": {
+    "s_da0af7ac2205ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "784e8c3d-86b2-450e-ac67-6ed083fc98c1",
+        "model": "unknown"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
