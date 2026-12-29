@@ -462,7 +462,7 @@ private fun DayConditions(
     val units = LocalUnits.current
 
     Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp)) {
-        HorizontalDivider(color = Color.White.copy(alpha = 0.10f))
+        DayDivider()
         Spacer(Modifier.height(14.dp))
 
         // Los discos ocupan **una columna propia** a la izquierda de la
@@ -589,6 +589,24 @@ private fun RowScope.TemperatureTile(@StringRes label: Int, temperature: Int?, s
         },
         caption = range?.let { stringResource(R.string.uncertain) },
     )
+}
+
+/** Lo que separa la fila de su desplegable: puntos dibujados en el ilustrado, una línea en el clásico. */
+@Composable
+private fun DayDivider() {
+    if (!LocalNuboStyle.current.illustrated) {
+        HorizontalDivider(color = Color.White.copy(alpha = 0.10f))
+        return
+    }
+    Canvas(Modifier.fillMaxWidth().height(3.dp)) {
+        val radius = size.height / 2
+        // Se reparten para que el primero y el último caigan en los bordes.
+        val gaps = ((size.width - size.height) / 10.dp.toPx()).roundToInt().coerceAtLeast(1)
+        val step = (size.width - size.height) / gaps
+        repeat(gaps + 1) {
+            drawCircle(Color.White.copy(alpha = 0.22f), radius, Offset(radius + it * step, radius))
+        }
+    }
 }
 
 /** Entre qué valores puede quedar [temperature], o nulo si es bastante segura. */
