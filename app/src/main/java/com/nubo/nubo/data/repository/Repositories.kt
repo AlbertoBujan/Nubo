@@ -36,7 +36,7 @@ data class WeatherForecastResult(
     val timeZone: String? = null,
     /** Serie horaria de calidad del aire; vacía si su endpoint falló. */
     val airQuality: List<AirQualityForecast> = emptyList(),
-    /** JSON crudo de la calidad del aire, para la caché. `null` si falló. */
+    /** JSON crudo de la calidad del aire, para la caché. `null` si falló o vino sin datos. */
     val airQualityRawJson: JSONObject? = null,
 )
 
@@ -170,13 +170,22 @@ class WeatherRepositoryImpl(
             // la que corresponde a las marcas de tiempo que vienen en este JSON.
             val timeZone = rawJson.optString("timezone").takeIf { it.isNotBlank() }
 
+            // Un 200 puede venir sin las series: darlo por bueno vaciaría la
+            // ciudad y pisaría la caché. Un hueco suelto sí se acepta.
+            val daily = DailyForecast.fromOpenMeteoJson(rawJson)
+            val hourly = HourlyForecast.fromOpenMeteoJson(rawJson)
+            if (hourly.all { it.temperature == null } || daily.all { it.tempMax == null }) {
+                throw OpenMeteoException(ErrorReason.UNREADABLE)
+            }
+            val airQuality = airJson?.let { AirQualityForecast.fromOpenMeteoJson(it) }.orEmpty()
+
             WeatherForecastResult(
-                daily = DailyForecast.fromOpenMeteoJson(rawJson),
-                hourly = HourlyForecast.fromOpenMeteoJson(rawJson),
+                daily = daily,
+                hourly = hourly,
                 rawJson = rawJson,
                 timeZone = timeZone,
-                airQuality = airJson?.let { AirQualityForecast.fromOpenMeteoJson(it) }.orEmpty(),
-                airQualityRawJson = airJson,
+                airQuality = airQuality,
+                airQualityRawJson = airJson?.takeIf { airQuality.isNotEmpty() },
             )
         }
 

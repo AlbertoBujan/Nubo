@@ -154,7 +154,10 @@ class WeatherStorage(
         }
     }
 
-    /** Guarda la previsión. Con [alerts] a `null` se conservan los avisos que hubiera. */
+    /**
+     * Guarda la previsión. Con [alerts] o [airQualityJson] a `null` se conserva
+     * lo que hubiera de cada uno.
+     */
     suspend fun saveWeather(
         locationId: String,
         rawJson: JSONObject,
@@ -166,7 +169,6 @@ class WeatherStorage(
     ) {
         val payload = JSONObject().apply {
             put("openMeteo", rawJson)
-            put("airQuality", airQualityJson ?: JSONObject.NULL)
             put(
                 "sunTimes",
                 sunTimes?.let {
@@ -181,8 +183,11 @@ class WeatherStorage(
         }
 
         store.edit { prefs ->
-            val kept = alerts?.toJsonArray() ?: prefs.weatherJson(locationId)?.optJSONArray("alerts")
-            payload.put("alerts", kept ?: JSONArray())
+            val previous = prefs.weatherJson(locationId)
+            val keptAlerts = alerts?.toJsonArray() ?: previous?.optJSONArray("alerts")
+            val keptAir = airQualityJson ?: previous?.optJSONObject("airQuality")
+            payload.put("alerts", keptAlerts ?: JSONArray())
+            payload.put("airQuality", keptAir ?: JSONObject.NULL)
             prefs[weatherKey(locationId)] = payload.toString()
         }
     }

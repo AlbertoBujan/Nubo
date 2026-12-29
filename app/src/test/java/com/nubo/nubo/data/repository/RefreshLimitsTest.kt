@@ -66,6 +66,12 @@ class RefreshLimitsTest {
                     path.endsWith("_RSS.xml") -> body(AemetFixtures.galiciaRss)
                     // Los de Madrid: sin avisos, sea cual sea el día en que corra el test.
                     path.endsWith(".tar.gz") -> body(AemetFixtures.madrid)
+                    path.endsWith("/forecast") -> MockResponse().setBody(
+                        """
+                        {"hourly":{"time":["2099-01-01T00:00"],"temperature_2m":[11]},
+                         "daily":{"time":["2099-01-01"],"temperature_2m_max":[12]}}
+                        """,
+                    )
                     else -> MockResponse().setBody("{}")
                 }
             }

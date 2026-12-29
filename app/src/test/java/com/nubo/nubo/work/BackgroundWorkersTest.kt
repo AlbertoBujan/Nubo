@@ -214,6 +214,19 @@ class BackgroundWorkersTest {
     }
 
     @Test
+    fun `un fallo del aire no borra el que habia guardado`() = runBlocking {
+        val air = JSONObject("""{"hourly":{"time":["2099-01-01T00:00"],"european_aqi":[20]}}""")
+        storage.saveWeather(coruna.locationId, forecast(), null, null, now.minusDays(2), air)
+        openMeteo += coruna.locationId
+
+        assertEquals(Result.success(), runWeather())
+
+        val cached = storage.loadWeather(coruna.locationId)!!
+        assertTrue(cached.lastUpdated >= now)
+        assertEquals(listOf(20), cached.airQuality.map { it.europeanAqi })
+    }
+
+    @Test
     fun `si no se actualiza ninguna ciudad se reintenta`() {
         assertEquals(Result.retry(), runWeather())
         assertEquals(Result.success(), runWeather(attempt = 3))

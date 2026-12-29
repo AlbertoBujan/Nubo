@@ -4,6 +4,7 @@ import android.os.Looper
 import androidx.lifecycle.viewModelScope
 import com.nubo.nubo.data.local.WeatherStorage
 import com.nubo.nubo.data.remote.Coordinates
+import com.nubo.nubo.data.remote.OpenMeteoException
 import com.nubo.nubo.data.repository.AlertRepository
 import com.nubo.nubo.data.repository.AlertsResult
 import com.nubo.nubo.data.repository.LandscapeRepository
@@ -146,6 +147,24 @@ class StaleRefreshTest {
         vm.onAppVisible()
         idle()
         assertEquals(2, network.requests.size)
+    }
+
+    @Test
+    fun `una respuesta ilegible no cambia ni la pantalla ni la cache`() {
+        val updatedAt = clock.minusDays(2)
+        save(coruna to updatedAt)
+        val vm = open()
+
+        network.fail(OpenMeteoException(ErrorReason.UNREADABLE))
+        waitUntil { !vm.city(coruna).isLoading }
+
+        assertEquals(ErrorReason.UNREADABLE, vm.city(coruna).error?.reason)
+        assertEquals(OLD, vm.city(coruna).hourly.first().temperature)
+        assertEquals(updatedAt, vm.city(coruna).lastUpdated)
+        waitForDisk {
+            storage.loadWeather(coruna.locationId)
+                ?.let { it.lastUpdated == updatedAt && it.hourly.first().temperature == OLD } == true
+        }
     }
 
     @Test
@@ -395,9 +414,8 @@ class StaleRefreshTest {
             )
         }
 
-        fun fail() {
-            pending.removeAt(0)
-                .completeExceptionally(WeatherRepositoryException(ErrorReason.NETWORK))
+        fun fail(cause: Exception = WeatherRepositoryException(ErrorReason.NETWORK)) {
+            pending.removeAt(0).completeExceptionally(cause)
         }
     }
 
