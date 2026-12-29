@@ -225,6 +225,12 @@
     <string name="unit_mph_short" translatable="false">mph</string>
     <string name="speed_kmh">%1$d km/h</string>
     <string name="speed_mph">%1$d mph</string>
+    <string name="gust_max">Max gust</string>
+    <string name="precipitation">Precipitation</string>
+    <string name="unit_millimetres">Millimetres</string>
+    <string name="unit_inches">Inches</string>
+    <string name="unit_mm_short" translatable="false">mm</string>
+    <string name="unit_inches_short" translatable="false">in</string>
     <string name="distance">Distance</string>
     <string name="unit_kilometres">Kilometres</string>
     <string name="unit_miles">Miles</string>

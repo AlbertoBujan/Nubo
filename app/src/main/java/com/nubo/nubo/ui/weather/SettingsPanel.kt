@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import com.nubo.nubo.BuildConfig
 import com.nubo.nubo.R
 import com.nubo.nubo.domain.model.DistanceUnit
+import com.nubo.nubo.domain.model.PrecipitationUnit
 import com.nubo.nubo.domain.model.SpeedUnit
 import com.nubo.nubo.domain.model.TemperatureUnit
 import com.nubo.nubo.domain.model.Units
@@ -190,6 +191,15 @@ fun SettingsPanel(
             trailing = { UnitTag(stringResource(units.speed.shortRes)) },
         )
         SettingsRow(
+            icon = Glyph.DROP,
+            label = stringResource(R.string.precipitation),
+            onClick = {
+                onUnitsChange(units.copy(precipitation = units.precipitation.next()))
+            },
+            subtitle = stringResource(units.precipitation.nameRes),
+            trailing = { UnitTag(stringResource(units.precipitation.shortRes)) },
+        )
+        SettingsRow(
             icon = Glyph.RULER,
             label = stringResource(R.string.distance),
             onClick = { onUnitsChange(units.copy(distance = units.distance.next())) },
@@ -287,6 +297,13 @@ private fun TemperatureUnit.next(): TemperatureUnit =
 
 private fun SpeedUnit.next(): SpeedUnit =
     if (this == SpeedUnit.KMH) SpeedUnit.MPH else SpeedUnit.KMH
+
+private fun PrecipitationUnit.next(): PrecipitationUnit =
+    if (this == PrecipitationUnit.MILLIMETRES) {
+        PrecipitationUnit.INCHES
+    } else {
+        PrecipitationUnit.MILLIMETRES
+    }
 
 private fun DistanceUnit.next(): DistanceUnit =
     if (this == DistanceUnit.KILOMETRES) DistanceUnit.MILES else DistanceUnit.KILOMETRES

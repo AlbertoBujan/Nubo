@@ -22,6 +22,7 @@ import com.nubo.nubo.domain.model.DailyForecast
 import com.nubo.nubo.domain.model.HourlyForecast
 import com.nubo.nubo.domain.model.DistanceUnit
 import com.nubo.nubo.domain.model.SavedLocation
+import com.nubo.nubo.domain.model.PrecipitationUnit
 import com.nubo.nubo.domain.model.SpeedUnit
 import com.nubo.nubo.domain.model.TemperatureUnit
 import com.nubo.nubo.domain.model.Units
@@ -367,6 +368,9 @@ class WeatherStorage(
             distance = DistanceUnit.entries.getOrElse(prefs[DISTANCE_UNIT_KEY] ?: 0) {
                 DistanceUnit.KILOMETRES
             },
+            precipitation = PrecipitationUnit.entries.getOrElse(
+                prefs[PRECIPITATION_UNIT_KEY] ?: 0,
+            ) { PrecipitationUnit.MILLIMETRES },
         )
     }
 
@@ -375,6 +379,7 @@ class WeatherStorage(
             prefs[TEMPERATURE_UNIT_KEY] = units.temperature.ordinal
             prefs[SPEED_UNIT_KEY] = units.speed.ordinal
             prefs[DISTANCE_UNIT_KEY] = units.distance.ordinal
+            prefs[PRECIPITATION_UNIT_KEY] = units.precipitation.ordinal
         }
     }
 
@@ -403,6 +408,7 @@ class WeatherStorage(
         val TEMPERATURE_UNIT_KEY = intPreferencesKey("temperature_unit")
         val SPEED_UNIT_KEY = intPreferencesKey("speed_unit")
         val DISTANCE_UNIT_KEY = intPreferencesKey("distance_unit")
+        val PRECIPITATION_UNIT_KEY = intPreferencesKey("precipitation_unit")
         val ALERT_NOTIFICATIONS_KEY = booleanPreferencesKey("alert_notifications")
         val NOTIFIED_ALERTS_KEY = stringSetPreferencesKey("notified_alerts")
         val LOCATIONS_KEY = stringSetPreferencesKey("saved_locations")

@@ -28,6 +28,10 @@ data class DailyForecast(
     val apparentMax: Int? = null,
     val apparentMin: Int? = null,
     val humidityMean: Int? = null,
+    /** Agua del día entero, en mm; la nieve, en su equivalente. Falta en las cachés antiguas. */
+    val precipitationSum: Double? = null,
+    /** Racha máxima, en km/h. Falta en las cachés antiguas. */
+    val windGustsMax: Int? = null,
 ) {
     companion object {
 
@@ -53,6 +57,8 @@ data class DailyForecast(
             val apparentMax = daily.optJSONArray("apparent_temperature_max")
             val apparentMin = daily.optJSONArray("apparent_temperature_min")
             val humidityMean = daily.optJSONArray("relative_humidity_2m_mean")
+            val precipitationSum = daily.optJSONArray("precipitation_sum")
+            val gustsMax = daily.optJSONArray("wind_gusts_10m_max")
 
             val hoursByDay = hourlySamplesByDay(json)
             val forecasts = mutableListOf<DailyForecast>()
@@ -77,6 +83,8 @@ data class DailyForecast(
                     apparentMax = apparentMax?.optDoubleOrNull(i)?.roundToInt(),
                     apparentMin = apparentMin?.optDoubleOrNull(i)?.roundToInt(),
                     humidityMean = humidityMean?.optDoubleOrNull(i)?.roundToInt(),
+                    precipitationSum = precipitationSum?.optDoubleOrNull(i),
+                    windGustsMax = gustsMax?.optDoubleOrNull(i)?.roundToInt(),
                 )
             }
 

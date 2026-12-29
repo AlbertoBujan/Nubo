@@ -64,15 +64,15 @@ class OpenMeteoApi(private val http: HttpClient = HttpClient()) {
         const val HOURLY_FIELDS =
             "temperature_2m,relative_humidity_2m,precipitation_probability," +
                 "weather_code,wind_speed_10m,wind_direction_10m,is_day,dew_point_2m," +
-                "apparent_temperature,uv_index,wind_gusts_10m"
+                "apparent_temperature,uv_index,wind_gusts_10m,precipitation"
 
-        // Los cuatro últimos alimentan el desplegable de cada día. Cubren los
+        // A partir de `uv_index_max`, alimentan el desplegable de cada día. Cubren los
         // siete días y viajan en esta misma petición: el resumen diario sí
-        // existe para UV, sensación y humedad, a diferencia del aire.
+        // existe para todos ellos, a diferencia del aire.
         const val DAILY_FIELDS =
             "weather_code,temperature_2m_max,temperature_2m_min," +
                 "precipitation_probability_max,uv_index_max," +
                 "apparent_temperature_max,apparent_temperature_min," +
-                "relative_humidity_2m_mean"
+                "relative_humidity_2m_mean,precipitation_sum,wind_gusts_10m_max"
     }
 }

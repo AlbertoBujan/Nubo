@@ -27,6 +27,8 @@ data class HourlyForecast(
     val uvIndex: Double? = null,
     /** Racha máxima, en km/h. Falta en las cachés antiguas. */
     val windGusts: Int? = null,
+    /** Agua caída en la hora, en mm; la nieve, en su equivalente. Falta en las cachés antiguas. */
+    val precipitation: Double? = null,
 ) {
     companion object {
 
@@ -70,6 +72,7 @@ data class HourlyForecast(
             val apparent = hourly.optJSONArray("apparent_temperature")
             val uvIndex = hourly.optJSONArray("uv_index")
             val gusts = hourly.optJSONArray("wind_gusts_10m")
+            val precipitation = hourly.optJSONArray("precipitation")
 
             val clock = ResponseClock(json)
             val forecasts = mutableListOf<HourlyForecast>()
@@ -98,6 +101,7 @@ data class HourlyForecast(
                     apparentTemperature = apparent?.optDoubleOrNull(i)?.roundToInt(),
                     uvIndex = uvIndex?.optDoubleOrNull(i),
                     windGusts = gusts?.optDoubleOrNull(i)?.roundToInt(),
+                    precipitation = precipitation?.optDoubleOrNull(i),
                 )
             }
 

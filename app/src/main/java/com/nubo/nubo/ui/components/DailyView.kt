@@ -389,7 +389,7 @@ private fun DailyRow(
 /**
  * Condiciones resumidas del día, dentro de la fila desplegada.
  *
- * Son valores **del día entero**, no del momento: UV máximo, sensación mínima
+ * Son valores **del día entero**, no del momento: agua, racha y UV máximos, sensación mínima
  * y máxima, humedad media y el peor índice de calidad del aire. Hoy se lee
  * igual que el resto de días a propósito — con dos significados distintos en
  * tarjetas idénticas habría que explicar cuál es cuál.
@@ -442,6 +442,23 @@ private fun DayConditions(
             // quinto día en adelante— y la de UV no, así que apiladas por
             // columnas la segunda fila quedaría a dos alturas distintas.
             Column(Modifier.weight(1f)) {
+                // Lo primero, que es por lo que se suele abrir un día.
+                Row {
+                    DayTile(
+                        label = stringResource(R.string.precipitation),
+                        value = forecast.precipitationSum?.let { units.precipitation(it) },
+                        caption = null,
+                    )
+                    DayTile(
+                        label = stringResource(R.string.gust_max),
+                        value = forecast.windGustsMax
+                            ?.let { stringResource(units.speed.labelRes, units.speed(it)) },
+                        caption = null,
+                    )
+                }
+
+                Spacer(Modifier.height(16.dp))
+
                 Row {
                     val band = airQuality?.let { AirQualityBand.forAqi(it) }
                     DayTile(

@@ -204,6 +204,10 @@
     <string name="unit_mph">Millas por hora</string>
     <string name="speed_kmh">%1$d km/h</string>
     <string name="speed_mph">%1$d mph</string>
+    <string name="gust_max">Racha máxima</string>
+    <string name="precipitation">Precipitación</string>
+    <string name="unit_millimetres">Milímetros</string>
+    <string name="unit_inches">Pulgadas</string>
     <string name="distance">Distancia</string>
     <string name="unit_kilometres">Kilómetros</string>
     <string name="unit_miles">Millas</string>

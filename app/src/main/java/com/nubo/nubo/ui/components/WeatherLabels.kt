@@ -19,6 +19,7 @@ import com.nubo.nubo.ui.weather.BackgroundInterval
 import com.nubo.nubo.ui.weather.UiScale
 import com.nubo.nubo.ui.weather.DataAge
 import com.nubo.nubo.domain.model.DistanceUnit
+import com.nubo.nubo.domain.model.PrecipitationUnit
 import com.nubo.nubo.domain.model.SpeedUnit
 import com.nubo.nubo.domain.model.TemperatureUnit
 
@@ -212,6 +213,19 @@ val DistanceUnit.shortRes: Int
     @StringRes get() = when (this) {
         DistanceUnit.KILOMETRES -> R.string.unit_km_short
         DistanceUnit.MILES -> R.string.unit_miles_short
+    }
+
+/** Nombre de la unidad de precipitación, para elegirla en los ajustes. */
+val PrecipitationUnit.nameRes: Int
+    @StringRes get() = when (this) {
+        PrecipitationUnit.MILLIMETRES -> R.string.unit_millimetres
+        PrecipitationUnit.INCHES -> R.string.unit_inches
+    }
+
+val PrecipitationUnit.shortRes: Int
+    @StringRes get() = when (this) {
+        PrecipitationUnit.MILLIMETRES -> R.string.unit_mm_short
+        PrecipitationUnit.INCHES -> R.string.unit_inches_short
     }
 
 /** Nombre del paso de tamaño, para enseñar cuál está puesto. */

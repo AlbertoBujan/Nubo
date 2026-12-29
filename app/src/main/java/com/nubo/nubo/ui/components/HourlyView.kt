@@ -46,7 +46,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -80,6 +83,7 @@ import kotlin.math.atanh
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 import kotlin.math.tanh
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -116,7 +120,13 @@ internal val MIN_COLUMN_WIDTH = 54.dp
 internal fun visibleHoursIn(cardWidth: Dp, minColumn: Dp = MIN_COLUMN_WIDTH): Int =
     (cardWidth.value / minColumn.value).toInt().coerceIn(MIN_VISIBLE_HOURS, MAX_VISIBLE_HOURS)
 
-private val CHART_HEIGHT = 110.dp
+private val CHART_HEIGHT = 118.dp
+
+/** Lo que mide la barra de la lluvia más fuerte. */
+private val RAIN_BAR_MAX_HEIGHT = 58.dp
+
+/** Lluvia en una hora con la que la barra llega arriba: donde AEMET empieza a llamarla fuerte. */
+private const val RAIN_BAR_FULL_MM = 15.0
 
 /** Lo que tarda la curva en trazarse de lado a lado. */
 private const val CHART_DRAW_MILLIS = 1100
@@ -204,7 +214,8 @@ fun HourlyView(
             modifier = Modifier.fillMaxWidth(),
             cornerRadius = 24.dp,
         ) {
-            Column(Modifier.padding(top = 14.dp, bottom = 8.dp)) {
+            // Sin margen abajo: las barras de lluvia salen del borde de la tarjeta.
+            Column(Modifier.padding(top = 14.dp)) {
             BoxWithConstraints {
                 // El ancho de columna se redondea a **píxeles enteros**, que es
                 // lo que hace el layout al medirla, y de ahí sale el bloque.
@@ -719,7 +730,7 @@ private fun TemperatureChart(
         minT -= span * 0.05f
 
         val paddingTop = 10.dp.toPx()
-        val paddingBottom = 25.dp.toPx()
+        val paddingBottom = 33.dp.toPx()
         val chartHeight = size.height - paddingTop - paddingBottom
         val itemPx = itemWidth.toPx()
 
@@ -755,6 +766,9 @@ private fun TemperatureChart(
             )
         }
 
+        // Antes que las curvas, para que las líneas y sus cifras queden encima.
+        drawRainBars(forecasts, points, itemPx, revealX)
+
         if (hasDew) {
             drawDewCurve(measurer, forecasts, dewPoints, points, ::yFor, minT, revealX, units, font)
         }
@@ -762,6 +776,49 @@ private fun TemperatureChart(
         drawTemperatureCurve(measurer, forecasts, points, paddingTop, revealX, units, font, ink)
     }
 }
+
+/**
+ * Cuánto sube la barra de una hora con [mm] de lluvia, de 0 a 1.
+ *
+ * La escala es fija, no relativa a la hora más lluviosa: así una llovizna se ve
+ * baja aunque no llueva más en todo el día. Va por la raíz porque la mayoría de
+ * las horas no llegan a un milímetro, y en proporción no se verían.
+ */
+internal fun rainBarFraction(mm: Double?): Float =
+    sqrt(((mm ?: 0.0) / RAIN_BAR_FULL_MM).coerceIn(0.0, 1.0)).toFloat()
+
+/** Una barra por hora con lluvia, desde el borde de abajo. */
+private fun DrawScope.drawRainBars(
+    forecasts: List<HourlyForecast>,
+    points: List<Offset>,
+    itemPx: Float,
+    revealX: Float,
+) {
+    val width = itemPx * 0.56f
+    val corner = CornerRadius(4.dp.toPx())
+    forecasts.forEachIndexed { i, forecast ->
+        val fraction = rainBarFraction(forecast.precipitation)
+        if (fraction == 0f) return@forEachIndexed
+        val left = points[i].x - width / 2
+        // Completa cuando el trazo llega a su borde derecho, que siempre queda a la vista.
+        val grown = ((revealX - left) / width).coerceIn(0f, 1f)
+        val top = size.height - RAIN_BAR_MAX_HEIGHT.toPx() * fraction * grown
+        if (top >= size.height) return@forEachIndexed
+        val bar = Path().apply {
+            addRoundRect(
+                RoundRect(
+                    Rect(left, top, left + width, size.height),
+                    topLeft = corner,
+                    topRight = corner,
+                ),
+            )
+        }
+        drawPath(bar, RAIN_BAR_COLOR)
+    }
+}
+
+/** Más oscuro que el azul de la probabilidad: el rocío, celeste, cae encima y se tiene que leer. */
+private val RAIN_BAR_COLOR = Color(0xD92B7CB3)
 
 /**
  * Dibuja [block] recortado a lo que la animación lleve trazado.
