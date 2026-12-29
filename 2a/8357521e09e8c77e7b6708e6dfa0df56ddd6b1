@@ -1,0 +1,29 @@
+app/src/main/java/com/nubo/nubo/data/local/WeatherStorage.kt
+  s_da0af7ac2205ea::t_e81682e6a74e29 157-160,186-190
+app/src/main/java/com/nubo/nubo/data/repository/Repositories.kt
+  s_da0af7ac2205ea::t_7bc152b6e1d7d7 39,173-181,183-184,187-188
+app/src/test/java/com/nubo/nubo/data/repository/PartialForecastTest.kt
+  s_da0af7ac2205ea::t_f35b354031ac8c 1-104
+app/src/test/java/com/nubo/nubo/data/repository/RefreshLimitsTest.kt
+  s_da0af7ac2205ea::t_99878edd9b2128 69-74
+app/src/test/java/com/nubo/nubo/ui/weather/StaleRefreshTest.kt
+  s_da0af7ac2205ea::t_d3d4f421c48f72 7,152-169,417-418
+app/src/test/java/com/nubo/nubo/work/BackgroundWorkersTest.kt
+  s_da0af7ac2205ea::t_1fd7e31f368722 215-227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2a8357521e09e8c77e7b6708e6dfa0df56ddd6b1",
+  "prompts": {},
+  "sessions": {
+    "s_da0af7ac2205ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "784e8c3d-86b2-450e-ac67-6ed083fc98c1",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
