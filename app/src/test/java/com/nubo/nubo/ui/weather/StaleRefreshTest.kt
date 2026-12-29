@@ -62,7 +62,7 @@ class StaleRefreshTest {
 
     @After
     fun tearDown() {
-        viewModel?.viewModelScope?.cancel()
+        viewModel?.closeAndDrain(storage)
     }
 
     @Test

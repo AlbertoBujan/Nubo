@@ -11,7 +11,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.lifecycle.viewModelScope
 import com.nubo.nubo.R
 import com.nubo.nubo.data.local.WeatherStorage
 import com.nubo.nubo.data.remote.Coordinates
@@ -25,7 +24,6 @@ import com.nubo.nubo.domain.landscape.Landscape
 import com.nubo.nubo.domain.model.AlertType
 import com.nubo.nubo.domain.model.SavedLocation
 import com.nubo.nubo.domain.model.WeatherAlert
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After
@@ -113,7 +111,7 @@ class CityClockTest {
     }
 
     @After
-    fun cierraLaApp() = vm.viewModelScope.cancel()
+    fun cierraLaApp() = vm.closeAndDrain(storage)
 
     private val city get() = vm.uiState.value.cities.getValue(tokyo.locationId)
 
