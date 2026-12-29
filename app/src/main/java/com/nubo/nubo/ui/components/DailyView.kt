@@ -490,6 +490,7 @@ private fun DayConditions(
                         value = apparentRange(
                             forecast.apparentMin?.let(units::temperature),
                             forecast.apparentMax?.let(units::temperature),
+                            stringResource(R.string.apparent_range),
                         ),
                         caption = null,
                     )
@@ -657,13 +658,10 @@ internal fun alertBarCutsAt(
 internal fun toggledExpansion(current: LocalDate?, tapped: LocalDate): LocalDate? =
     if (current == tapped) null else tapped
 
-/** "14° a 20°", o solo el valor que haya, o nada. */
-internal fun apparentRange(forecast: DailyForecast): String? =
-    apparentRange(forecast.apparentMin, forecast.apparentMax)
-
-internal fun apparentRange(min: Int?, max: Int?): String? {
+/** "14° a 20°" con el [pattern] del idioma, o solo el valor que haya, o nada. */
+internal fun apparentRange(min: Int?, max: Int?, pattern: String): String? {
     return when {
-        min != null && max != null -> "$min° a $max°"
+        min != null && max != null -> pattern.format("$min°", "$max°")
         max != null -> "$max°"
         min != null -> "$min°"
         else -> null

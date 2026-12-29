@@ -1,9 +1,13 @@
 package com.nubo.nubo.ui.components
 
-import com.nubo.nubo.domain.model.DailyForecast
+import com.nubo.nubo.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import java.time.LocalDate
 
 /**
@@ -35,31 +39,33 @@ class DailyExpansionTest {
 }
 
 /** Formato del rango de sensación térmica del día. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class ApparentRangeTest {
 
-    private fun day(min: Int?, max: Int?) = DailyForecast(
-        date = LocalDate.of(2026, 8, 25),
-        tempMax = 20,
-        tempMin = 14,
-        skyStateCode = "3",
-        precipitationProbability = 0,
-        apparentMin = min,
-        apparentMax = max,
-    )
+    private fun range(min: Int?, max: Int?) =
+        apparentRange(min, max, RuntimeEnvironment.getApplication().getString(R.string.apparent_range))
 
     @Test
-    fun `con los dos extremos se escribe el rango`() {
-        assertEquals("14° a 20°", apparentRange(day(min = 14, max = 20)))
+    @Config(qualifiers = "es")
+    fun `en español se escribe con a`() {
+        assertEquals("14° a 20°", range(14, 20))
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `en ingles se escribe con to`() {
+        assertEquals("14° to 20°", range(14, 20))
     }
 
     @Test
     fun `con uno solo se escribe ese`() {
-        assertEquals("20°", apparentRange(day(min = null, max = 20)))
-        assertEquals("14°", apparentRange(day(min = 14, max = null)))
+        assertEquals("20°", range(null, 20))
+        assertEquals("14°", range(14, null))
     }
 
     @Test
     fun `sin datos no se inventa nada`() {
-        assertNull(apparentRange(day(min = null, max = null)))
+        assertNull(range(null, null))
     }
 }
