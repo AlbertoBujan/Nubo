@@ -1,0 +1,43 @@
+app/src/main/java/com/nubo/nubo/data/local/WeatherStorage.kt
+  s_829127e920b333::t_c9da80b1dc9cf5 25,371-373,382,411
+app/src/main/java/com/nubo/nubo/data/remote/OpenMeteoApi.kt
+  s_829127e920b333::t_3818a19ba54311 67,69,71,76
+app/src/main/java/com/nubo/nubo/domain/model/DailyForecast.kt
+  s_829127e920b333::t_0bb12aa0e2c850 31-34,60-61,86-87
+app/src/main/java/com/nubo/nubo/domain/model/HourlyForecast.kt
+  s_829127e920b333::t_5ce0b7f11dbdd9 30-31,75,104
+app/src/main/java/com/nubo/nubo/domain/model/Units.kt
+  s_829127e920b333::t_c4b27a56d3180c 3,63-106,112,117-118
+app/src/main/java/com/nubo/nubo/ui/components/DailyView.kt
+  s_829127e920b333::t_a507133a88ba58 392,445-461
+app/src/main/java/com/nubo/nubo/ui/components/HourlyView.kt
+  s_829127e920b333::t_486dd2713702b7 49,51-52,86,123-129,217-218,733,769-771,780-822
+app/src/main/java/com/nubo/nubo/ui/components/WeatherLabels.kt
+  s_829127e920b333::t_8b063c6f696c37 22,218-230
+app/src/main/java/com/nubo/nubo/ui/weather/SettingsPanel.kt
+  s_829127e920b333::t_03f67352e0701c 32,193-201,301-307
+app/src/main/res/values-es/strings.xml
+  s_829127e920b333::t_064dfe84332b4e 207-210
+app/src/main/res/values/strings.xml
+  s_829127e920b333::t_f7f59b74d4d082 228-233
+app/src/test/java/com/nubo/nubo/domain/model/PrecipitationTest.kt
+  s_829127e920b333::t_ea5ec3d8f0a762 1-81
+app/src/test/java/com/nubo/nubo/ui/components/RainBarTest.kt
+  s_829127e920b333::t_bc83ce0ed0c72a 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "71fc9e90295c17dd9f65b5a2408bfdc6353e3814",
+  "prompts": {},
+  "sessions": {
+    "s_829127e920b333": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01241e54-58dc-446f-ac8a-e713dd4be7c5",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
