@@ -173,7 +173,7 @@ class WeatherStorage(
 
     /**
      * Guarda la previsión. Con [alerts] o [airQualityJson] a `null` se conserva
-     * lo que hubiera de cada uno.
+     * lo que hubiera de cada uno. Si la ciudad ya no está guardada no hace nada.
      */
     suspend fun saveWeather(
         locationId: String,
@@ -202,6 +202,8 @@ class WeatherStorage(
         }
 
         store.edit { prefs ->
+            // Borrada mientras se descargaba: nadie volvería a limpiar esa entrada.
+            if (!prefs.isSaved(locationId)) return@edit
             val previous = prefs.weatherJson(locationId)
             val keptAlerts = alerts?.toJsonArray() ?: previous?.optJSONArray("alerts")
             val keptAir = airQualityJson ?: previous?.optJSONObject("airQuality")
@@ -227,8 +229,19 @@ class WeatherStorage(
         }
     }
 
-    suspend fun removeWeather(locationId: String) {
-        store.edit { prefs -> prefs.remove(weatherKey(locationId)) }
+    /** Borra lo guardado de una ciudad y lo devuelve, por si hay que deshacerlo. */
+    suspend fun removeWeather(locationId: String): String? {
+        var removed: String? = null
+        store.edit { prefs -> removed = prefs.remove(weatherKey(locationId)) }
+        return removed
+    }
+
+    /** Deshace [removeWeather]. Si entretanto se ha guardado algo, es más nuevo y se queda. */
+    suspend fun restoreWeather(locationId: String, removed: String) {
+        store.edit { prefs ->
+            val key = weatherKey(locationId)
+            if (key !in prefs) prefs[key] = removed
+        }
     }
 
     // ── Paisaje de cada ciudad ──────────────────────────────────────────────
@@ -377,6 +390,12 @@ class WeatherStorage(
 
         fun manualLandscapeKey(locationId: String) =
             stringPreferencesKey("landscape_manual_$locationId")
+
+        /** Sin lista guardada aún —no se pudo escribir— se da por buena. */
+        fun Preferences.isSaved(locationId: String): Boolean =
+            this[LOCATIONS_KEY]?.any {
+                SavedLocation.fromPrefsString(it.substringAfter(':'))?.locationId == locationId
+            } ?: true
 
         fun Preferences.weatherJson(locationId: String): JSONObject? =
             this[weatherKey(locationId)]?.let { runCatching { JSONObject(it) }.getOrNull() }

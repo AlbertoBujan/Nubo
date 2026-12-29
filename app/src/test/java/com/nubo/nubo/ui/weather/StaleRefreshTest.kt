@@ -340,6 +340,7 @@ class StaleRefreshTest {
         waitUntil { vm.city(tokyo).alerts == listOf(storm) }
         repeat(20) { idle(); Thread.sleep(10) }
         assertEquals(setOf(tokyo.locationId), vm.uiState.value.cities.keys)
+        assertEquals(null, runBlocking { storage.loadWeather(coruna.locationId) })
     }
 
     private val storm = WeatherAlert("rojo", "", "", "", "", "", null, null, "", AlertType.WIND)
@@ -374,6 +375,90 @@ class StaleRefreshTest {
         network.answer()
         waitUntil { !vm.city(coruna).isLoading }
         assertEquals(NEW, vm.city(coruna).hourly.first().temperature)
+    }
+
+    @Test
+    fun `deshacer un borrado devuelve la prevision al disco`() {
+        save(coruna to clock, tokyo to clock)
+        onDisk { storage.saveAlerts(coruna.locationId, listOf(storm)) }
+        val vm = open()
+
+        vm.removeLocation(0)
+        waitForDisk { storage.loadWeather(coruna.locationId) == null }
+        vm.undoRemove()
+        waitForDisk { storage.loadWeather(coruna.locationId) != null }
+
+        val restored = runBlocking { storage.loadWeather(coruna.locationId)!! }
+        assertEquals(clock, restored.lastUpdated)
+        assertEquals(OLD, restored.hourly.first().temperature)
+        assertEquals(listOf(storm), restored.alerts)
+        assertEquals(emptyList<String>(), network.requests)
+    }
+
+    @Test
+    fun `deshacer conserva que no se han podido comprobar los avisos`() {
+        save(coruna to clock, tokyo to clock)
+        val vm = open()
+        vm.refreshWeather(coruna.locationId)
+        idle()
+        network.fail()
+        waitUntil { vm.city(coruna).alertsFailed }
+
+        vm.removeLocation(0)
+        waitForDisk { storage.loadWeather(coruna.locationId) == null }
+        repeat(20) { idle(); Thread.sleep(10) }
+        vm.undoRemove()
+        waitForDisk { storage.loadWeather(coruna.locationId) != null }
+        repeat(20) { idle(); Thread.sleep(10) }
+
+        assertTrue(vm.city(coruna).alertsFailed)
+    }
+
+    @Test
+    fun `deshacer enseña lo que bajo la tarea de fondo mientras se descargaba`() {
+        save(coruna to clock.minusDays(2), tokyo to clock)
+        val vm = open()
+        onDisk { storage.saveWeather(coruna.locationId, forecastJson(NEW), listOf(storm), null, clock) }
+        repeat(20) { idle(); Thread.sleep(10) }
+
+        vm.removeLocation(0)
+        waitForDisk { storage.loadWeather(coruna.locationId) == null }
+        repeat(20) { idle(); Thread.sleep(10) }
+        vm.undoRemove()
+        waitUntil { network.requests.size == 2 }
+        network.fail() // La primera, que se canceló al borrar.
+        network.fail()
+
+        waitUntil { vm.city(coruna).hourly.first().temperature == NEW }
+        assertEquals(listOf(storm), vm.city(coruna).alerts)
+    }
+
+    @Test
+    fun `deshacer sin esperar a que termine el borrado tambien la devuelve`() {
+        save(coruna to clock, tokyo to clock)
+        val vm = open()
+
+        vm.removeLocation(0)
+        vm.undoRemove()
+        waitUntil { vm.uiState.value.locations.size == 2 }
+        repeat(20) { idle(); Thread.sleep(10) }
+
+        assertEquals(clock, runBlocking { storage.loadWeather(coruna.locationId) }?.lastUpdated)
+        assertEquals(listOf(coruna, tokyo).map { it.locationId }, runBlocking { storage.loadLocations() }.map { it.locationId })
+    }
+
+    @Test
+    fun `borrar una ciudad mientras se descarga no deja ni estado ni cache`() {
+        save(coruna to clock.minusDays(2), tokyo to clock)
+        val vm = open()
+
+        vm.removeLocation(0)
+        waitForDisk { storage.loadWeather(coruna.locationId) == null }
+        network.answer()
+        repeat(20) { idle(); Thread.sleep(10) }
+
+        assertEquals(setOf(tokyo.locationId), vm.uiState.value.cities.keys)
+        assertEquals(null, runBlocking { storage.loadWeather(coruna.locationId) })
     }
 
     @Test
@@ -517,7 +602,8 @@ class StaleRefreshTest {
 
     // ── Montaje ─────────────────────────────────────────────────────────────
 
-    private fun save(vararg cities: Pair<SavedLocation, LocalDateTime>) = runBlocking {
+    // Sin bloquear el principal: el test anterior puede haber dejado en él una escritura a medias.
+    private fun save(vararg cities: Pair<SavedLocation, LocalDateTime>) = onDisk {
         storage.saveLocations(cities.map { it.first })
         cities.forEach { (city, updatedAt) ->
             storage.saveWeather(city.locationId, forecastJson(OLD), emptyList(), null, updatedAt)

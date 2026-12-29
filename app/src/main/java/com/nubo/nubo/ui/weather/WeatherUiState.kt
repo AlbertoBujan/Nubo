@@ -26,6 +26,7 @@ import com.nubo.nubo.ui.scene.SkyPosition
 import com.nubo.nubo.ui.scene.isWindy
 import com.nubo.nubo.ui.scene.windSlant
 import com.nubo.nubo.domain.weather.sunPhaseAt
+import kotlinx.coroutines.Deferred
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -353,6 +354,8 @@ data class RemovedLocation(
     val index: Int,
     val location: SavedLocation,
     val weather: CityWeather?,
+    /** Lo que había en disco; termina cuando el borrado ha acabado. */
+    val saved: Deferred<String?>,
 )
 
 /**

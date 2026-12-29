@@ -35,6 +35,7 @@ import com.nubo.nubo.ui.scene.SkyPass
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -79,6 +80,9 @@ class WeatherViewModel(
 
     /** Descarga en curso de cada ciudad, para no lanzar dos a la vez. */
     private val loads = mutableMapOf<String, Job>()
+
+    /** Lo que se ha repuesto en disco al deshacer un borrado. */
+    private val restored = mutableMapOf<String, String>()
 
     /** Ciudades que otro ha escrito en disco mientras se descargaban aquí. */
     private val writtenMeanwhile = mutableSetOf<String>()
@@ -178,7 +182,10 @@ class WeatherViewModel(
         storage.weatherEntries
             .catch { if (it is IOException) Log.w(TAG, "No se puede leer el disco: ${it.message}") else throw it }
             .collect { entries ->
-                val changed = entries.filter { (id, json) -> seen[id] != json }.keys
+                val changed = entries.filter { (id, json) ->
+                    // Lo repuesto al deshacer no es nuevo: la pantalla ya tiene eso o más.
+                    seen[id] != json && restored.remove(id) != json
+                }.keys
                 seen = entries
                 changed.forEach { id ->
                     // La descarga en marcha es más nueva y lo sobrescribirá; si
@@ -651,16 +658,20 @@ class WeatherViewModel(
                 )
             }
 
+            val saved = async {
+                storage.saveLocations(locations)
+                storage.removeWeather(location.locationId)
+                    .also { storage.saveLandscape(location.locationId, LandscapeChoice()) }
+            }
             lastRemoved = RemovedLocation(
                 index = index,
                 location = location,
                 // Sin la marca de carga: su descarga se acaba de cancelar.
                 weather = state.cities[location.locationId]?.copy(isLoading = false),
+                saved = saved,
             )
 
-            storage.saveLocations(locations)
-            storage.removeWeather(location.locationId)
-            storage.saveLandscape(location.locationId, LandscapeChoice())
+            saved.await()
             refreshLiveAlerts()
         }
     }
@@ -677,6 +688,9 @@ class WeatherViewModel(
         lastRemoved = null
 
         viewModelScope.launch {
+            // Con el borrado a medias, lo que se guarde aquí lo borraría él después.
+            val saved = removed.saved.await()
+
             val state = _uiState.value
             if (state.locations.any { it.locationId == removed.location.locationId }) return@launch
 
@@ -701,6 +715,13 @@ class WeatherViewModel(
             }
 
             storage.saveLocations(locations)
+            saved?.let {
+                // Salvo que otro lo escribiera durante la descarga que se canceló:
+                // la pantalla no llegó a verlo.
+                val unseen = writtenMeanwhile.remove(removed.location.locationId)
+                if (!unseen) restored[removed.location.locationId] = it
+                unlessDiskFails { storage.restoreWeather(removed.location.locationId, it) }
+            }
             refreshAstro(removed.location.locationId)
             refreshIfStale(removed.location.locationId)
             refreshLiveAlerts()
@@ -927,10 +948,11 @@ class WeatherViewModel(
         }
     }
 
+    /** Cambia los datos de una ciudad; si ya no está en la lista, no la resucita. */
     private fun updateCity(locationId: String, transform: (CityWeather) -> CityWeather) {
         _uiState.update { state ->
             val name = state.locations.firstOrNull { it.locationId == locationId }?.nombre
-                ?: state.cities[locationId]?.name.orEmpty()
+                ?: return@update state
             val current = state.cities[locationId]
                 ?: CityWeather(locationId = locationId, name = name)
             state.copy(cities = state.cities + (locationId to transform(current).copy(name = name, now = instant())))
