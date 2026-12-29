@@ -655,7 +655,7 @@ private fun TopBar(
 }
 
 @Composable
-private fun CityPage(
+internal fun CityPage(
     city: CityWeather,
     scrollState: ScrollState,
     collapse: Float,

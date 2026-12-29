@@ -115,6 +115,8 @@ dependencies {
     // en un test de JVM puro son stubs vacíos; Robolectric aporta la
     // implementación real sin necesidad de un dispositivo.
     testImplementation(libs.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.ui.test.junit4)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

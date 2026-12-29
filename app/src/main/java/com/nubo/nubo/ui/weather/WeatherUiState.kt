@@ -27,6 +27,7 @@ import com.nubo.nubo.ui.scene.isWindy
 import com.nubo.nubo.ui.scene.windSlant
 import com.nubo.nubo.domain.weather.sunPhaseAt
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -100,12 +101,19 @@ data class CityWeather(
     val sunPath: List<Float> = emptyList(),
     val moonPath: List<Float> = emptyList(),
     val lastUpdated: LocalDateTime? = null,
+    /**
+     * El momento con el que se pinta la ciudad; el ViewModel lo adelanta cada minuto.
+     *
+     * Es un dato y no una lectura del reloj porque Compose se salta la página si
+     * la ciudad no cambia, y «Ahora» se quedaba en la hora a la que se abrió.
+     */
+    val now: Instant = Instant.now(),
 ) {
     /** Zona del sitio; la del dispositivo si aún no se conoce. */
     val zone: ZoneId get() = zoneOf(timeZone)
 
-    /** Hora local del sitio ahora mismo. */
-    val nowThere: LocalDateTime get() = LocalDateTime.now(zone)
+    /** [now] en la hora local del sitio. */
+    val nowThere: LocalDateTime get() = LocalDateTime.ofInstant(now, zone)
 
     /** Los de [alerts] que no han caducado desde que se descargaron. */
     val activeAlerts: List<WeatherAlert>
@@ -358,15 +366,6 @@ data class WeatherUiState(
     val locations: List<SavedLocation> = emptyList(),
     val cities: Map<String, CityWeather> = emptyMap(),
     val currentIndex: Int = 0,
-    /**
-     * Contador que avanza cada minuto.
-     *
-     * No lo lee nadie: existe para que el estado se vuelva a emitir y la
-     * interfaz relea las fases solares, que dependen de la hora y no de
-     * ningún dato guardado. Antes aquí había una `sunPhase` global, que es
-     * justo lo que no puede haber con ciudades en husos distintos.
-     */
-    val clockTick: Int = 0,
     val isRefreshing: Boolean = false,
     val isLocating: Boolean = false,
     val searchResults: List<SearchResult> = emptyList(),

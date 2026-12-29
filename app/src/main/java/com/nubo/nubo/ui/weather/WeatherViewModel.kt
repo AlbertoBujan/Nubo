@@ -42,6 +42,7 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import com.nubo.nubo.domain.model.Units
@@ -61,6 +62,8 @@ class WeatherViewModel(
     private val storage: WeatherStorage,
     /** Reloj del móvil, con el que se mide la antigüedad de lo descargado. */
     private val now: () -> LocalDateTime = LocalDateTime::now,
+    /** El momento con el que se pintan las ciudades, cada una en su zona. */
+    private val instant: () -> Instant = Instant::now,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WeatherUiState())
@@ -99,7 +102,7 @@ class WeatherViewModel(
 
     init {
         viewModelScope.launch { initialize() }
-        viewModelScope.launch { trackSunPhase() }
+        viewModelScope.launch { trackClock() }
     }
 
     // ── Arranque ────────────────────────────────────────────────────────────
@@ -142,7 +145,7 @@ class WeatherViewModel(
         }
 
         locations.forEach { refreshAstro(it.locationId) }
-        updateSunPhase()
+        advanceClock()
 
         // Las ciudades sin caché se cargan de red; las que la tienen se
         // muestran ya y solo se refrescan si se ha quedado vieja.
@@ -184,27 +187,25 @@ class WeatherViewModel(
      * recalculan al cambiar el día, porque encontrar el orto lunar
      * exige un barrido iterativo y no vale la pena repetirlo cada minuto.
      */
-    private suspend fun trackSunPhase() {
+    private suspend fun trackClock() {
         while (true) {
-            // Si allí ha cambiado el día hacen falta su orto y su ocaso nuevos: con
-            // los de ayer, todo lo posterior al ocaso se queda en noche. El resto
-            // de las veces vuelve enseguida.
-            _uiState.value.locations.forEach { refreshAstro(it.locationId) }
-            updateSunPhase()
-            delay(SUN_PHASE_REFRESH_MILLIS)
+            tick()
+            delay(CLOCK_REFRESH_MILLIS)
         }
     }
 
-    /**
-     * Despierta el estado para que las fases solares se recalculen.
-     *
-     * Ya no guarda ninguna fase: cada ciudad calcula la suya con su propio
-     * reloj (`CityWeather.sunPhase`). Lo único que hace falta es volver a
-     * emitir el estado cada minuto para que la interfaz relea esos valores,
-     * porque dependen de la hora y no de ningún dato guardado.
-     */
-    private fun updateSunPhase() {
-        _uiState.update { it.copy(clockTick = it.clockTick + 1) }
+    private suspend fun tick() {
+        // Si allí ha cambiado el día hacen falta su orto y su ocaso nuevos: con
+        // los de ayer, todo lo posterior al ocaso se queda en noche. El resto
+        // de las veces vuelve enseguida.
+        _uiState.value.locations.forEach { refreshAstro(it.locationId) }
+        advanceClock()
+    }
+
+    /** Pone en hora todas las ciudades: de [CityWeather.now] sale todo lo que depende de ella. */
+    private fun advanceClock() {
+        val now = instant()
+        _uiState.update { state -> state.copy(cities = state.cities.mapValues { it.value.copy(now = now) }) }
     }
 
     // ── Carga de datos ──────────────────────────────────────────────────────
@@ -266,6 +267,8 @@ class WeatherViewModel(
 
     /** La app vuelve a verse: se refrescan las ciudades que se han quedado viejas. */
     fun onAppVisible() {
+        // Con el móvil dormido el minutero se para: sin esto se vería la hora de antes.
+        viewModelScope.launch { tick() }
         _uiState.value.locations.forEach { refreshIfStale(it.locationId) }
     }
 
@@ -331,7 +334,6 @@ class WeatherViewModel(
         }
 
         refreshAstro(locationId)
-        updateSunPhase()
 
         suspend fun save() = storage.saveWeather(
             locationId = locationId,
@@ -440,7 +442,7 @@ class WeatherViewModel(
         // "Hoy" y "ahora" son los del sitio, no los del teléfono: en Tokio el
         // amanecer que toca calcular no es el del día que aquí es hoy.
         val zone = zoneOf(_uiState.value.cities[locationId]?.timeZone ?: location.timeZone)
-        val now = LocalDateTime.now(zone)
+        val now = LocalDateTime.ofInstant(instant(), zone)
         val today = now.toLocalDate()
         if (astroDay[locationId] == today) return
 
@@ -574,7 +576,6 @@ class WeatherViewModel(
             storage.saveLocations(locations)
             storage.removeWeather(location.locationId)
             storage.saveLandscape(location.locationId, LandscapeChoice())
-            updateSunPhase()
             refreshLiveAlerts()
         }
     }
@@ -622,7 +623,7 @@ class WeatherViewModel(
                 storage.saveLandscape(removed.location.locationId, it.landscape)
             }
             detectLandscape(removed.location)
-            updateSunPhase()
+            advanceClock()
         }
     }
 
@@ -670,7 +671,6 @@ class WeatherViewModel(
         if (index !in _uiState.value.locations.indices) return
 
         _uiState.update { it.copy(currentIndex = index) }
-        updateSunPhase()
 
         val locationId = _uiState.value.locations[index].locationId
         viewModelScope.launch { refreshAstro(locationId) }
@@ -848,13 +848,13 @@ class WeatherViewModel(
                 ?: state.cities[locationId]?.name.orEmpty()
             val current = state.cities[locationId]
                 ?: CityWeather(locationId = locationId, name = name)
-            state.copy(cities = state.cities + (locationId to transform(current).copy(name = name)))
+            state.copy(cities = state.cities + (locationId to transform(current).copy(name = name, now = instant())))
         }
     }
 
     companion object {
         private const val TAG = "WeatherViewModel"
-        private const val SUN_PHASE_REFRESH_MILLIS = 60_000L
+        private const val CLOCK_REFRESH_MILLIS = 60_000L
         private const val SEARCH_DEBOUNCE_MILLIS = 200L
 
         /** Antigüedad a partir de la cual la previsión se vuelve a pedir sola. */
