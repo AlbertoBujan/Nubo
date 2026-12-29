@@ -24,12 +24,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,18 +33,17 @@ import androidx.compose.ui.unit.sp
 import com.nubo.nubo.BuildConfig
 import com.nubo.nubo.data.remote.AvailableUpdate
 import com.nubo.nubo.data.remote.UpdateService
-import kotlinx.coroutines.launch
 
 /** Aviso de nueva versión disponible en GitHub Releases. */
 @Composable
 fun UpdateDialog(
     update: AvailableUpdate,
+    /** Cuánto se ha descargado, de 0 a 1, o nulo si aún no se ha empezado. */
+    progress: Float?,
     onDismiss: () -> Unit,
-    onInstall: suspend ((Float) -> Unit) -> Boolean,
+    onInstall: () -> Unit,
 ) {
-    var downloading by remember { mutableStateOf(false) }
-    var progress by remember { mutableFloatStateOf(0f) }
-    val scope = rememberCoroutineScope()
+    val downloading = progress != null
 
     NuboDialog(
         // Mientras descarga no se puede cerrar: cancelar a medias dejaría un
@@ -59,7 +52,7 @@ fun UpdateDialog(
         title = { Text(stringResource(R.string.update_available), color = Color.White) },
         text = {
             Column {
-                if (!downloading) {
+                if (progress == null) {
                     Text(
                         stringResource(R.string.update_body, update.version),
                         color = Color.White.copy(alpha = 0.75f),
@@ -81,14 +74,7 @@ fun UpdateDialog(
         },
         confirmButton = {
             if (!downloading) {
-                TextButton(onClick = {
-                    downloading = true
-                    scope.launch {
-                        val ok = onInstall { progress = it }
-                        // Al lanzar el instalador el diálogo ya no pinta nada.
-                        if (ok) onDismiss() else downloading = false
-                    }
-                }) {
+                TextButton(onClick = onInstall) {
                     Text(stringResource(R.string.update_now))
                 }
             }

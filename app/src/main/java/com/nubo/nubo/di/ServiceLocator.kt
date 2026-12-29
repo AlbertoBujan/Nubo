@@ -24,12 +24,13 @@ import com.nubo.nubo.data.repository.LocationRepository
 import com.nubo.nubo.data.repository.LocationRepositoryImpl
 import com.nubo.nubo.data.repository.WeatherRepository
 import com.nubo.nubo.data.repository.WeatherRepositoryImpl
+import com.nubo.nubo.ui.weather.UpdateViewModel
 import com.nubo.nubo.ui.weather.WeatherViewModel
 
 /**
  * Dependencias compartidas.
  *
- * Se resuelve a mano en vez de con Hilt: la app tiene un único ViewModel y un
+ * Se resuelve a mano en vez de con Hilt: la app tiene dos ViewModel y un
  * puñado de servicios, así que un contenedor completo añadiría procesadores de
  * anotaciones y tiempo de compilación sin resolver ningún problema real.
  *
@@ -104,6 +105,15 @@ object ServiceLocator {
 
     fun updateService(context: Context): UpdateService =
         UpdateService(context.applicationContext, http)
+
+    fun updateViewModelFactory(context: Context): ViewModelProvider.Factory =
+        object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                val service = updateService(context)
+                return UpdateViewModel(service::checkForUpdates, service::downloadAndInstall) as T
+            }
+        }
 
     /** Factoría del ViewModel de la pantalla del tiempo. */
     fun weatherViewModelFactory(context: Context): ViewModelProvider.Factory =

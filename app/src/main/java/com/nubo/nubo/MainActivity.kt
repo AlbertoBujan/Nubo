@@ -1,20 +1,5 @@
 package com.nubo.nubo
 
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.collectLatest
-import com.nubo.nubo.ui.weather.text
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.Alignment
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.Box
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -22,11 +7,20 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -35,24 +29,29 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.nubo.nubo.data.remote.AvailableUpdate
 import com.nubo.nubo.di.ServiceLocator
 import com.nubo.nubo.ui.theme.NuboTheme
 import com.nubo.nubo.ui.weather.AppDrawer
 import com.nubo.nubo.ui.weather.LandscapeSheet
 import com.nubo.nubo.ui.weather.SearchLocationSheet
 import com.nubo.nubo.ui.weather.UpdateDialog
-import com.nubo.nubo.data.remote.UpdateService
+import com.nubo.nubo.ui.weather.UpdateViewModel
+import com.nubo.nubo.ui.weather.text
 import com.nubo.nubo.ui.components.LocalUnits
 import com.nubo.nubo.ui.weather.UiScale
 import com.nubo.nubo.ui.weather.AboutDialog
@@ -63,66 +62,21 @@ import com.nubo.nubo.ui.weather.WeatherScreen
 import com.nubo.nubo.ui.weather.WeatherViewModel
 import com.nubo.nubo.work.BackgroundSchedule
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
-    /** El permiso se pide solo cuando el usuario elige localizarse. */
-    private var onPermissionResult: ((Boolean) -> Unit)? = null
-
-    private val locationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { grants ->
-        onPermissionResult?.invoke(grants.values.any { it })
-        onPermissionResult = null
-    }
-
-    private var onNotificationPermissionResult: ((Boolean) -> Unit)? = null
-
-    private val notificationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        onNotificationPermissionResult?.invoke(granted)
-        onNotificationPermissionResult = null
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {
-            NuboApp(
-                requestNotificationPermission = { callback ->
-                    // Antes de Android 13 no existe el permiso: pedirlo no
-                    // abriría ningún diálogo y el interruptor se quedaría
-                    // esperando una respuesta que no llega.
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                        callback(true)
-                    } else {
-                        onNotificationPermissionResult = callback
-                        notificationPermissionLauncher.launch(
-                            Manifest.permission.POST_NOTIFICATIONS,
-                        )
-                    }
-                },
-                requestLocationPermission = { callback ->
-                    onPermissionResult = callback
-                    locationPermissionLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_COARSE_LOCATION,
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                        ),
-                    )
-                },
-            )
-        }
+        setContent { NuboApp() }
     }
 }
 
 @Composable
-private fun NuboApp(
-    requestLocationPermission: ((Boolean) -> Unit) -> Unit,
-    requestNotificationPermission: ((Boolean) -> Unit) -> Unit,
-) {
+private fun NuboApp() {
     val context = LocalContext.current
     val viewModel: WeatherViewModel = viewModel(
         factory = ServiceLocator.weatherViewModelFactory(context),
@@ -132,26 +86,32 @@ private fun NuboApp(
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    var showSearch by remember { mutableStateOf(false) }
-    var showAbout by remember { mutableStateOf(false) }
-    var landscapeCityId by remember { mutableStateOf<String?>(null) }
-    var drawerSettings by remember { mutableStateOf(false) }
-    var update by remember { mutableStateOf<AvailableUpdate?>(null) }
-    // Solo la comprobación **manual** informa de que no hay novedades: la del
-    // arranque no la ha pedido nadie y no debe interrumpir para decir que no
-    // pasa nada.
-    var manualCheck by remember { mutableStateOf<UpdateService.UpdateCheck?>(null) }
-    var checking by remember { mutableStateOf(false) }
-    var notificationsBlocked by remember { mutableStateOf(false) }
+    // Con `rememberSaveable`, para que girar el móvil no cierre lo que esté abierto.
+    var showSearch by rememberSaveable { mutableStateOf(false) }
+    var showAbout by rememberSaveable { mutableStateOf(false) }
+    var landscapeCityId by rememberSaveable { mutableStateOf<String?>(null) }
+    var drawerSettings by rememberSaveable { mutableStateOf(false) }
+    var notificationsBlocked by rememberSaveable { mutableStateOf(false) }
 
-    val updateService = remember(context) { ServiceLocator.updateService(context) }
+    val updates: UpdateViewModel = viewModel(factory = ServiceLocator.updateViewModelFactory(context))
+    val updateState by updates.uiState.collectAsStateWithLifecycle()
 
-    // La comprobación de actualizaciones va al arrancar, una sola vez.
-    LaunchedEffect(Unit) {
-        (updateService.checkForUpdates() as? UpdateService.UpdateCheck.Available)?.let {
-            update = it.update
-        }
+    // Los permisos se piden solo cuando hacen falta. La respuesta llega aunque el
+    // móvil se gire con el diálogo del sistema abierto.
+    val locationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { grants ->
+        if (grants.values.any { it }) viewModel.addCurrentLocation() else viewModel.onLocationDenied()
     }
+    // El interruptor no se enciende hasta que el sistema concede el permiso:
+    // quedaría encendido sin que llegase nunca una notificación.
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) viewModel.setAlertNotifications(true) else notificationsBlocked = true
+    }
+
+    val snackbar = remember { SnackbarHostState() }
 
     // En el primer arranque aún no hay ciudades y no hace nada: de esa carga se
     // ocupa el ViewModel. Sirve para cuando se vuelve con el proceso vivo.
@@ -167,7 +127,6 @@ private fun NuboApp(
         }
     }
 
-    val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
     LaunchedEffect(lifecycleOwner, resources) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -199,12 +158,6 @@ private fun NuboApp(
 
     // Estando en los ajustes, atrás vuelve a la lista en vez de cerrar el menú.
     BackHandler(enabled = drawerState.isOpen && drawerSettings) { drawerSettings = false }
-
-    fun locateThenAdd() {
-        requestLocationPermission { granted ->
-            if (granted) viewModel.addCurrentLocation() else viewModel.onLocationDenied()
-        }
-    }
 
     // Agrandar la interfaz es multiplicar la densidad: crecen los dp y los sp a
     // la vez, así que las cajas acompañan a su texto en vez de quedarse
@@ -250,32 +203,17 @@ private fun NuboApp(
                 onIntervalChange = viewModel::setBackgroundInterval,
                 alertNotifications = state.alertNotifications,
                 onAlertNotificationsChange = { enabled ->
-                    if (!enabled) {
-                        viewModel.setAlertNotifications(false)
+                    // Antes de Android 13 no existe el permiso: pedirlo no
+                    // abriría ningún diálogo.
+                    if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     } else {
-                        // El interruptor no se enciende hasta que el sistema
-                        // concede el permiso: quedaría encendido sin que
-                        // llegase nunca una notificación.
-                        requestNotificationPermission { granted ->
-                            if (granted) {
-                                viewModel.setAlertNotifications(true)
-                            } else {
-                                notificationsBlocked = true
-                            }
-                        }
+                        viewModel.setAlertNotifications(enabled)
                     }
                 },
                 onCheckUpdates = {
-                    scope.launch {
-                        checking = true
-                        drawerState.close()
-                        val result = updateService.checkForUpdates()
-                        checking = false
-                        when (result) {
-                            is UpdateService.UpdateCheck.Available -> update = result.update
-                            else -> manualCheck = result
-                        }
-                    }
+                    updates.checkNow()
+                    scope.launch { drawerState.close() }
                 },
                 onShowAbout = { showAbout = true },
             )
@@ -314,7 +252,12 @@ private fun NuboApp(
                 showSearch = false
             },
             onUseCurrentLocation = {
-                locateThenAdd()
+                locationPermission.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                    ),
+                )
                 showSearch = false
             },
             onDismiss = {
@@ -332,20 +275,21 @@ private fun NuboApp(
         )
     }
 
-    update?.let { available ->
+    updateState.available?.let { available ->
         UpdateDialog(
             update = available,
-            onDismiss = { update = null },
-            onInstall = { onProgress -> updateService.downloadAndInstall(available.downloadUrl, onProgress) },
+            progress = updateState.progress,
+            onDismiss = updates::postpone,
+            onInstall = updates::install,
         )
     }
 
-    if (checking) {
+    if (updateState.checking) {
         CheckingUpdatesDialog()
     }
 
-    manualCheck?.let { result ->
-        UpdateCheckDialog(result = result, onDismiss = { manualCheck = null })
+    updateState.manualResult?.let { result ->
+        UpdateCheckDialog(result = result, onDismiss = updates::dismissResult)
     }
 
     if (notificationsBlocked) {

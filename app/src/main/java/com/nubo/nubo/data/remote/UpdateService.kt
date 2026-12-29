@@ -5,7 +5,9 @@ import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
 import com.nubo.nubo.BuildConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -68,6 +70,8 @@ class UpdateService(
                 else -> UpdateCheck.UpToDate
             }
         }
+    } catch (e: CancellationException) {
+        throw e
     } catch (_: Exception) {
         UpdateCheck.Failed
     }
@@ -99,6 +103,9 @@ class UpdateService(
                     file.outputStream().use { output ->
                         val buffer = ByteArray(DOWNLOAD_BUFFER)
                         while (true) {
+                            // La descarga bloquea: sin mirarlo, acabaría y abriría
+                            // el instalador con la app ya cerrada.
+                            ensureActive()
                             val read = input.read(buffer)
                             if (read == -1) break
                             output.write(buffer, 0, read)
@@ -112,6 +119,8 @@ class UpdateService(
             onProgress(1f)
             launchInstaller(file)
             true
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             false
         }
