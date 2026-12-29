@@ -8,11 +8,13 @@ import com.nubo.nubo.data.remote.Coordinates
 import com.nubo.nubo.data.remote.GeocodingApi
 import com.nubo.nubo.data.remote.MeteoAlarmService
 import com.nubo.nubo.data.remote.AirQualityApi
+import com.nubo.nubo.data.remote.EnsembleApi
 import com.nubo.nubo.data.remote.OpenMeteoApi
 import com.nubo.nubo.data.remote.OpenMeteoException
 import com.nubo.nubo.data.remote.ReverseGeocodingApi
 import com.nubo.nubo.domain.model.AirQualityForecast
 import com.nubo.nubo.domain.model.DailyForecast
+import com.nubo.nubo.domain.model.DailySpread
 import com.nubo.nubo.domain.model.ErrorReason
 import com.nubo.nubo.domain.model.HourlyForecast
 import com.nubo.nubo.domain.model.SavedLocation
@@ -39,6 +41,10 @@ data class WeatherForecastResult(
     val airQuality: List<AirQualityForecast> = emptyList(),
     /** JSON crudo de la calidad del aire, para la caché. `null` si falló o vino sin datos. */
     val airQualityRawJson: JSONObject? = null,
+    /** Lo incierto que es cada día; vacía si el ensemble falló. */
+    val spread: List<DailySpread> = emptyList(),
+    /** JSON crudo del ensemble, para la caché. `null` si falló o vino sin datos. */
+    val spreadRawJson: JSONObject? = null,
 )
 
 class WeatherRepositoryException(val reason: ErrorReason) : Exception(reason.name)
@@ -142,6 +148,7 @@ interface WeatherRepository {
 class WeatherRepositoryImpl(
     private val api: OpenMeteoApi = OpenMeteoApi(),
     private val airQualityApi: AirQualityApi = AirQualityApi(),
+    private val ensembleApi: EnsembleApi = EnsembleApi(),
     private val limitMillis: Long = FORECAST_LIMIT_MILLIS,
 ) : WeatherRepository {
 
@@ -153,12 +160,17 @@ class WeatherRepositoryImpl(
                 throw WeatherRepositoryException(ErrorReason.NO_COORDINATES)
             }
 
-            // Las dos peticiones salen a la vez: encadenarlas duplicaría el
-            // tiempo de refresco de cada ciudad por un dato secundario.
+            // Las tres peticiones salen a la vez: encadenarlas duplicaría el
+            // tiempo de refresco de cada ciudad por datos secundarios.
             val forecastJob = async { withTimeoutOrNull(limitMillis) { api.fetchForecast(lat, lon) } }
             val airJob = async {
                 withTimeoutOrNull(limitMillis) {
                     orNull { airQualityApi.fetchAirQuality(lat, lon) }
+                }
+            }
+            val spreadJob = async {
+                withTimeoutOrNull(limitMillis) {
+                    orNull { ensembleApi.fetchSpread(lat, lon) }
                 }
             }
 
@@ -166,6 +178,9 @@ class WeatherRepositoryImpl(
             // La calidad del aire es prescindible: si su endpoint cae, la
             // predicción sigue llegando y la casilla queda vacía.
             val airJson = airJob.await()
+            // Con la previsión ya en la mano, el ensemble solo tiene un margen corto.
+            val spreadJson = withTimeoutOrNull(SPREAD_GRACE_MILLIS) { spreadJob.await() }
+            spreadJob.cancel()
 
             // La zona horaria de la respuesta manda sobre la del buscador: es
             // la que corresponde a las marcas de tiempo que vienen en este JSON.
@@ -180,6 +195,8 @@ class WeatherRepositoryImpl(
             }
             val airQuality = airJson?.let { AirQualityForecast.fromOpenMeteoJson(it) }.orEmpty()
 
+            val spread = spreadJson?.let { DailySpread.fromOpenMeteoJson(it) }.orEmpty()
+
             WeatherForecastResult(
                 daily = daily,
                 hourly = hourly,
@@ -187,12 +204,17 @@ class WeatherRepositoryImpl(
                 timeZone = timeZone,
                 airQuality = airQuality,
                 airQualityRawJson = airJson?.takeIf { airQuality.isNotEmpty() },
+                spread = spread,
+                spreadRawJson = spreadJson?.takeIf { spread.isNotEmpty() },
             )
         }
 
     private companion object {
         /** Tope para la previsión de una ciudad, con todos sus reintentos. */
         const val FORECAST_LIMIT_MILLIS = 30_000L
+
+        /** Lo que puede esperar al ensemble una previsión ya descargada. */
+        const val SPREAD_GRACE_MILLIS = 1_500L
     }
 }
 

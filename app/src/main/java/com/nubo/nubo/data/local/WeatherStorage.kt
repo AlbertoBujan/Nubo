@@ -19,6 +19,7 @@ import com.nubo.nubo.domain.landscape.detectedFromPrefs
 import com.nubo.nubo.domain.landscape.detectedToPrefs
 import com.nubo.nubo.domain.model.AirQualityForecast
 import com.nubo.nubo.domain.model.DailyForecast
+import com.nubo.nubo.domain.model.DailySpread
 import com.nubo.nubo.domain.model.HourlyForecast
 import com.nubo.nubo.domain.model.DistanceUnit
 import com.nubo.nubo.domain.model.SavedLocation
@@ -47,6 +48,7 @@ data class CachedWeather(
     val sunTimes: SunTimes?,
     val lastUpdated: Instant,
     val airQuality: List<AirQualityForecast> = emptyList(),
+    val spread: List<DailySpread> = emptyList(),
     /** Se guardó la previsión, pero no se llegó a saber nada de los avisos. */
     val alertsPending: Boolean = false,
     val alertsFailed: Boolean = false,
@@ -198,6 +200,9 @@ class WeatherStorage(
                 airQuality = decoded.optJSONObject("airQuality")
                     ?.let { AirQualityForecast.fromOpenMeteoJson(it) }
                     .orEmpty(),
+                spread = decoded.optJSONObject("spread")
+                    ?.let { DailySpread.fromOpenMeteoJson(it) }
+                    .orEmpty(),
                 alertsPending = decoded.optBoolean("alertsPending"),
                 alertsFailed = decoded.optBoolean("alertsFailed"),
             )
@@ -209,8 +214,8 @@ class WeatherStorage(
     }
 
     /**
-     * Guarda la previsión. Con [alerts] o [airQualityJson] a `null` se conserva
-     * lo que hubiera de cada uno. Si la ciudad ya no está guardada no hace nada.
+     * Guarda la previsión. Con [alerts], [airQualityJson] o [spreadJson] a `null`
+     * se conserva lo que hubiera de cada uno. Si la ciudad ya no está guardada no hace nada.
      */
     suspend fun saveWeather(
         locationId: String,
@@ -219,6 +224,7 @@ class WeatherStorage(
         sunTimes: SunTimes?,
         updatedAt: Instant,
         airQualityJson: JSONObject? = null,
+        spreadJson: JSONObject? = null,
         alertsPending: Boolean = false,
         alertsFailed: Boolean = false,
     ) {
@@ -248,6 +254,8 @@ class WeatherStorage(
             val keptAir = airQualityJson ?: previous?.optJSONObject("airQuality")
             payload.put("alerts", keptAlerts ?: JSONArray())
             payload.put("airQuality", keptAir ?: JSONObject.NULL)
+            val keptSpread = spreadJson ?: previous?.optJSONObject("spread")
+            payload.put("spread", keptSpread ?: JSONObject.NULL)
             prefs[weatherKey(locationId)] = payload.toString()
         }
     }

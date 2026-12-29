@@ -12,6 +12,7 @@ import com.nubo.nubo.data.remote.MeteoAlarmService
 import com.nubo.nubo.data.remote.MeteoAlarmZones
 import com.nubo.nubo.data.remote.AemetZoneService
 import com.nubo.nubo.data.remote.AirQualityApi
+import com.nubo.nubo.data.remote.EnsembleApi
 import com.nubo.nubo.data.remote.GeocodingApi
 import com.nubo.nubo.data.remote.ReverseGeocodingApi
 import com.nubo.nubo.data.remote.OpenMeteoApi
@@ -51,6 +52,7 @@ object ServiceLocator {
 
     private val openMeteoApi by lazy { OpenMeteoApi(http) }
     private val airQualityApi by lazy { AirQualityApi(http) }
+    private val ensembleApi by lazy { EnsembleApi(http) }
 
     @Volatile
     private var storage: WeatherStorage? = null
@@ -90,7 +92,7 @@ object ServiceLocator {
     )
 
     fun weatherRepository(): WeatherRepository =
-        WeatherRepositoryImpl(openMeteoApi, airQualityApi)
+        WeatherRepositoryImpl(openMeteoApi, airQualityApi, ensembleApi)
 
     fun landscapeRepository(): LandscapeRepository =
         LandscapeRepositoryImpl(geocodingApi, MarineApi(http))

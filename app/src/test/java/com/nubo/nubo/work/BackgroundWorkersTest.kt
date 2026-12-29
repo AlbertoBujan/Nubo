@@ -231,6 +231,20 @@ class BackgroundWorkersTest {
     }
 
     @Test
+    fun `un fallo del ensemble no borra lo que habia guardado`() = runBlocking {
+        val members = (0..9).joinToString { "\"temperature_2m_max_member0$it\":[$it]" }
+        val spread = JSONObject("{\"daily\":{\"time\":[\"2099-01-01\"],$members}}")
+        storage.saveWeather(
+            coruna.locationId, forecast(), null, null, opened.minus(Duration.ofDays(2)), spreadJson = spread,
+        )
+        openMeteo += coruna.locationId
+
+        assertEquals(Result.success(), runWeather())
+
+        assertEquals(1, storage.loadWeather(coruna.locationId)!!.spread.size)
+    }
+
+    @Test
     fun `si no se actualiza ninguna ciudad se reintenta`() {
         assertEquals(Result.retry(), runWeather())
         assertEquals(Result.success(), runWeather(attempt = 3))

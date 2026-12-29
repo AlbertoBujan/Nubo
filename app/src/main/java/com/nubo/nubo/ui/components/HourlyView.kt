@@ -52,6 +52,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.StrokeCap
@@ -72,6 +73,7 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nubo.nubo.domain.model.HourlyForecast
+import com.nubo.nubo.domain.model.TemperatureSpread
 import com.nubo.nubo.domain.model.AlertType
 import com.nubo.nubo.domain.model.WeatherAlert
 import com.nubo.nubo.domain.weather.WeatherCode
@@ -1168,6 +1170,9 @@ fun TemperatureRangeBar(
     height: Dp = 6.dp,
     /** Cuánto del tramo se ha llenado, de 0 a 1. */
     reveal: Float = 1f,
+    /** Qué parte del tramo se difumina en cada extremo, de 0 a 0,5; ver [rangeFade]. */
+    fadeMin: Float = 0f,
+    fadeMax: Float = 0f,
 ) {
     val style = LocalNuboStyle.current
     val span = (globalMax - globalMin).coerceAtLeast(1).toFloat()
@@ -1195,12 +1200,14 @@ fun TemperatureRangeBar(
         val right = left + (size.width * endFraction - left) * reveal.coerceIn(0f, 1f)
         if (right <= left) return@Canvas
 
+        val cold = TemperatureColors.forTemperature(min.toFloat())
+        val warm = TemperatureColors.forTemperature(max.toFloat())
         drawRoundRect(
             brush = Brush.horizontalGradient(
-                listOf(
-                    TemperatureColors.forTemperature(min.toFloat()),
-                    TemperatureColors.forTemperature(max.toFloat()),
-                ),
+                0f to if (fadeMin > 0f) cold.copy(alpha = FADED_ALPHA) else cold,
+                fadeMin to lerp(cold, warm, fadeMin),
+                1f - fadeMax to lerp(cold, warm, 1f - fadeMax),
+                1f to if (fadeMax > 0f) warm.copy(alpha = FADED_ALPHA) else warm,
                 startX = left,
                 endX = size.width * endFraction,
             ),
@@ -1209,6 +1216,21 @@ fun TemperatureRangeBar(
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2),
         )
     }
+}
+
+/** Lo que queda de color en la punta de un extremo incierto. */
+private const val FADED_ALPHA = 0.08f
+
+/**
+ * Qué parte de la barra se difumina en un extremo que puede variar [spread]
+ * grados, en un día que va de mínima a máxima en [range].
+ *
+ * Es proporcional, con un suelo para que se note en un día de mucha oscilación
+ * y un tope en la mitad para que los dos extremos no se pisen.
+ */
+internal fun rangeFade(spread: TemperatureSpread?, range: Int): Float {
+    if (spread == null || !spread.isUncertain) return 0f
+    return (spread.width / range.coerceAtLeast(1)).toFloat().coerceIn(0.3f, 0.5f)
 }
 
 /**

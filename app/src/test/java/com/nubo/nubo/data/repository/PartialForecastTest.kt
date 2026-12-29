@@ -1,6 +1,7 @@
 package com.nubo.nubo.data.repository
 
 import com.nubo.nubo.data.remote.AirQualityApi
+import com.nubo.nubo.data.remote.EnsembleApi
 import com.nubo.nubo.data.remote.HttpClient
 import com.nubo.nubo.data.remote.OpenMeteoApi
 import com.nubo.nubo.data.remote.OpenMeteoException
@@ -50,7 +51,7 @@ class PartialForecastTest {
     }
 
     private fun ask() = runBlocking {
-        WeatherRepositoryImpl(OpenMeteoApi(http), AirQualityApi(http)).getForecast(
+        WeatherRepositoryImpl(OpenMeteoApi(http), AirQualityApi(http), EnsembleApi(http)).getForecast(
             SavedLocation(locationId = "om:1", nombre = "A Coruña", lat = 43.37, lon = -8.4),
         )
     }

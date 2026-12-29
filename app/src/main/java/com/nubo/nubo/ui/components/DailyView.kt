@@ -1,6 +1,7 @@
 package com.nubo.nubo.ui.components
 
 import com.nubo.nubo.ui.theme.LocalNuboStyle
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -54,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nubo.nubo.R
 import com.nubo.nubo.domain.model.DailyForecast
+import com.nubo.nubo.domain.model.DailySpread
+import com.nubo.nubo.domain.model.TemperatureSpread
 import com.nubo.nubo.domain.model.WeatherAlert
 import com.nubo.nubo.domain.weather.AirQualityBand
 import com.nubo.nubo.domain.weather.DayAlert
@@ -73,6 +76,8 @@ fun DailyView(
     today: LocalDate,
     /** Peor índice de calidad del aire de cada día; falta donde el modelo no llega. */
     airQualityByDay: Map<LocalDate, Int> = emptyMap(),
+    /** Lo incierto que es cada día; el que falte se pinta como seguro. */
+    spread: List<DailySpread> = emptyList(),
     /** Dato que se estrena, o nulo si no hay nada que estrenar. */
     animateFrom: Any? = null,
     modifier: Modifier = Modifier,
@@ -136,6 +141,7 @@ fun DailyView(
                 globalMax = globalMax,
                 today = today,
                 airQuality = airQualityByDay[forecast.date],
+                spread = spread.firstOrNull { it.date == forecast.date },
                 expanded = expandedDate == forecast.date,
                 onToggle = {
                     val next = toggledExpansion(expandedDate, forecast.date)
@@ -192,6 +198,7 @@ private fun DailyRow(
     globalMax: Int,
     today: LocalDate,
     airQuality: Int?,
+    spread: DailySpread?,
     expanded: Boolean,
     onToggle: () -> Unit,
 ) {
@@ -329,12 +336,15 @@ private fun DailyRow(
                     modifier = Modifier.width(temperatureRoom),
                 )
 
+                val range = (forecast.tempMax ?: globalMax) - (forecast.tempMin ?: globalMin)
                 TemperatureRangeBar(
                     min = forecast.tempMin ?: globalMin,
                     max = forecast.tempMax ?: globalMax,
                     globalMin = globalMin,
                     globalMax = globalMax,
                     reveal = fillProgress(animateFrom, animationDelay),
+                    fadeMin = rangeFade(spread?.min, range),
+                    fadeMax = rangeFade(spread?.max, range),
                     height = 8.dp,
                     modifier = Modifier
                         .weight(1f)
@@ -378,6 +388,7 @@ private fun DailyRow(
                     DayConditions(
                         forecast = forecast,
                         airQuality = airQuality,
+                        spread = spread,
                         alerts = dayBadges,
                         onDotCenter = { index, y -> dotCenters[index] = y },
                         onDotsGone = dotCenters::clear,
@@ -443,6 +454,7 @@ private fun DailyRow(
 private fun DayConditions(
     forecast: DailyForecast,
     airQuality: Int?,
+    spread: DailySpread?,
     alerts: List<DayAlert>,
     onDotCenter: (Int, Float) -> Unit = { _, _ -> },
     onDotsGone: () -> Unit = {},
@@ -482,7 +494,17 @@ private fun DayConditions(
             // quinto día en adelante— y la de UV no, así que apiladas por
             // columnas la segunda fila quedaría a dos alturas distintas.
             Column(Modifier.weight(1f)) {
-                // Lo primero, que es por lo que se suele abrir un día.
+                // Solo los días inciertos: explica los extremos difuminados de la
+                // barra, que quedan justo encima.
+                if (spread?.min?.isUncertain == true || spread?.max?.isUncertain == true) {
+                    Row {
+                        TemperatureTile(R.string.temperature_low, forecast.tempMin, spread.min)
+                        TemperatureTile(R.string.temperature_high, forecast.tempMax, spread.max)
+                    }
+                    Spacer(Modifier.height(16.dp))
+                }
+
+                // Por lo que se suele abrir un día.
                 Row {
                     DayTile(
                         label = stringResource(R.string.precipitation),
@@ -548,6 +570,30 @@ private fun DayConditions(
         }
     }
 }
+
+/** Entre qué valores puede quedar una temperatura, o solo la prevista si es bastante segura. */
+@Composable
+private fun RowScope.TemperatureTile(@StringRes label: Int, temperature: Int?, spread: TemperatureSpread?) {
+    val units = LocalUnits.current
+    val range = uncertainRange(temperature, spread)
+    DayTile(
+        label = stringResource(label),
+        value = if (range != null) {
+            apparentRange(
+                units.temperature(range.first),
+                units.temperature(range.last),
+                stringResource(R.string.apparent_range),
+            )
+        } else {
+            temperature?.let { "${units.temperature(it)}°" }
+        },
+        caption = range?.let { stringResource(R.string.uncertain) },
+    )
+}
+
+/** Entre qué valores puede quedar [temperature], o nulo si es bastante segura. */
+internal fun uncertainRange(temperature: Int?, spread: TemperatureSpread?): IntRange? =
+    if (temperature == null || spread?.isUncertain != true) null else spread.around(temperature)
 
 /**
  * La columna de discos: un aviso cada uno, lo más grave arriba.

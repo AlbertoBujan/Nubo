@@ -912,6 +912,7 @@ private fun CityContent(
             alerts = alerts,
             today = city.nowThere.toLocalDate(),
             airQualityByDay = city.airQualityByDay,
+            spread = city.currentSpread,
             animateFrom = trigger,
             modifier = Modifier.padding(horizontal = CARD_MARGIN),
         )

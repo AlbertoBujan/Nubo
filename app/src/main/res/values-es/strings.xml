@@ -34,6 +34,10 @@
     <string name="humidity_mean">Humedad media</string>
     <string name="apparent">Sensación</string>
     <string name="apparent_range">%1$s a %2$s</string>
+    <!-- Días con la previsión poco segura -->
+    <string name="temperature_low">Mínima</string>
+    <string name="temperature_high">Máxima</string>
+    <string name="uncertain">Poco segura</string>
     <string name="percent">%1$d %%</string>
 
     <!-- Menú lateral -->
@@ -175,7 +179,7 @@
     <string name="update_check_failed_body">Nubo no ha podido conectar con GitHub para buscar una versión nueva. Revisa la conexión e inténtalo de nuevo.</string>
     <string name="about_intro">Nubo muestra la predicción de cualquier lugar del mundo y los avisos meteorológicos oficiales de España y casi toda Europa.</string>
     <string name="about_data">Datos</string>
-    <string name="about_data_forecast">Predicción — Open-Meteo. Hora a hora durante las próximas 24 horas y resumen de siete días: temperatura, sensación térmica, punto de rocío, precipitación y su probabilidad, viento, humedad e índice UV.</string>
+    <string name="about_data_forecast">Predicción — Open-Meteo. Hora a hora durante las próximas 24 horas y resumen de siete días: temperatura, sensación térmica, punto de rocío, precipitación y su probabilidad, viento, humedad e índice UV. Lo incierto que es cada día sale del ensemble del ECMWF.</string>
     <string name="about_data_air">Calidad del aire — Open-Meteo Air Quality, índice europeo del servicio de atmósfera de Copernicus (CAMS). Su modelo se agota hacia el quinto día, y por eso los últimos días aparecen sin valor.</string>
     <string name="about_data_alerts">Avisos — AEMET en España; MeteoAlarm (EUMETNET, CC BY 4.0) en otros 38 países, casi todos europeos. Se cruzan por zona de aviso, que es menor que la provincia: un pueblo del interior no recibe los avisos costeros de su propia provincia. Los de MeteoAlarm pueden llegar con algo de retraso: los más recientes están en meteoalarm.org.</string>
     <string name="about_data_places">Lugares — geocodificación de Open-Meteo para la búsqueda; BigDataCloud resuelve el nombre de tu ubicación actual.</string>

@@ -43,6 +43,10 @@
     <string name="humidity_mean">Mean humidity</string>
     <string name="apparent">Feels like</string>
     <string name="apparent_range">%1$s to %2$s</string>
+    <!-- Días con la previsión poco segura -->
+    <string name="temperature_low">Low</string>
+    <string name="temperature_high">High</string>
+    <string name="uncertain">Uncertain</string>
     <!-- En inglés el símbolo va pegado; en español lleva espacio. -->
     <string name="percent">%1$d%%</string>
 
@@ -185,7 +189,7 @@
     <string name="update_check_failed_body">Nubo could not reach GitHub to look for a new version. Check your connection and try again.</string>
     <string name="about_intro">Nubo shows the forecast anywhere in the world, and the official weather warnings of Spain and most of Europe.</string>
     <string name="about_data">Data</string>
-    <string name="about_data_forecast">Forecast — Open-Meteo. Hour by hour for the next 24 hours and a summary for seven days: temperature, apparent temperature, dew point, precipitation and its probability, wind, humidity and UV index.</string>
+    <string name="about_data_forecast">Forecast — Open-Meteo. Hour by hour for the next 24 hours and a summary for seven days: temperature, apparent temperature, dew point, precipitation and its probability, wind, humidity and UV index. How uncertain each day is comes from the ECMWF ensemble.</string>
     <string name="about_data_air">Air quality — Open-Meteo Air Quality, European index from the Copernicus atmosphere service (CAMS). Its model runs out around the fifth day, which is why the last days show no value.</string>
     <string name="about_data_alerts">Warnings — AEMET in Spain; MeteoAlarm (EUMETNET, CC BY 4.0) in 38 other countries, almost all European. They are matched by warning zone, which is smaller than a province: an inland town does not get the coastal warnings of its own province.</string>
     <!-- Texto obligado por las condiciones de MeteoAlarm: no se traduce ni se retoca. -->

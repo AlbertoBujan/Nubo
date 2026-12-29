@@ -6,6 +6,7 @@ import com.nubo.nubo.domain.astro.SunTimes
 import com.nubo.nubo.domain.model.AirQualityForecast
 import com.nubo.nubo.domain.model.CityError
 import com.nubo.nubo.domain.model.DailyForecast
+import com.nubo.nubo.domain.model.DailySpread
 import com.nubo.nubo.domain.model.HourlyForecast
 import com.nubo.nubo.domain.model.SavedLocation
 import com.nubo.nubo.domain.model.zoneOf
@@ -65,6 +66,8 @@ data class CityWeather(
      * caché es anterior a la tarjeta de condiciones.
      */
     val airQuality: List<AirQualityForecast> = emptyList(),
+    /** Lo incierto que es cada día. Vacía si el ensemble falló o la caché es anterior a él. */
+    val spread: List<DailySpread> = emptyList(),
     val sunTimes: SunTimes? = null,
     /** Paisaje del fondo: el detectado y el elegido a mano. */
     val landscape: LandscapeChoice = LandscapeChoice(),
@@ -233,6 +236,19 @@ data class CityWeather(
         get() = airQuality
             .groupBy { it.dateTime.toLocalDate() }
             .mapValues { (_, samples) -> samples.maxOf { it.europeanAqi } }
+
+    /**
+     * [spread], si es de la misma tanda que la previsión o de la víspera.
+     *
+     * Si el ensemble falla se conserva el anterior, pero lo incierto que era un día
+     * visto desde lejos no vale cuando ya está encima. Empieza el día en que se pidió.
+     */
+    val currentSpread: List<DailySpread>
+        get() {
+            val asked = spread.firstOrNull()?.date ?: return emptyList()
+            val forecastStart = daily.firstOrNull()?.date ?: return emptyList()
+            return if (asked < forecastStart.minusDays(1)) emptyList() else spread
+        }
 
     val hasData: Boolean get() = daily.isNotEmpty() && hourly.isNotEmpty()
 

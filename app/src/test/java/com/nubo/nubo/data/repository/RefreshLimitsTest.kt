@@ -4,6 +4,7 @@ import com.nubo.nubo.data.location.LocationService
 import com.nubo.nubo.data.remote.AemetFixtures
 import com.nubo.nubo.data.remote.AemetZoneService
 import com.nubo.nubo.data.remote.AirQualityApi
+import com.nubo.nubo.data.remote.EnsembleApi
 import com.nubo.nubo.data.remote.AlertService
 import com.nubo.nubo.data.remote.GeocodingApi
 import com.nubo.nubo.data.remote.HttpClient
@@ -18,6 +19,7 @@ import com.nubo.nubo.domain.model.SavedLocation
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -178,7 +180,7 @@ class RefreshLimitsTest {
     @Test
     fun `una prevision que no llega acaba en error de red`() {
         silent += "/forecast"
-        val repository = WeatherRepositoryImpl(OpenMeteoApi(http), AirQualityApi(http), 300)
+        val repository = WeatherRepositoryImpl(OpenMeteoApi(http), AirQualityApi(http), EnsembleApi(http), 300)
 
         val error = assertThrows(OpenMeteoException::class.java) {
             runBlocking { repository.getForecast(city("om:1", null)) }
@@ -189,10 +191,24 @@ class RefreshLimitsTest {
     @Test
     fun `sin calidad del aire la prevision llega igual`() = runBlocking {
         silent += "/air-quality"
-        val repository = WeatherRepositoryImpl(OpenMeteoApi(http), AirQualityApi(http), 2_000)
+        val repository = WeatherRepositoryImpl(OpenMeteoApi(http), AirQualityApi(http), EnsembleApi(http), 2_000)
 
         val result = repository.getForecast(city("om:1", null))
 
         assertTrue(result.airQuality.isEmpty())
+    }
+
+    @Test
+    fun `sin el ensemble la prevision llega igual`() = runBlocking {
+        silent += "/ensemble"
+        val repository =
+            WeatherRepositoryImpl(OpenMeteoApi(http), AirQualityApi(http), EnsembleApi(http), 20_000)
+
+        // Bastante menos que el tope: la previsión ya está y no se queda esperando.
+        val result = withTimeout(6_000) { repository.getForecast(city("om:1", null)) }
+
+        assertEquals(1, result.daily.size)
+        assertTrue(result.spread.isEmpty())
+        assertEquals(null, result.spreadRawJson)
     }
 }

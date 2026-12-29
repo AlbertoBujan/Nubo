@@ -140,6 +140,7 @@ class WeatherViewModel(
                 alertsPending = cached?.alertsPending == true,
                 alertsFailed = cached?.alertsFailed == true,
                 airQuality = cached?.airQuality.orEmpty(),
+                spread = cached?.spread.orEmpty(),
                 sunTimes = cached?.sunTimes,
                 landscape = storage.loadLandscape(location.locationId),
                 latitude = location.lat,
@@ -214,6 +215,7 @@ class WeatherViewModel(
                     daily = saved.daily,
                     hourly = saved.hourly,
                     airQuality = saved.airQuality.ifEmpty { city.airQuality },
+                    spread = saved.spread.ifEmpty { city.spread },
                     lastUpdated = saved.lastUpdated,
                 )
             }
@@ -420,6 +422,7 @@ class WeatherViewModel(
                 // Si el endpoint del aire falló se conserva lo que hubiera:
                 // un dato de hace una hora dice más que un hueco.
                 airQuality = forecast.airQuality.ifEmpty { it.airQuality },
+                spread = forecast.spread.ifEmpty { it.spread },
                 lastUpdated = updatedAt,
                 alertsPending = true,
                 timeZone = forecast.timeZone ?: it.timeZone,
@@ -435,6 +438,7 @@ class WeatherViewModel(
             sunTimes = _uiState.value.cities[locationId]?.sunTimes,
             updatedAt = updatedAt,
             airQualityJson = forecast.airQualityRawJson,
+            spreadJson = forecast.spreadRawJson,
             alertsPending = _uiState.value.cities[locationId]?.alertsPending == true,
             alertsFailed = _uiState.value.cities[locationId]?.alertsFailed == true,
         )
