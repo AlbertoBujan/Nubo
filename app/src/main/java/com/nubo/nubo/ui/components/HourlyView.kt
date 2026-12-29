@@ -74,7 +74,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nubo.nubo.domain.model.HourlyForecast
 import com.nubo.nubo.domain.model.TemperatureSpread
-import com.nubo.nubo.domain.model.AlertType
 import com.nubo.nubo.domain.model.WeatherAlert
 import com.nubo.nubo.domain.weather.WeatherCode
 import com.nubo.nubo.domain.weather.hourAlerts
@@ -212,7 +211,7 @@ fun HourlyView(
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
         )
 
-        GlassCard(
+        NuboCard(
             modifier = Modifier.fillMaxWidth(),
             cornerRadius = 24.dp,
         ) {
@@ -301,7 +300,7 @@ fun HourlyView(
                         forecasts = hours,
                         units = LocalUnits.current,
                         itemWidth = itemWidth,
-                        scroll = scrollState.value,
+                        scroll = { scrollState.value },
                         pull = { edge.pull },
                         reveal = reveal.value,
                         modifier = Modifier
@@ -643,7 +642,6 @@ private fun HourColumn(
                             stringResource(aviso.type.labelRes),
                             stringResource(aviso.level.labelRes),
                         ),
-                        tint = aviso.level.toColor(),
                         fill = aviso.level.toColor(),
                         modifier = Modifier.size(13.dp),
                     )
@@ -678,12 +676,11 @@ private fun TemperatureChart(
      */
     units: Units,
     itemWidth: Dp,
-    /** Desplazamiento del carrusel, en píxeles. */
-    scroll: Int,
     /**
-     * Empuje contra el tope, en píxeles. Va en una lambda para leerlo al
-     * dibujar: así el gesto solo redibuja, sin recomponer.
+     * Desplazamiento del carrusel y empuje contra el tope, en píxeles. Van en
+     * lambdas para leerlos al dibujar: así el gesto solo redibuja, sin recomponer.
      */
+    scroll: () -> Int,
     pull: () -> Float,
     /**
      * Cuánto se enseña, de 0 a 1, medido **en el ancho de la tarjeta**.
@@ -700,7 +697,6 @@ private fun TemperatureChart(
     val style = LocalNuboStyle.current
     // Lo que se mide a mano no hereda la letra del tema.
     val font = MaterialTheme.typography.bodyLarge.fontFamily
-    val ink = style.ink.takeIf { style.illustrated }
 
     // Se dibujan las 48 horas y el recorte se encarga del resto: decidir por
     // dónde cortar la curva sale más caro que dejar que la GPU la recorte.
@@ -741,7 +737,7 @@ private fun TemperatureChart(
         // Cada punto va bajo el centro de su columna, y se le restan los
         // píxeles desplazados para que siga al carrusel. El empuje del tope se
         // suma aquí, y el hueco que abre lo tapa el tramo de `extendToEdges`.
-        val shift = pull() - scroll
+        val shift = pull() - scroll()
         val points = forecasts.mapIndexed { i, forecast ->
             Offset(
                 (i + 0.5f) * itemPx + shift,
@@ -775,7 +771,7 @@ private fun TemperatureChart(
             drawDewCurve(measurer, forecasts, dewPoints, points, ::yFor, minT, revealX, units, font)
         }
 
-        drawTemperatureCurve(measurer, forecasts, points, paddingTop, revealX, units, font, ink)
+        drawTemperatureCurve(measurer, forecasts, points, paddingTop, revealX, units, font, style.ink)
     }
 }
 
@@ -1036,8 +1032,8 @@ private fun DrawScope.drawTemperatureCurve(
     revealX: Float,
     units: Units,
     font: FontFamily?,
-    /** Contorno de la curva; nulo en el estilo clásico. */
-    ink: Color?,
+    /** Contorno de la curva. */
+    ink: Color,
 ) {
     val stroked = extendToEdges(points)
     val path = Path().apply {
@@ -1077,9 +1073,7 @@ private fun DrawScope.drawTemperatureCurve(
             ),
         )
 
-        if (ink != null) {
-            drawPath(path, ink, style = Stroke(2.5.dp.toPx() + LINE_INK.toPx() * 2))
-        }
+        drawPath(path, ink, style = Stroke(2.5.dp.toPx() + LINE_INK.toPx() * 2))
         drawPath(path, brush, style = Stroke(width = 2.5.dp.toPx()))
     }
 
@@ -1094,7 +1088,7 @@ private fun DrawScope.drawTemperatureCurve(
                 topLeft = Offset(point.x - text.size.width / 2, point.y + 8.dp.toPx()),
             )
         }
-        if (ink != null) drawCircle(ink, 2.5.dp.toPx() + LINE_INK.toPx(), point)
+        drawCircle(ink, 2.5.dp.toPx() + LINE_INK.toPx(), point)
         drawCircle(Color.White, 2.5.dp.toPx(), point)
     }
 }
@@ -1102,7 +1096,7 @@ private fun DrawScope.drawTemperatureCurve(
 /** Flecha que apunta en la dirección desde la que sopla el viento. */
 @Composable
 fun WindArrow(tipDegrees: Float, color: Color, modifier: Modifier = Modifier) {
-    val ink = LocalNuboStyle.current.takeIf { it.illustrated }?.ink
+    val ink = LocalNuboStyle.current.ink
     Canvas(modifier) {
         val radius = size.minDimension / 2
         val center = Offset(size.width / 2, size.height / 2)
@@ -1134,9 +1128,7 @@ fun WindArrow(tipDegrees: Float, color: Color, modifier: Modifier = Modifier) {
             close()
         }
 
-        if (ink != null) {
-            drawPath(path, ink, style = Stroke(2.2.dp.toPx(), join = StrokeJoin.Round))
-        }
+        drawPath(path, ink, style = Stroke(2.2.dp.toPx(), join = StrokeJoin.Round))
         drawPath(path, color)
     }
 }
@@ -1151,7 +1143,6 @@ fun SectionTitle(
         NuboIcon(
             icon,
             null,
-            tint = Color.White.copy(alpha = 0.7f),
             modifier = Modifier.size(18.dp),
         )
         Spacer(Modifier.width(8.dp))
@@ -1183,15 +1174,8 @@ fun TemperatureRangeBar(
         modifier
             .height(height)
             .clip(RoundedCornerShape(height / 2))
-            .then(
-                if (style.illustrated) {
-                    Modifier
-                        .background(style.ink.copy(alpha = 0.55f))
-                        .border(1.5.dp, style.ink, RoundedCornerShape(height / 2))
-                } else {
-                    Modifier.background(Color.White.copy(alpha = 0.12f))
-                },
-            ),
+            .background(style.ink.copy(alpha = 0.55f))
+            .border(1.5.dp, style.ink, RoundedCornerShape(height / 2)),
     ) {
         val left = size.width * startFraction
         // El tramo se llena desde su principio; el color no se estira con él,

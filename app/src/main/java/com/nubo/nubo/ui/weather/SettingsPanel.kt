@@ -56,8 +56,6 @@ import kotlin.math.roundToInt
 fun SettingsPanel(
     uiScale: UiScale,
     onUiScaleChange: (UiScale) -> Unit,
-    illustratedBackground: Boolean,
-    onIllustratedBackgroundChange: (Boolean) -> Unit,
     /** Ciudad cuyo paisaje se elige; nula si no hay ninguna guardada. */
     landscapeCity: CityWeather?,
     onChooseLandscape: () -> Unit,
@@ -85,7 +83,6 @@ fun SettingsPanel(
             NuboIcon(
                 Glyph.TEXT_SIZE,
                 null,
-                tint = Color.White.copy(alpha = 0.6f),
                 modifier = Modifier.size(20.dp),
             )
             Spacer(Modifier.width(16.dp))
@@ -129,28 +126,9 @@ fun SettingsPanel(
         HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
         Spacer(Modifier.height(12.dp))
 
-        SectionLabel(stringResource(R.string.appearance))
-        SettingsRow(
-            icon = Glyph.PALETTE,
-            label = stringResource(R.string.illustrated_background),
-            onClick = { onIllustratedBackgroundChange(!illustratedBackground) },
-            subtitle = stringResource(
-                if (illustratedBackground) {
-                    R.string.illustrated_background_on
-                } else {
-                    R.string.illustrated_background_off
-                },
-            ),
-            trailing = {
-                Switch(
-                    checked = illustratedBackground,
-                    onCheckedChange = onIllustratedBackgroundChange,
-                    colors = switchColors(),
-                )
-            },
-        )
-        // El clásico no tiene paisaje que elegir.
-        if (illustratedBackground && landscapeCity != null) {
+        // Sin ciudades no hay paisaje que elegir.
+        if (landscapeCity != null) {
+            SectionLabel(stringResource(R.string.appearance))
             SettingsRow(
                 icon = Glyph.LANDSCAPE,
                 label = stringResource(R.string.landscape_of, landscapeCity.name),
@@ -163,11 +141,11 @@ fun SettingsPanel(
                     }
                 },
             )
-        }
 
-        Spacer(Modifier.height(12.dp))
-        HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
-        Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
+            Spacer(Modifier.height(12.dp))
+        }
 
         SectionLabel(stringResource(R.string.units))
 
@@ -230,7 +208,6 @@ fun SettingsPanel(
                         NuboIcon(
                             Glyph.CHECK,
                             null,
-                            tint = LocalNuboStyle.current.accent,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -345,7 +322,7 @@ private fun SettingsRow(
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NuboIcon(icon, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
+        NuboIcon(icon, null, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(label, color = Color.White.copy(alpha = 0.9f), fontSize = 15.sp)
@@ -359,9 +336,5 @@ private fun SettingsRow(
 
 @Composable
 private fun switchColors(): SwitchColors = with(LocalNuboStyle.current) {
-    if (illustrated) {
-        SwitchDefaults.colors(checkedBorderColor = ink, uncheckedBorderColor = ink)
-    } else {
-        SwitchDefaults.colors()
-    }
+    SwitchDefaults.colors(checkedBorderColor = ink, uncheckedBorderColor = ink)
 }

@@ -1,5 +1,9 @@
 package com.nubo.nubo.data.remote
 
+import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -24,7 +28,9 @@ class ReverseGeocodingApiTest {
 
         assertEquals("Santa Eulalia de Curtis", place.nombre)
         assertEquals("ES", place.countryCode)
-        assertEquals(43.1389, place.lat!!, 0.00001)
+        assertEquals("geo:43.14,-8.04", place.locationId)
+        assertEquals(43.14, place.lat!!, 0.0)
+        assertEquals(-8.04, place.lon!!, 0.0)
     }
 
     @Test
@@ -47,13 +53,20 @@ class ReverseGeocodingApiTest {
     }
 
     @Test
-    fun `el id se redondea para no duplicar la ubicacion actual`() {
-        // Pulsar dos veces el botón habiéndose movido unos metros no debe
-        // crear dos entradas distintas.
-        assertEquals(
-            ReverseGeocodingApi.idFor(43.13891, -8.03751),
-            ReverseGeocodingApi.idFor(43.13894, -8.03748),
-        )
-        assertEquals("geo:43.1389,-8.0375", ReverseGeocodingApi.idFor(43.1389, -8.0375))
+    fun `la posicion se pregunta con dos decimales`() {
+        val server = MockWebServer()
+        server.enqueue(MockResponse().setBody("""{"city":"Curtis"}"""))
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            val url = chain.request().url.newBuilder()
+                .scheme("http").host(server.hostName).port(server.port).build()
+            chain.proceed(chain.request().newBuilder().url(url).build())
+        }.build()
+
+        runBlocking { ReverseGeocodingApi(HttpClient(client)).findPlace(43.13891, -8.03751) }
+
+        val asked = server.takeRequest().requestUrl!!
+        server.shutdown()
+        assertEquals("43.14", asked.queryParameter("latitude"))
+        assertEquals("-8.04", asked.queryParameter("longitude"))
     }
 }

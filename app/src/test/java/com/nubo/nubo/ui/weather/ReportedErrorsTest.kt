@@ -147,6 +147,22 @@ class ReportedErrorsTest {
     }
 
     @Test
+    fun `volver a ubicarse cerca no duplica la ciudad`() {
+        open()
+        fun here(lat: Double, name: String = "A Coruña") =
+            city("geo:$lat,-8.40", name).copy(lat = lat)
+        for (found in listOf(here(43.36), here(43.38), here(43.38, "Oleiros"), here(43.90))) {
+            place = { found }
+            locate()
+        }
+
+        assertEquals(
+            listOf("geo:43.36,-8.40", "geo:43.38,-8.40", "geo:43.9,-8.40"),
+            vm.uiState.value.locations.map { it.locationId },
+        )
+    }
+
+    @Test
     fun `una busqueda cancelada no toca los resultados de la nueva`() {
         open()
         search("cor")

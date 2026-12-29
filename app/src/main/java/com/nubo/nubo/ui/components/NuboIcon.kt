@@ -1,45 +1,6 @@
 package com.nubo.nubo.ui.components
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Brightness1
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.outlined.AcUnit
-import androidx.compose.material.icons.outlined.Air
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.Brightness1
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material.icons.outlined.CloudQueue
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Flood
-import androidx.compose.material.icons.outlined.FormatSize
-import androidx.compose.material.icons.outlined.HourglassEmpty
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Landscape
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.MyLocation
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Straighten
-import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material.icons.outlined.Thermostat
-import androidx.compose.material.icons.outlined.TrendingDown
-import androidx.compose.material.icons.outlined.TrendingUp
-import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material.icons.outlined.WaterDrop
-import androidx.compose.material.icons.outlined.Waves
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -52,7 +13,6 @@ import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -61,64 +21,58 @@ import com.nubo.nubo.ui.theme.LocalNuboStyle
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Los iconos de la app que no son del tiempo, con su versión de línea para el clásico. */
-enum class Glyph(val line: ImageVector) {
-    WIND(Icons.Outlined.Air),
-    WAVE(Icons.Outlined.Waves),
-    DROP(Icons.Outlined.WaterDrop),
-    SNOWFLAKE(Icons.Outlined.AcUnit),
-    BOLT(Icons.Outlined.Bolt),
-    THERMOMETER(Icons.Outlined.Thermostat),
-    FOG(Icons.Outlined.CloudQueue),
-    FLOOD(Icons.Outlined.Flood),
-    FIRE(Icons.Outlined.LocalFireDepartment),
-    WARNING(Icons.Outlined.Warning),
-    CLOCK(Icons.Outlined.Schedule),
-    CALENDAR(Icons.Outlined.CalendarMonth),
-    PIN(Icons.Outlined.LocationOn),
-    LOCATE(Icons.Outlined.MyLocation),
-    SEARCH(Icons.Outlined.Search),
-    GEAR(Icons.Outlined.Settings),
-    PALETTE(Icons.Outlined.Palette),
-    LANDSCAPE(Icons.Outlined.Landscape),
-    TEXT_SIZE(Icons.Outlined.FormatSize),
-    RULER(Icons.Outlined.Straighten),
-    SYNC(Icons.Outlined.Sync),
-    UPDATE(Icons.Outlined.SystemUpdate),
-    INFO(Icons.Outlined.Info),
-    TRASH(Icons.Outlined.Delete),
-    CLOUD_OFF(Icons.Outlined.CloudOff),
-    HOURGLASS(Icons.Outlined.HourglassEmpty),
-    FULL_MOON(Icons.Filled.Brightness1),
-    NEW_MOON(Icons.Outlined.Brightness1),
-    TREND_UP(Icons.Outlined.TrendingUp),
-    TREND_DOWN(Icons.Outlined.TrendingDown),
-    MENU(Icons.Filled.Menu),
-    BACK(Icons.AutoMirrored.Filled.ArrowBack),
-    PLUS(Icons.Filled.Add),
-    CHECK(Icons.Filled.Check),
-    CHEVRON(Icons.AutoMirrored.Filled.KeyboardArrowRight),
-    COLLAPSE(Icons.Filled.ExpandLess),
+/** Los iconos de la app que no son del tiempo. */
+enum class Glyph {
+    WIND,
+    WAVE,
+    DROP,
+    SNOWFLAKE,
+    BOLT,
+    THERMOMETER,
+    FOG,
+    FLOOD,
+    FIRE,
+    WARNING,
+    CLOCK,
+    CALENDAR,
+    PIN,
+    LOCATE,
+    SEARCH,
+    GEAR,
+    PALETTE,
+    LANDSCAPE,
+    TEXT_SIZE,
+    RULER,
+    SYNC,
+    UPDATE,
+    INFO,
+    TRASH,
+    CLOUD_OFF,
+    HOURGLASS,
+    FULL_MOON,
+    NEW_MOON,
+    TREND_UP,
+    TREND_DOWN,
+    MENU,
+    BACK,
+    PLUS,
+    CHECK,
+    CHEVRON,
+    COLLAPSE,
 }
 
-/** Un icono de la app, en el estilo que esté puesto. El tamaño va en [modifier]. */
+/** Un icono de la app. El tamaño va en [modifier]. */
 @Composable
 fun NuboIcon(
     glyph: Glyph,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    /** Solo del icono de línea; el dibujado lleva sus colores. */
-    tint: Color = LocalContentColor.current,
-    /** Cambia el color principal del dibujado: en un aviso es el de su nivel. */
+    /** Cambia el color principal: en un aviso es el de su nivel. */
     fill: Color? = null,
-    /** Cuánto se sale el dibujado de su hueco. */
+    /** Cuánto se sale el dibujo de su hueco. */
     growth: Float = 1.15f,
 ) {
     val style = LocalNuboStyle.current
-    if (!style.illustrated) {
-        Icon(glyph.line, contentDescription, modifier, tint)
-        return
-    }
     val labelled = if (contentDescription == null) {
         modifier
     } else {

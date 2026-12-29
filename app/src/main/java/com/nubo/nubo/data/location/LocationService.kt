@@ -24,7 +24,7 @@ import kotlin.coroutines.resume
 class LocationException(val reason: ErrorReason) : Exception(reason.name)
 
 /**
- * Obtiene la posición del dispositivo.
+ * Obtiene la posición aproximada del dispositivo: la precisa ni se pide.
  *
  * Mantiene la estrategia de la app Flutter: primero la última posición
  * conocida —que es instantánea— y solo si falta o está rancia se pide una
@@ -38,8 +38,6 @@ class LocationService(private val context: Context) {
 
     fun hasPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
 
     private fun isLocationEnabled(): Boolean {

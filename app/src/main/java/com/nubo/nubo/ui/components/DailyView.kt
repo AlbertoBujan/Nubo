@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -173,15 +172,11 @@ internal fun widestOf(texts: List<String>, size: TextUnit, weight: FontWeight? =
 }
 
 /**
- * Nunito es más ancha que Roboto: con la letra del sistema grande, estas
- * columnas le quitan sitio a la barra para que las cifras no vayan pegadas.
+ * Con la letra del sistema grande, estas columnas le quitan sitio a la barra para
+ * que las cifras no vayan pegadas: Nunito es ancha.
  */
 @Composable
-private fun figureRoom(base: Dp): Dp = if (LocalNuboStyle.current.illustrated) {
-    base * LocalDensity.current.fontScale.coerceIn(1f, 1.25f)
-} else {
-    base
-}
+private fun figureRoom(base: Dp): Dp = base * LocalDensity.current.fontScale.coerceIn(1f, 1.25f)
 
 @Composable
 private fun DailyRow(
@@ -246,15 +241,14 @@ private fun DailyRow(
         cardHeight = if (contentHeight > 0f) headerHeight + contentHeight else 0f,
     )
 
-    // Los iconos van fuera de la GlassCard, no dentro: la tarjeta recorta su
+    // Los iconos van fuera de la NuboCard, no dentro: la tarjeta recorta su
     // contenido con las esquinas redondeadas, así que ahí dentro se verían
     // cortados justo donde tienen que verse enteros.
     Box(Modifier.fillMaxWidth()) {
-        GlassCard(
+        NuboCard(
             modifier = Modifier.fillMaxWidth(),
             cornerRadius = 16.dp,
             tint = Color.White.copy(alpha = if (isToday) 0.12f else 0.06f),
-            borderColor = Color.White.copy(alpha = 0.10f),
             contentPadding = 0.dp,
         ) {
             Box(
@@ -371,7 +365,6 @@ private fun DailyRow(
                     contentDescription = stringResource(
                         if (expanded) R.string.collapse else R.string.expand,
                     ),
-                    tint = Color.White.copy(alpha = 0.5f),
                     modifier = Modifier
                         .size(if (compact) 18.dp else 20.dp)
                         .rotate(chevronTurn),
@@ -403,8 +396,7 @@ private fun DailyRow(
             // tarjeta, que es lo que le da la curva de la esquina.
             if (dayBadges.isNotEmpty()) {
                 // El contorno de tinta se dibuja encima y se comería parte.
-                val barWidth = ALERT_BAR_WIDTH +
-                    if (LocalNuboStyle.current.illustrated) CARD_INK_WIDTH else 0.dp
+                val barWidth = ALERT_BAR_WIDTH + CARD_INK_WIDTH
                 // Cerrada no hay discos que medir, y a partes iguales es lo
                 // que la fila quiere decir ahí: cuántos avisos hay y de qué
                 // nivel. Abierta manda lo medido, y entre las dos se
@@ -591,13 +583,9 @@ private fun RowScope.TemperatureTile(@StringRes label: Int, temperature: Int?, s
     )
 }
 
-/** Lo que separa la fila de su desplegable: puntos dibujados en el ilustrado, una línea en el clásico. */
+/** Lo que separa la fila de su desplegable: una línea de puntos. */
 @Composable
 private fun DayDivider() {
-    if (!LocalNuboStyle.current.illustrated) {
-        HorizontalDivider(color = Color.White.copy(alpha = 0.10f))
-        return
-    }
     Canvas(Modifier.fillMaxWidth().height(3.dp)) {
         val radius = size.height / 2
         // Se reparten para que el primero y el último caigan en los bordes.
@@ -632,7 +620,6 @@ private fun AlertDots(
     // a avisar de dónde están: sin esto la franja seguiría partida por las
     // alturas de la última vez que estuvo abierta.
     DisposableEffect(Unit) { onDispose(onDotsGone) }
-    val illustrated = LocalNuboStyle.current.illustrated
 
     Column {
         alerts.forEachIndexed { index, aviso ->
@@ -640,15 +627,6 @@ private fun AlertDots(
             Box(
                 modifier = Modifier
                     .size(ALERT_BADGE_SIZE)
-                    // El dibujado va sin disco: ya lleva el color del nivel, y dos
-                    // contornos de tinta en tan poco sitio lo taparían.
-                    .then(
-                        if (illustrated) {
-                            Modifier
-                        } else {
-                            Modifier.clip(CircleShape).background(aviso.level.toColor())
-                        },
-                    )
                     .onGloballyPositioned {
                         onDotCenter(index, it.positionInRoot().y + it.size.height / 2f)
                     },
@@ -664,11 +642,8 @@ private fun AlertDots(
                         stringResource(aviso.type.labelRes),
                         stringResource(aviso.level.labelRes),
                     ),
-                    tint = ALERT_GLYPH_COLOR,
                     fill = aviso.level.toColor(),
-                    modifier = Modifier.size(
-                        if (illustrated) ALERT_BADGE_SIZE else ALERT_GLYPH_SIZE,
-                    ),
+                    modifier = Modifier.size(ALERT_BADGE_SIZE),
                 )
             }
         }
@@ -845,16 +820,8 @@ private const val ROW_STAGGER_MILLIS = 45
  */
 private val ALERT_BAR_WIDTH = 5.dp
 
-/** El disco del desplegable, con el símbolo del fenómeno dentro. */
+/** El símbolo del fenómeno en el desplegable, sin disco: ya lleva el color de su nivel. */
 private val ALERT_BADGE_SIZE = 17.dp
-
-/**
- * El símbolo, dentro del disco y con aire a los lados.
- *
- * Por debajo de esto el icono de viento —tres líneas finas— se emborrona, que
- * es el mismo motivo por el que la flecha del carrusel se redibujó sólida.
- */
-private val ALERT_GLYPH_SIZE = 11.dp
 
 /** Lo que separa un disco del siguiente en la columna del desplegable. */
 private val ALERT_DOT_GAP = 10.dp
@@ -867,16 +834,6 @@ private val ALERT_DOT_GAP = 10.dp
  * los números cambien de sitio al pasar de un día a otro.
  */
 private val ALERT_COLUMN_WIDTH = ALERT_BADGE_SIZE + 14.dp
-
-/**
- * Oscuro y no blanco.
- *
- * El nivel más frecuente con diferencia es el amarillo, y blanco sobre ese
- * amarillo casi no se ve. Es el mismo negro translúcido con el que el panel de
- * avisos escribe "AMARILLO" dentro de su etiqueta de color, así que además
- * las dos marcas del mismo aviso se parecen entre sí.
- */
-private val ALERT_GLYPH_COLOR = Color.Black.copy(alpha = 0.75f)
 
 /** Lo justo para que dos discos no se toquen. */
 private val ALERT_ICON_GAP = 3.dp

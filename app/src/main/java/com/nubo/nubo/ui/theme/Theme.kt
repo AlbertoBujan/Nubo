@@ -15,40 +15,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.nubo.nubo.R
 
-/** Azul de marca de Nubo, heredado de la app Flutter. */
-val NuboBlue = Color(0xFF1A73E8)
-
-/** Fondo de arranque, antes de que se resuelva el gradiente del cielo. */
+/** Fondo de arranque, el de la ventana (`nubo_window_background`): hasta leer el disco no hay paisaje. */
 val NuboBackground = Color(0xFF1A1A2E)
 
-private val ClassicColors = darkColorScheme(
-    primary = NuboBlue,
-    // Sin fijar los "on…", Material deriva tonos que sobre el azul de marca
-    // quedan ilegibles (el texto de los botones salía granate).
-    onPrimary = Color.White,
-    secondary = Color(0xFF64B5F6),
-    onSecondary = Color.White,
-    background = NuboBackground,
-    onBackground = Color.White,
-    surface = Color(0xFF1E2A3A),
-    onSurface = Color.White,
-    onSurfaceVariant = Color.White.copy(alpha = 0.7f),
-    surfaceVariant = Color(0xFF243447),
-    error = Color(0xFFEF5350),
-    onError = Color.White,
-)
-
-private val ClassicTypography = Typography(
-    displayLarge = TextStyle(fontSize = 92.sp, fontWeight = FontWeight.Thin),
-    headlineMedium = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.W500),
-    titleMedium = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.W600),
-    bodyLarge = TextStyle(fontSize = 16.sp),
-    bodyMedium = TextStyle(fontSize = 14.sp),
-    bodySmall = TextStyle(fontSize = 12.sp),
-)
-
 /** Los botones, interruptores y campos de Material, con la paleta del paisaje. */
-private val IllustratedColors = with(NuboStyle.Illustrated) {
+private val NuboColors = with(NuboStyle.Default) {
     darkColorScheme(
         primary = accent,
         onPrimary = onAccent,
@@ -75,7 +46,7 @@ private val IllustratedColors = with(NuboStyle.Illustrated) {
 }
 
 /**
- * Letra del estilo ilustrado: Nunito, redonda como los dibujos.
+ * Letra de la app: Nunito, redonda como los dibujos.
  *
  * Es un solo fichero variable. Android 7 no sabe variarlo y lo pintaría
  * finísimo, así que allí se queda la letra del sistema. El peso normal va un
@@ -96,20 +67,20 @@ val NuboFont: FontFamily = if (!HAS_NUNITO) {
     )
 }
 
-private val IllustratedTypography = with(ClassicTypography) {
+private val NuboTypography = with(Typography()) {
     Typography(
-        displayLarge = displayLarge.copy(fontFamily = NuboFont),
+        displayLarge = TextStyle(fontFamily = NuboFont, fontSize = 92.sp, fontWeight = FontWeight.Thin),
         displayMedium = displayMedium.copy(fontFamily = NuboFont),
         displaySmall = displaySmall.copy(fontFamily = NuboFont),
         headlineLarge = headlineLarge.copy(fontFamily = NuboFont),
-        headlineMedium = headlineMedium.copy(fontFamily = NuboFont),
+        headlineMedium = TextStyle(fontFamily = NuboFont, fontSize = 30.sp, fontWeight = FontWeight.W500),
         headlineSmall = headlineSmall.copy(fontFamily = NuboFont, fontWeight = FontWeight.W700),
         titleLarge = titleLarge.copy(fontFamily = NuboFont),
-        titleMedium = titleMedium.copy(fontFamily = NuboFont),
+        titleMedium = TextStyle(fontFamily = NuboFont, fontSize = 18.sp, fontWeight = FontWeight.W600),
         titleSmall = titleSmall.copy(fontFamily = NuboFont),
-        bodyLarge = bodyLarge.copy(fontFamily = NuboFont),
-        bodyMedium = bodyMedium.copy(fontFamily = NuboFont),
-        bodySmall = bodySmall.copy(fontFamily = NuboFont),
+        bodyLarge = TextStyle(fontFamily = NuboFont, fontSize = 16.sp),
+        bodyMedium = TextStyle(fontFamily = NuboFont, fontSize = 14.sp),
+        bodySmall = TextStyle(fontFamily = NuboFont, fontSize = 12.sp),
         labelLarge = labelLarge.copy(fontFamily = NuboFont, fontWeight = FontWeight.W700),
         labelMedium = labelMedium.copy(fontFamily = NuboFont),
         labelSmall = labelSmall.copy(fontFamily = NuboFont),
@@ -119,19 +90,15 @@ private val IllustratedTypography = with(ClassicTypography) {
 /**
  * Tema de la app.
  *
- * Nubo siempre va en oscuro: el fondo lo pinta un gradiente de cielo y el
- * contenido va en blanco sobre él, así que un esquema claro no encajaría.
+ * Nubo siempre va en oscuro: el contenido va en blanco sobre el paisaje, así que
+ * un esquema claro no encajaría.
  */
 @Composable
-fun NuboTheme(
-    illustrated: Boolean,
-    content: @Composable () -> Unit,
-) {
-    val style = if (illustrated) NuboStyle.Illustrated else NuboStyle.Classic
-    CompositionLocalProvider(LocalNuboStyle provides style) {
+fun NuboTheme(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalNuboStyle provides NuboStyle.Default) {
         MaterialTheme(
-            colorScheme = if (illustrated) IllustratedColors else ClassicColors,
-            typography = if (illustrated) IllustratedTypography else ClassicTypography,
+            colorScheme = NuboColors,
+            typography = NuboTypography,
             content = content,
         )
     }

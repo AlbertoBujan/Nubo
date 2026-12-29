@@ -66,7 +66,6 @@ fun AppDrawer(
     state: WeatherUiState,
     uiScale: UiScale,
     onUiScaleChange: (UiScale) -> Unit,
-    onIllustratedBackgroundChange: (Boolean) -> Unit,
     onChooseLandscape: () -> Unit,
     units: Units,
     onUnitsChange: (Units) -> Unit,
@@ -131,11 +130,7 @@ fun AppDrawer(
                         Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(
-                                with(LocalNuboStyle.current) {
-                                    if (illustrated) listIdle else Color.White.copy(alpha = 0.08f)
-                                },
-                            )
+                            .background(LocalNuboStyle.current.listIdle)
                             .inkOutline(CircleShape)
                             .clickable { onToggleSettings(!showSettings) },
                         contentAlignment = Alignment.Center,
@@ -145,7 +140,6 @@ fun AppDrawer(
                             stringResource(
                                 if (showSettings) R.string.back else R.string.settings,
                             ),
-                            tint = Color.White.copy(alpha = 0.8f),
                             modifier = Modifier.size(21.dp),
                         )
                     }
@@ -176,8 +170,6 @@ fun AppDrawer(
                         SettingsPanel(
                             uiScale = uiScale,
                             onUiScaleChange = onUiScaleChange,
-                            illustratedBackground = state.illustratedBackground,
-                            onIllustratedBackgroundChange = onIllustratedBackgroundChange,
                             landscapeCity = state.currentCity,
                             onChooseLandscape = onChooseLandscape,
                             units = units,

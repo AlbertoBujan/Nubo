@@ -1,5 +1,6 @@
 package com.nubo.nubo.data.remote
 
+import com.nubo.nubo.domain.geo.coarse
 import com.nubo.nubo.domain.geo.distanceKm
 import com.nubo.nubo.domain.landscape.PlaceFacts
 import com.nubo.nubo.domain.model.ErrorReason
@@ -150,8 +151,8 @@ class GeocodingApi(private val http: HttpClient = HttpClient()) {
             return SavedLocation(
                 locationId = "$ID_PREFIX$id",
                 nombre = name,
-                lat = item.getDouble("latitude"),
-                lon = item.getDouble("longitude"),
+                lat = coarse(item.getDouble("latitude")),
+                lon = coarse(item.getDouble("longitude")),
                 // Sin zona horaria las horas se interpretarían en la del
                 // teléfono, que es justo el fallo que esto viene a evitar.
                 timeZone = item.optString("timezone").takeIf { it.isNotBlank() },

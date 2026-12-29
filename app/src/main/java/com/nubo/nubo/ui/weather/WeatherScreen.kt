@@ -43,6 +43,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -68,7 +69,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -95,16 +95,17 @@ import com.nubo.nubo.ui.components.describe
 import com.nubo.nubo.ui.components.inkStroke
 import com.nubo.nubo.ui.components.labelRes
 import com.nubo.nubo.ui.theme.LocalNuboStyle
+import com.nubo.nubo.ui.theme.NuboBackground
 import java.time.Instant
 import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
 /**
- * Pantalla principal: una página por ciudad, con el fondo del cielo detrás.
+ * Pantalla principal: una página por ciudad, con su paisaje detrás.
  *
- * El gradiente se interpola con la posición fraccionaria del pager, así que
- * acompaña al dedo durante el arrastre. El ViewModel, en cambio, solo se entera
+ * El fondo se funde con la posición fraccionaria del pager, así que acompaña al
+ * dedo durante el arrastre. El ViewModel, en cambio, solo se entera
  * del cambio cuando el pager **se asienta**: en la app Flutter actualizar el
  * estado a mitad del gesto reconstruía el árbol en los últimos fotogramas y
  * producía un tirón al final del swipe.
@@ -118,8 +119,16 @@ fun WeatherScreen(
     onOpenMenu: () -> Unit,
     onRemoveLocation: (Int) -> Unit,
     onAddLocation: () -> Unit,
+    onAlertOpened: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Hasta leer el disco no se sabe qué ciudad ni qué paisaje tocan. Se deja el
+    // color de la ventana, y así al arrancar solo hay un cambio: a la pantalla ya hecha.
+    if (!state.isInitialized) {
+        Box(modifier.fillMaxSize().background(NuboBackground))
+        return
+    }
+
     val pagerState = rememberPagerState(
         initialPage = state.currentIndex,
         pageCount = { state.locations.size },
@@ -138,6 +147,7 @@ fun WeatherScreen(
     }
 
     val pullState = rememberPullToRefreshState()
+    val scope = rememberCoroutineScope()
 
     // Un desplazamiento vertical por ciudad, guardado aquí arriba porque lo
     // necesitan dos sitios: la página, que se desplaza, y la barra superior,
@@ -247,15 +257,11 @@ fun WeatherScreen(
             .fillMaxSize()
             .background(Color.Black),
     ) {
-        if (state.illustrated) {
-            LandscapeBackground(
-                state = state,
-                position = { position },
-                scrollOf = { id -> pageScrolls[id]?.value ?: 0 },
-            )
-        } else {
-            ClassicBackground(state, position = { position })
-        }
+        LandscapeBackground(
+            state = state,
+            position = { position },
+            scrollOf = { id -> pageScrolls[id]?.value ?: 0 },
+        )
 
         // El fondo ocupa toda la pantalla; el contenido se
         // aparta de las barras del sistema para no quedar bajo el reloj.
@@ -279,7 +285,6 @@ fun WeatherScreen(
 
             if (state.locations.isEmpty()) {
                 WelcomeState(
-                    isInitialized = state.isInitialized,
                     isLocating = state.isLocating,
                     onAddLocation = onAddLocation,
                     modifier = Modifier.fillMaxSize(),
@@ -308,9 +313,8 @@ fun WeatherScreen(
                             modifier = Modifier.align(Alignment.TopCenter),
                             isRefreshing = state.isRefreshing,
                             state = pullState,
-                            // Los colores por defecto salen del esquema de
-                            // Material y sobre el gradiente del cielo quedan
-                            // desvaídos; estos son los que ya usaba Flutter.
+                            // Los colores por defecto quedan desvaídos sobre el
+                            // paisaje.
                             containerColor = MaterialTheme.colorScheme.surface,
                             color = Color.White,
                         )
@@ -342,7 +346,7 @@ fun WeatherScreen(
                                 // del todo: es su sitio de reposo, y a partir
                                 // de él se calcula el resto sin volver a medir.
                                 // La excepción es que cambie de tamaño con la
-                                // página bajada, al elegir otro estilo.
+                                // página bajada, al cambiar el de la interfaz.
                                 onNameBounds = { rect ->
                                     val scroll = scrollOf(city.locationId).value
                                     val known = nameMetrics[city.locationId]
@@ -366,6 +370,11 @@ fun WeatherScreen(
                                     nameMetrics.containsKey(city.locationId),
                                 collapse = if (page == pagerState.currentPage) collapse else 0f,
                                 onRetry = { onRetry(city.locationId) },
+                                onAlertOpened = {
+                                    onAlertOpened(city.locationId)
+                                    // Los avisos van arriba, y la página podía estar bajada.
+                                    scope.launch { scrollOf(city.locationId).animateScrollTo(0) }
+                                },
                             )
                             }
                         }
@@ -460,7 +469,6 @@ fun WeatherScreen(
                     NuboIcon(
                         Glyph.PIN,
                         null,
-                        tint = Color.White,
                         modifier = Modifier
                             .size(PIN_SIZE / TRAVEL_SCALE)
                             .graphicsLayer { alpha = pinAlpha(collapse) },
@@ -574,7 +582,6 @@ private fun TopBar(
                     NuboIcon(
                         Glyph.MENU,
                         stringResource(R.string.menu),
-                        tint = Color.White,
                         modifier = Modifier.size(22.dp),
                     )
                 }
@@ -607,7 +614,6 @@ private fun TopBar(
                     NuboIcon(
                         Glyph.CLOCK,
                         null,
-                        tint = Color.White.copy(alpha = 0.7f),
                         modifier = Modifier.size(12.dp),
                     )
                     Spacer(Modifier.width(4.dp))
@@ -667,6 +673,7 @@ internal fun CityPage(
     onNameBounds: (Rect) -> Unit,
     hideName: Boolean,
     onRetry: () -> Unit,
+    onAlertOpened: () -> Unit = {},
 ) {
     when {
         city.isLoading && !city.hasData -> LoadingState(city.name)
@@ -679,7 +686,7 @@ internal fun CityPage(
             val scene = city.scene
             val lit = remember(style, scene) { style.litBy(scene) }
             CompositionLocalProvider(LocalNuboStyle provides lit) {
-                CityContent(city, scrollState, animateFrom, onAnimated, onNameBounds, hideName)
+                CityContent(city, scrollState, animateFrom, onAnimated, onNameBounds, hideName, onAlertOpened)
             }
         }
     }
@@ -720,8 +727,7 @@ internal fun paginationDotsAlpha(collapse: Float): Float =
     (1f - collapse / NAME_HANDOVER).coerceIn(0f, 1f)
 
 /**
- * Cuánto queda del nombre al llegar a la barra: 30 sp por 0,6 son 18 sp, y los
- * 28 del estilo ilustrado se quedan en 17.
+ * Cuánto queda del nombre al llegar a la barra: 28 sp por 0,6 son 17.
  */
 private const val TRAVEL_SCALE = 0.6f
 
@@ -817,6 +823,7 @@ private fun CityContent(
     onAnimated: () -> Unit,
     onNameBounds: (Rect) -> Unit,
     hideName: Boolean,
+    onAlertOpened: () -> Unit,
 ) {
     val (max, min) = city.todayRange
     val header = LocalNuboStyle.current.header
@@ -880,7 +887,13 @@ private fun CityContent(
 
         val alerts = city.activeAlerts
         if (alerts.isNotEmpty()) {
-            AlertBox(alerts, Modifier.padding(horizontal = CARD_MARGIN))
+            AlertBox(
+                alerts = alerts,
+                now = city.now.atZone(city.zone),
+                modifier = Modifier.padding(horizontal = CARD_MARGIN),
+                openRequest = city.openAlert,
+                onOpened = onAlertOpened,
+            )
             Spacer(Modifier.height(8.dp))
         }
         if (city.alertsFailed) {
@@ -954,7 +967,6 @@ private fun ErrorState(error: CityError, onRetry: () -> Unit) {
         NuboIcon(
             Glyph.CLOUD_OFF,
             null,
-            tint = Color.White.copy(alpha = 0.55f),
             modifier = Modifier.size(64.dp),
         )
         Spacer(Modifier.height(16.dp))
@@ -975,7 +987,6 @@ private fun NoDataState(cityName: String, onRetry: () -> Unit) {
         NuboIcon(
             Glyph.CLOUD_OFF,
             null,
-            tint = Color.White.copy(alpha = 0.55f),
             modifier = Modifier.size(64.dp),
         )
         Spacer(Modifier.height(16.dp))
@@ -993,20 +1004,10 @@ private fun NoDataState(cityName: String, onRetry: () -> Unit) {
 
 @Composable
 private fun WelcomeState(
-    isInitialized: Boolean,
     isLocating: Boolean,
     onAddLocation: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Mientras se lee el disco no se enseña la bienvenida, para no dar un
-    // parpadeo de "no tienes ciudades" a quien sí las tiene guardadas.
-    if (!isInitialized) {
-        Box(modifier, contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = Color.White.copy(alpha = 0.8f))
-        }
-        return
-    }
-
     Box(modifier, contentAlignment = Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

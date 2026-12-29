@@ -4,6 +4,9 @@ import com.nubo.nubo.domain.astro.SunTimes
 import java.time.Duration
 import java.time.LocalDateTime
 
+/** Fase solar del momento, de la que sale la luz del paisaje. */
+enum class SunPhase { NIGHT, SUNRISE, DAY, SUNSET }
+
 /** Media hora a cada lado del orto y del ocaso, que es lo que dura el tránsito. */
 private val TRANSITION: Duration = Duration.ofMinutes(30)
 

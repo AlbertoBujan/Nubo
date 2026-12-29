@@ -39,7 +39,7 @@ Nubo es una aplicación del tiempo para Android, sin cuenta, sin publicidad y si
 - En español y en inglés.
 
 ### Un paisaje para cada sitio
-El fondo es una ilustración que acompaña a la previsión: costa, montaña o interior, de la metrópolis al lugar aislado, con la hora, la estación y el tiempo que hace allí. En **Ajustes → Aspecto** puedes elegir otro paisaje para cada ciudad o volver al estilo clásico, con tarjetas de cristal sobre un degradado del cielo.
+El fondo es una ilustración que acompaña a la previsión: costa, montaña o interior, de la metrópolis al lugar aislado, con la hora, la estación y el tiempo que hace allí. En **Ajustes → Aspecto** puedes elegir otro paisaje para cada ciudad.
 
 <details>
 <summary>Ver más paisajes</summary>
@@ -62,7 +62,7 @@ Nubo se distribuye fuera de Google Play. Descarga el APK de la [última versión
 
 ## Privacidad 🔒
 
-Tus ciudades se guardan en el teléfono. Solo salen de él sus coordenadas, su nombre y lo que escribes en el buscador, hacia los servicios que dan los datos.
+Tus ciudades se guardan en el teléfono y no van a la copia de seguridad de Google. Solo salen de él sus coordenadas, redondeadas a un kilómetro más o menos, su nombre y lo que escribes en el buscador, hacia los servicios que dan los datos.
 
 ## Desarrollo 🛠️
 
@@ -83,5 +83,4 @@ Para publicar una versión: sube `versionName` y `versionCode` en `app/build.gra
 - Avisos y zonas del resto de Europa de [MeteoAlarm](https://meteoalarm.org/), de los miembros de EUMETNET, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Los contornos de las zonas están simplificados.
 - El estilo de los paisajes se inspira en el videojuego [Cairn](https://www.thegamebakers.com/).
 - Letra [Nunito](https://github.com/googlefonts/nunito), con licencia [OFL](app/src/main/assets/licenses/Nunito-OFL.txt).
-- Animación Lottie (Loading Sun) creada originalmente por [Michelle Hardi](https://lottiefiles.com/hardi).
-- La lluvia y los relámpagos del fondo clásico siguen el planteamiento de [Breezy Weather](https://github.com/breezy-weather/breezy-weather).
+- Los relámpagos siguen el planteamiento de [Breezy Weather](https://github.com/breezy-weather/breezy-weather).

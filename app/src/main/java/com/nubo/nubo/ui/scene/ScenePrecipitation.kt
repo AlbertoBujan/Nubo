@@ -5,7 +5,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import com.nubo.nubo.ui.components.MAX_FLASH_ALPHA
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin

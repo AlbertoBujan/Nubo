@@ -23,9 +23,6 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import com.nubo.nubo.ui.components.FLASH_CYCLE_SECONDS
-import com.nubo.nubo.ui.components.flashAlphaAt
-import com.nubo.nubo.ui.components.flashTimes
 import kotlinx.coroutines.delay
 import kotlin.math.min
 
@@ -71,7 +68,7 @@ fun rememberSceneClock(falling: Boolean): SceneClock {
 }
 
 /**
- * Fondo ilustrado de una ciudad.
+ * Fondo de una ciudad.
  *
  * Al cambiar la hora o el tiempo funde el dibujo viejo con el nuevo, en vez de
  * saltar de uno a otro.

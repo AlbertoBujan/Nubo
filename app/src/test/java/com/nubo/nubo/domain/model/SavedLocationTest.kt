@@ -30,7 +30,7 @@ class SavedLocationTest {
 
         val leido = SavedLocation.fromPrefsString(tokio.toPrefsString())!!
         assertEquals("Asia/Tokyo", leido.timeZone)
-        assertEquals(139.6917, leido.lon!!, 0.00001)
+        assertEquals(139.69, leido.lon!!, 0.0)
         assertEquals("Tokio, Japón", leido.region)
     }
 

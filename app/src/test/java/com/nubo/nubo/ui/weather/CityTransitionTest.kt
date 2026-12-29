@@ -71,53 +71,6 @@ class PageSpanTest {
     }
 }
 
-class SceneAlphaTest {
-
-    private fun spanAt(blend: Float) = PageSpan(lower = 0, upper = 1, blend = blend)
-
-    @Test
-    fun `el cambio de animacion ocurre a opacidad cero`() {
-        // Justo en la mitad, que es donde la animación se releva.
-        assertEquals(0f, sceneAlpha(spanAt(0.5f), sameOnBothSides = false), 0.001f)
-    }
-
-    @Test
-    fun `en los extremos la animacion esta entera`() {
-        assertEquals(1f, sceneAlpha(spanAt(0f), sameOnBothSides = false), 0.001f)
-        assertEquals(1f, sceneAlpha(spanAt(1f), sameOnBothSides = false), 0.001f)
-    }
-
-    @Test
-    fun `si las dos ciudades comparten animacion no se apaga nada`() {
-        // Desvanecer la lluvia para volver a traer la misma lluvia sería peor
-        // que no hacer nada.
-        (0..10).forEach { step ->
-            assertEquals(
-                1f,
-                sceneAlpha(spanAt(step / 10f), sameOnBothSides = true),
-                0f,
-            )
-        }
-    }
-
-    @Test
-    fun `la opacidad nunca se sale de rango y es continua`() {
-        var previous = sceneAlpha(spanAt(0f), sameOnBothSides = false)
-        (1..100).forEach { step ->
-            val alpha = sceneAlpha(spanAt(step / 100f), sameOnBothSides = false)
-            assertTrue("fuera de rango en $step: $alpha", alpha in 0f..1f)
-            assertTrue("salto en $step", kotlin.math.abs(alpha - previous) < 0.05f)
-            previous = alpha
-        }
-    }
-
-    @Test
-    fun `quieto en una pagina no hay desvanecido`() {
-        val settled = PageSpan(lower = 1, upper = 1, blend = 0f)
-        assertEquals(1f, sceneAlpha(settled, sameOnBothSides = false), 0f)
-    }
-}
-
 class SceneWeightTest {
 
     private fun spanAt(blend: Float) = PageSpan(lower = 0, upper = 1, blend = blend)

@@ -183,8 +183,8 @@ private fun TerrainTab(label: String, selected: Boolean, onClick: () -> Unit, mo
             .heightIn(min = 48.dp)
             .clip(shape)
             .border(
-                if (selected) 3.dp else if (style.illustrated) CARD_INK_WIDTH else 1.dp,
-                if (selected) style.accent else if (style.illustrated) style.ink else Color.White.copy(alpha = 0.15f),
+                if (selected) 3.dp else CARD_INK_WIDTH,
+                if (selected) style.accent else style.ink,
                 shape,
             )
             .selectable(selected, role = Role.Tab, onClick = onClick)
@@ -223,8 +223,8 @@ private fun Option(
                 .aspectRatio(1.9f)
                 .clip(shape)
                 .border(
-                    if (selected) 3.dp else if (style.illustrated) CARD_INK_WIDTH else 1.dp,
-                    if (selected) style.accent else if (style.illustrated) style.ink else Color.White.copy(alpha = 0.15f),
+                    if (selected) 3.dp else CARD_INK_WIDTH,
+                    if (selected) style.accent else style.ink,
                     shape,
                 ),
         )

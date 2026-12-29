@@ -23,6 +23,7 @@ import com.nubo.nubo.domain.astro.SunCalc
 import com.nubo.nubo.domain.astro.SunCalculator
 import com.nubo.nubo.domain.astro.SunTimes
 import com.nubo.nubo.data.remote.Coordinates
+import com.nubo.nubo.domain.geo.GEO_PREFIX
 import com.nubo.nubo.domain.geo.distanceKm
 import com.nubo.nubo.domain.model.SavedLocation
 import com.nubo.nubo.domain.model.hasAlertSource
@@ -30,6 +31,7 @@ import com.nubo.nubo.domain.model.isInMeteoAlarm
 import com.nubo.nubo.domain.model.zoneOf
 import com.nubo.nubo.domain.landscape.Landscape
 import com.nubo.nubo.domain.landscape.LandscapeChoice
+import com.nubo.nubo.domain.weather.AlertKey
 import com.nubo.nubo.domain.weather.SunPhase
 import com.nubo.nubo.domain.weather.sunPhaseAt
 import com.nubo.nubo.ui.scene.SkyPass
@@ -99,6 +101,10 @@ class WeatherViewModel(
     /** Cuándo contestó MeteoAlarm por última vez sobre cada ciudad. */
     private val alertsAnswered = mutableMapOf<String, Instant>()
 
+    /** Ciudad y aviso pedidos desde una notificación antes de haber leído las ciudades. */
+    private var requestedAlert: Pair<String, AlertKey>? = null
+
+    private var openAlertJob: Job? = null
     private var searchJob: Job? = null
 
     /** Candidatos crudos de la última búsqueda, para reordenar sin volver a pedir. */
@@ -126,6 +132,7 @@ class WeatherViewModel(
     // ── Arranque ────────────────────────────────────────────────────────────
 
     private suspend fun initialize() {
+        unlessDiskFails { storage.coarsenPositions() }
         val locations = completeLegacy(storage.loadLocations())
         val entries = storage.weatherEntries.first()
         val cities = locations.associate { location ->
@@ -158,12 +165,14 @@ class WeatherViewModel(
                     storage.loadLegacyBackgroundIntervalIndex(),
                 ),
                 alertNotifications = storage.loadAlertNotifications(),
-                illustratedBackground = storage.loadIllustratedBackground(),
                 units = storage.loadUnits(),
                 uiScale = UiScale.entries.getOrElse(storage.loadUiScaleIndex()) { UiScale.SMALL },
                 isInitialized = true,
             )
         }
+        // Antes de que se pinte nada: la app se abre ya en la ciudad del aviso.
+        requestedAlert?.let { (id, alert) -> openAlert(id, alert) }
+        requestedAlert = null
 
         locations.forEach { refreshAstro(it.locationId) }
         advanceClock()
@@ -798,12 +807,39 @@ class WeatherViewModel(
         if (index == _uiState.value.currentIndex) return
         if (index !in _uiState.value.locations.indices) return
 
+        // Un aviso que no llegó a abrirse no debe saltar al volver a esa ciudad.
+        _uiState.value.currentCity?.let { onAlertOpened(it.locationId) }
         _uiState.update { it.copy(currentIndex = index) }
 
         val locationId = _uiState.value.locations[index].locationId
         viewModelScope.launch { refreshAstro(locationId) }
         refreshIfStale(locationId)
         refreshLiveAlerts()
+    }
+
+    /** Va a una ciudad y abre uno de sus avisos. Sin la ciudad en la lista no hace nada. */
+    fun openAlert(locationId: String, alert: AlertKey) {
+        val state = _uiState.value
+        if (!state.isInitialized) {
+            requestedAlert = locationId to alert
+            return
+        }
+        val index = state.locations.indexOfFirst { it.locationId == locationId }
+        if (index < 0) return
+        onPageSettled(index)
+        updateCity(locationId) { it.copy(openAlert = alert) }
+
+        // Si ya no existe, que no se abra solo horas después con otro igual.
+        openAlertJob?.cancel()
+        openAlertJob = viewModelScope.launch {
+            delay(OPEN_ALERT_WAIT_MILLIS)
+            onAlertOpened(locationId)
+        }
+    }
+
+    fun onAlertOpened(locationId: String) {
+        if (_uiState.value.cities[locationId]?.openAlert == null) return
+        updateCity(locationId) { it.copy(openAlert = null) }
     }
 
     // ── Geolocalización ─────────────────────────────────────────────────────
@@ -815,7 +851,7 @@ class WeatherViewModel(
                 val position = locationRepository.getCurrentPosition()
                 val nearest = locationRepository.findNearest(position.lat, position.lon)
                 if (nearest != null) {
-                    addLocation(nearest, switchTo = true)
+                    addLocation(knownPosition(nearest) ?: nearest, switchTo = true)
                 } else {
                     reportLocationError(ErrorReason.PLACE_UNKNOWN)
                 }
@@ -830,6 +866,19 @@ class WeatherViewModel(
             }
         }
     }
+
+    /**
+     * La ciudad que ya se añadió desde aquí mismo, si la hay.
+     *
+     * La posición aproximada de Android baila un par de kilómetros entre una
+     * lectura y otra, así que por el identificador solo se duplicaría.
+     */
+    private fun knownPosition(place: SavedLocation): SavedLocation? =
+        _uiState.value.locations.firstOrNull { saved ->
+            saved.locationId.startsWith(GEO_PREFIX) && saved.nombre == place.nombre &&
+                saved.lat != null && saved.lon != null && place.lat != null && place.lon != null &&
+                distanceKm(saved.lat, saved.lon, place.lat, place.lon) <= SAME_POSITION_KM
+        }
 
     /** No se ha concedido el permiso de ubicación. */
     fun onLocationDenied() = reportLocationError(ErrorReason.LOCATION_PERMISSION)
@@ -962,13 +1011,6 @@ class WeatherViewModel(
         }
     }
 
-    fun setIllustratedBackground(enabled: Boolean) {
-        viewModelScope.launch {
-            storage.saveIllustratedBackground(enabled)
-            _uiState.update { it.copy(illustratedBackground = enabled) }
-        }
-    }
-
     fun setUnits(units: Units) {
         viewModelScope.launch {
             storage.saveUnits(units)
@@ -1017,6 +1059,10 @@ class WeatherViewModel(
         private const val TAG = "WeatherViewModel"
         private const val CLOCK_REFRESH_MILLIS = 60_000L
         private const val SEARCH_DEBOUNCE_MILLIS = 200L
+        private const val SAME_POSITION_KM = 5.0
+
+        /** Lo que se espera a que llegue el aviso de una notificación: AEMET puede tardar. */
+        private const val OPEN_ALERT_WAIT_MILLIS = 60_000L
 
         /** Antigüedad a partir de la cual la previsión se vuelve a pedir sola. */
         private val STALE_AFTER: Duration = Duration.ofMinutes(30)

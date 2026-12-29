@@ -3,6 +3,8 @@ package com.nubo.nubo.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -25,23 +27,21 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Icono del tiempo, en el estilo que esté puesto.
+ * Icono del tiempo.
  *
- * El dibujado se sale un poco de su hueco: a color y con contorno necesita más
- * tamaño que uno de línea, y así no cambia el alto de ninguna fila.
+ * Se sale un poco de su hueco: a color y con contorno necesita más tamaño, y así
+ * no cambia el alto de ninguna fila.
  */
 @Composable
 fun SkyIcon(
     icon: WeatherIcon,
     contentDescription: String?,
     size: Dp,
-    /** Solo del icono de línea; el dibujado lleva sus colores. */
-    tint: Color = Color.White,
 ) {
     val style = LocalNuboStyle.current
-    // Sin dato no hay dibujo: el interrogante es el de línea en los dos estilos.
-    if (!style.illustrated || icon == WeatherIcon.UNKNOWN) {
-        Icon(icon.toImageVector(), contentDescription, Modifier.size(size), tint)
+    // Sin dato no hay dibujo, solo un interrogante.
+    if (icon == WeatherIcon.UNKNOWN) {
+        Icon(Icons.AutoMirrored.Outlined.HelpOutline, contentDescription, Modifier.size(size), Color.White)
         return
     }
     val labelled = if (contentDescription == null) {
@@ -78,7 +78,7 @@ private class GlyphPen(scope: DrawScope, ink: Color) : InkPen(scope, ink) {
             line(5f, 18.5f, 19f, 18.5f, CREAM)
             line(8f, 21.8f, 16f, 21.8f, CREAM)
         }
-        // La misma escala que los de línea: la llovizna se separa por el largo del
+        // La llovizna se separa por el largo del
         // trazo, y la lluvia por cuántos hay y por lo oscura que es la nube.
         WeatherIcon.CLOUD_DRIZZLE -> rainy(2, 2f, CREAM)
         WeatherIcon.CLOUD_RAIN_LIGHT -> rainy(2, 4f, GREY)
@@ -154,5 +154,5 @@ private class GlyphPen(scope: DrawScope, ink: Color) : InkPen(scope, ink) {
     }
 }
 
-/** Cuánto mayor que el de línea es el icono dibujado. */
+/** Cuánto mayor que su hueco es el icono. */
 private const val GLYPH_GROWTH = 1.25f

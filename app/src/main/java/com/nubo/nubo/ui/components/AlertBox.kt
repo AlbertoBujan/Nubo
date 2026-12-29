@@ -2,6 +2,7 @@ package com.nubo.nubo.ui.components
 
 import androidx.annotation.StringRes
 import com.nubo.nubo.R
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
@@ -19,10 +20,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,6 +42,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -66,13 +66,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nubo.nubo.domain.model.AlertLevel
 import com.nubo.nubo.domain.model.AlertType
 import com.nubo.nubo.domain.model.WeatherAlert
 import com.nubo.nubo.domain.weather.AlertGroup
+import com.nubo.nubo.domain.weather.AlertKey
+import com.nubo.nubo.domain.weather.AlertTiming
 import com.nubo.nubo.domain.weather.alertGroups
+import com.nubo.nubo.domain.weather.alertTiming
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
 /**
@@ -101,14 +104,19 @@ import kotlin.math.roundToInt
  *
  * Mientras vuelan, los dos trozos se dibujan **por encima de todo**, que es
  * lo que hace el `SharedTransitionLayout` por defecto: si no, el recorte del
- * cuadro —que es una `GlassCard` con las esquinas redondeadas— les cortaría
+ * cuadro —que es una `NuboCard` con las esquinas redondeadas— les cortaría
  * el viaje en cuanto asomaran fuera de él.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun AlertBox(
     alerts: List<WeatherAlert>,
+    /** El momento actual, en la zona de la ciudad. */
+    now: ZonedDateTime,
     modifier: Modifier = Modifier,
+    /** Aviso que hay que abrir sin que nadie lo toque: el de la notificación pulsada. */
+    openRequest: AlertKey? = null,
+    onOpened: () -> Unit = {},
 ) {
     if (alerts.isEmpty()) return
 
@@ -120,14 +128,21 @@ fun AlertBox(
     // posición se quedaría abierto otro. Y si el que estaba abierto deja de
     // existir en un refresco, no queda nada abierto en vez de quedar el que
     // ocupe su hueco.
-    var open by remember { mutableStateOf<Pair<AlertType, AlertLevel>?>(null) }
+    var open by remember { mutableStateOf<AlertKey?>(null) }
     var showAll by remember { mutableStateOf(false) }
-    val opened = groups.firstOrNull { (it.type to it.level) == open }
+    val opened = groups.firstOrNull { it.key == open }
+
+    // Si aún no ha llegado, la petición espera a la siguiente descarga.
+    LaunchedEffect(openRequest, groups) {
+        if (openRequest != null && groups.any { it.key == openRequest }) {
+            open = openRequest
+            onOpened()
+        }
+    }
 
     fun toggle(group: AlertGroup) {
-        val key = group.type to group.level
-        val abriendo = key != open
-        open = if (abriendo) key else null
+        val abriendo = group.key != open
+        open = if (abriendo) group.key else null
         haptics.performHapticFeedback(
             if (abriendo) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
         )
@@ -291,6 +306,7 @@ fun AlertBox(
                         Spacer(Modifier.height(ALERT_SQUARE_GAP))
                         AlertPanel(
                             group = group,
+                            now = now,
                             onClose = { toggle(group) },
                             shared = this@SharedTransitionLayout,
                             visibility = this@AnimatedContent,
@@ -312,11 +328,10 @@ fun AlertBox(
  */
 @Composable
 private fun MoreAlertsChip(hidden: Int, expanded: Boolean, onClick: () -> Unit) {
-    GlassCard(
+    NuboCard(
         modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick),
         cornerRadius = 14.dp,
         tint = Color.White.copy(alpha = 0.10f),
-        borderColor = Color.White.copy(alpha = 0.25f),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
@@ -326,7 +341,6 @@ private fun MoreAlertsChip(hidden: Int, expanded: Boolean, onClick: () -> Unit) 
                 NuboIcon(
                     Glyph.COLLAPSE,
                     contentDescription = stringResource(R.string.alerts_show_less),
-                    tint = Color.White.copy(alpha = 0.85f),
                     modifier = Modifier.size(18.dp),
                 )
             } else {
@@ -430,7 +444,7 @@ private fun AlertSurface(
     val color = group.level.toColor()
     with(shared) {
         Box(modifier) {
-            GlassCard(
+            NuboCard(
                 modifier = Modifier
                     .matchParentSize()
                     .sharedElement(
@@ -503,7 +517,6 @@ private fun AlertSquare(
                         stringResource(group.type.labelRes),
                         stringResource(group.level.labelRes),
                     ),
-                    tint = color,
                     fill = color,
                     modifier = Modifier
                         .sharedElement(
@@ -577,6 +590,7 @@ private fun AlertSquare(
 @Composable
 private fun AlertPanel(
     group: AlertGroup,
+    now: ZonedDateTime,
     onClose: () -> Unit,
     shared: SharedTransitionScope,
     visibility: AnimatedVisibilityScope,
@@ -612,7 +626,6 @@ private fun AlertPanel(
                     NuboIcon(
                         glyphForType(group.type),
                         contentDescription = null,
-                        tint = color,
                         fill = color,
                         modifier = Modifier
                             .sharedElement(
@@ -673,14 +686,14 @@ private fun AlertPanel(
                 modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                group.alerts.forEach { AlertDetail(it) }
+                group.alerts.forEach { AlertDetail(it, now) }
             }
         }
     }
 }
 
 @Composable
-private fun AlertDetail(alert: WeatherAlert) {
+private fun AlertDetail(alert: WeatherAlert, now: ZonedDateTime) {
     val formatter = remember {
         DateTimeFormatter.ofPattern("EEE d, HH:mm")
     }
@@ -698,6 +711,11 @@ private fun AlertDetail(alert: WeatherAlert) {
             fontSize = 13.sp,
             fontWeight = FontWeight.W600,
         )
+
+        alertTiming(alert, now)?.let { timing ->
+            Spacer(Modifier.height(4.dp))
+            Text(timing.label(formatter), color = Color.White, fontSize = 13.sp)
+        }
 
         // Cada país pone su titular, y las condiciones piden no cambiar lo que dice.
         if (alert.isFromMeteoAlarm) {
@@ -751,10 +769,26 @@ private fun AlertDetail(alert: WeatherAlert) {
     }
 }
 
+@Composable
+private fun AlertTiming.label(day: DateTimeFormatter): String = when (this) {
+    is AlertTiming.StartsIn -> when (unit) {
+        ChronoUnit.MINUTES -> stringResource(R.string.alert_starts_minutes, amount)
+        ChronoUnit.HOURS -> stringResource(R.string.alert_starts_hours, amount)
+        else -> pluralStringResource(R.plurals.alert_starts_days, amount, amount)
+    }
+    is AlertTiming.EndsAt -> when (daysAhead) {
+        0L -> stringResource(R.string.alert_until, at.format(ALERT_HOUR))
+        1L -> stringResource(R.string.alert_until_tomorrow, at.format(ALERT_HOUR))
+        else -> stringResource(R.string.alert_until_day, at.format(day))
+    }
+}
+
+private val ALERT_HOUR: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
 /** Dice que no se sabe si hay avisos: sin esto, la ciudad parecería a salvo. */
 @Composable
 fun AlertsUnchecked(modifier: Modifier = Modifier) {
-    GlassCard(modifier.fillMaxWidth()) {
+    NuboCard(modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -763,7 +797,6 @@ fun AlertsUnchecked(modifier: Modifier = Modifier) {
             NuboIcon(
                 Glyph.CLOUD_OFF,
                 null,
-                tint = Color.White.copy(alpha = 0.85f),
                 modifier = Modifier.size(18.dp),
             )
             Text(

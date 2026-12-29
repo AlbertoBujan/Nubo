@@ -3,6 +3,7 @@ package com.nubo.nubo.data.local
 import android.content.Context
 import android.util.Log
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.edit
@@ -13,6 +14,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.nubo.nubo.domain.astro.SunTimes
+import com.nubo.nubo.domain.geo.coarseGeoIds
 import com.nubo.nubo.domain.landscape.Landscape
 import com.nubo.nubo.domain.landscape.LandscapeChoice
 import com.nubo.nubo.domain.landscape.detectedFromPrefs
@@ -144,6 +146,24 @@ class WeatherStorage(
                     ?.let { alertZoneEntry(location.locationId, it) }
             }.toSet()
         }
+    }
+
+    /**
+     * Quita decimales a lo guardado hasta la 1.9.1, en las coordenadas y en los
+     * identificadores de «mi ubicación», con todo lo que cuelga de ellos.
+     *
+     * No es una migración de DataStore porque ahí un disco lleno impediría leer
+     * las ciudades. Sin nada que cambiar no escribe.
+     */
+    suspend fun coarsenPositions() {
+        store.edit { prefs ->
+            prefs[LOCATIONS_KEY]?.let { prefs[LOCATIONS_KEY] = coarsened(it) }
+            for (key in listOf(ALERT_ZONES_KEY, NOTIFIED_ALERTS_KEY)) {
+                prefs[key]?.let { entries -> prefs[key] = entries.map(::coarseGeoIds).toSet() }
+            }
+            prefs.renameGeoIds()
+        }
+        weather.edit { it.renameGeoIds() }
     }
 
     /**
@@ -356,15 +376,6 @@ class WeatherStorage(
         store.edit { prefs -> prefs[UI_SCALE_KEY] = index }
     }
 
-    // ── Fondo ───────────────────────────────────────────────────────────────
-
-    suspend fun loadIllustratedBackground(): Boolean =
-        store.data.first()[ILLUSTRATED_BACKGROUND_KEY] ?: true
-
-    suspend fun saveIllustratedBackground(enabled: Boolean) {
-        store.edit { prefs -> prefs[ILLUSTRATED_BACKGROUND_KEY] = enabled }
-    }
-
     // ── Unidades ────────────────────────────────────────────────────────────
 
     suspend fun loadUnits(): Units = store.data.first().let { prefs ->
@@ -412,7 +423,6 @@ class WeatherStorage(
         private const val TAG = "WeatherStorage"
 
         val UI_SCALE_KEY = intPreferencesKey("ui_scale")
-        val ILLUSTRATED_BACKGROUND_KEY = booleanPreferencesKey("illustrated_background")
         val TEMPERATURE_UNIT_KEY = intPreferencesKey("temperature_unit")
         val SPEED_UNIT_KEY = intPreferencesKey("speed_unit")
         val DISTANCE_UNIT_KEY = intPreferencesKey("distance_unit")
@@ -433,6 +443,31 @@ class WeatherStorage(
 
         val BACKGROUND_INTERVAL_KEY = intPreferencesKey("bg_update_interval")
         val BACKGROUND_INTERVAL_NAME_KEY = stringPreferencesKey("bg_update_interval_name")
+
+        /** Las ciudades con dos decimales; de dos que pasen a ser la misma queda la primera. */
+        fun coarsened(entries: Set<String>): Set<String> = entries
+            .sortedBy { it.substringBefore(':').toIntOrNull() }
+            .map { entry ->
+                val location = SavedLocation.fromPrefsString(coarseGeoIds(entry.substringAfter(':')))
+                // Las del código INE aún no tienen coordenadas y conservan su formato.
+                if (location?.hasCoordinates != true) {
+                    entry to entry
+                } else {
+                    location.locationId to "${entry.substringBefore(':')}:${location.toPrefsString()}"
+                }
+            }
+            .distinctBy { (id, _) -> id }
+            .map { (_, entry) -> entry }
+            .toSet()
+
+        /** Las claves que llevan el identificador de la ciudad, que son todas de texto. */
+        fun MutablePreferences.renameGeoIds() {
+            asMap().keys.map { it.name }.filter { coarseGeoIds(it) != it }.forEach { name ->
+                val value = remove(stringPreferencesKey(name))
+                val key = stringPreferencesKey(coarseGeoIds(name))
+                if (key !in this) this[key] = value
+            }
+        }
 
         fun weatherKey(locationId: String) =
             stringPreferencesKey(WEATHER_PREFIX + locationId)

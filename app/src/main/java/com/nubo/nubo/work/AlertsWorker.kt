@@ -64,7 +64,7 @@ class AlertsWorker @JvmOverloads constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "Error en los avisos de ${location.locationId}: ${e.message}")
+            Log.w(TAG, "Error en los avisos de una ciudad: ${e.message}")
             AlertsResult.Unavailable
         }
         // Sin respuesta no se toca nada: ni la caché ni lo ya anunciado.
@@ -83,8 +83,11 @@ class AlertsWorker @JvmOverloads constructor(
         val notified = storage.loadNotifiedAlerts()
 
         AlertNotifications.pending(location.locationId, alerts, notified, nowThere)
+            // El peor, el último: es al que lleva el grupo de notificaciones de la ciudad.
+            .sortedBy { it.severity }
             .forEach { alert ->
                 notifier.notify(
+                    locationId = location.locationId,
                     cityName = location.nombre,
                     alert = alert,
                     key = AlertNotifications.keyOf(location.locationId, alert),

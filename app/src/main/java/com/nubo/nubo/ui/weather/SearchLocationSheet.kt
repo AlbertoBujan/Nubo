@@ -203,7 +203,6 @@ fun SearchLocationSheet(
                                 NuboIcon(
                                     Glyph.PIN,
                                     null,
-                                    tint = Color.White.copy(alpha = 0.6f),
                                     modifier = Modifier.size(20.dp),
                                 )
                                 Spacer(Modifier.width(12.dp))
@@ -239,7 +238,6 @@ fun SearchLocationSheet(
                                 NuboIcon(
                                     Glyph.PLUS,
                                     stringResource(R.string.add),
-                                    tint = Color.White.copy(alpha = 0.6f),
                                     modifier = Modifier.size(20.dp),
                                 )
                             }

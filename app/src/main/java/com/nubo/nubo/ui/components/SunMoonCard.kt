@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
@@ -39,13 +38,10 @@ import java.time.LocalDateTime
 import kotlin.math.PI
 import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.clickable
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.nubo.nubo.domain.astro.MoonPhase
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -114,7 +110,7 @@ fun SunMoonCard(
         ArcCard(
             title = stringResource(R.string.sun),
             iconContent = {
-                SkyIcon(WeatherIcon.SUN, null, size = 16.dp, tint = Color(0xFFFFC107))
+                SkyIcon(WeatherIcon.SUN, null, size = 16.dp)
             },
             start = sunTimes.sunrise,
             end = sunTimes.sunset,
@@ -150,7 +146,6 @@ fun SunMoonCard(
                         illumination = moonData.illumination,
                         waxing = moonData.cycle < 0.5,
                         mirrored = southernSky,
-                        tint = Color(0xFFECEFF1),
                         modifier = Modifier.size(16.dp),
                     )
                 },
@@ -218,7 +213,7 @@ private fun ArcCard(
         }
     }
 
-    GlassCard(
+    NuboCard(
         // Sin realce de pulsación: el que pone el tema por defecto lo dibuja el
         // sistema **fuera** del recorte de Compose, así que salía cuadrado y
         // tapaba las esquinas — se veía como si la tarjeta perdiera el radio
@@ -378,13 +373,11 @@ private fun Arc(
         if (progress <= 0f) return@Canvas
 
         val travelled = buildPath(0f, progress.coerceIn(0f, 1f))
-        if (style.illustrated) {
-            drawPath(
-                travelled,
-                style.ink,
-                style = Stroke(stroke + LINE_INK.toPx() * 2, cap = StrokeCap.Round),
-            )
-        }
+        drawPath(
+            travelled,
+            style.ink,
+            style = Stroke(stroke + LINE_INK.toPx() * 2, cap = StrokeCap.Round),
+        )
         drawPath(
             path = travelled,
             color = color,
@@ -394,7 +387,7 @@ private fun Arc(
         if (progress >= 1f) return@Canvas
 
         val position = pointAt(progress)
-        if (style.illustrated) drawCircle(style.ink, 4.dp.toPx() + LINE_INK.toPx(), position)
+        drawCircle(style.ink, 4.dp.toPx() + LINE_INK.toPx(), position)
         drawCircle(color, 4.dp.toPx(), position)
         drawCircle(Color.White, 1.5.dp.toPx(), position)
     }
@@ -438,7 +431,6 @@ private fun MoonMilestones(nextFullMoon: LocalDateTime?, nextNewMoon: LocalDateT
             label = stringResource(R.string.next_full_moon),
             moment = nextFullMoon,
             icon = Glyph.FULL_MOON,
-            iconTint = Color(0xFFECEFF1),
         )
 
         Spacer(Modifier.height(12.dp))
@@ -447,7 +439,6 @@ private fun MoonMilestones(nextFullMoon: LocalDateTime?, nextNewMoon: LocalDateT
             label = stringResource(R.string.next_new_moon),
             moment = nextNewMoon,
             icon = Glyph.NEW_MOON,
-            iconTint = Color(0xFF78909C),
         )
     }
 }
@@ -470,7 +461,6 @@ private fun DayLengthFacts(dayLength: DayLength) {
                 dayLength.today.toMinutesPart(),
             ),
             icon = Glyph.HOURGLASS,
-            iconTint = Color(0xFFFFC107),
         )
 
         Spacer(Modifier.height(12.dp))
@@ -496,7 +486,6 @@ private fun DayLengthFacts(dayLength: DayLength) {
             } else {
                 Glyph.TREND_UP
             },
-            iconTint = Color(0xFFFFC107).copy(alpha = 0.8f),
         )
     }
 }
@@ -507,7 +496,6 @@ private fun MoonMilestone(
     label: String,
     moment: LocalDateTime?,
     icon: Glyph,
-    iconTint: Color,
 ) = CardFact(
     label = label,
     // Sin dato no se esconde la fila: que falte una de las dos y la otra no,
@@ -515,7 +503,6 @@ private fun MoonMilestone(
     value = moment?.format(MOON_MOMENT)?.replaceFirstChar { it.uppercase() }
         ?: stringResource(R.string.no_value),
     icon = icon,
-    iconTint = iconTint,
 )
 
 /** Rótulo pequeño y valor, la forma que tienen los dos reversos. */
@@ -524,11 +511,10 @@ private fun CardFact(
     label: String,
     value: String,
     icon: Glyph,
-    iconTint: Color,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         // Diez dp son pocos para un dibujo con contorno.
-        NuboIcon(icon, null, tint = iconTint, modifier = Modifier.size(10.dp), growth = 1.5f)
+        NuboIcon(icon, null, modifier = Modifier.size(10.dp), growth = 1.5f)
         Spacer(Modifier.width(6.dp))
         Column {
             Text(

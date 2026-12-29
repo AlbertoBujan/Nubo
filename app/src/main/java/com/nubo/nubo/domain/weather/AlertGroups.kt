@@ -12,7 +12,12 @@ data class AlertGroup(
     val type: AlertType,
     val level: AlertLevel,
     val alerts: List<WeatherAlert>,
-)
+) {
+    val key: AlertKey get() = AlertKey(type, level)
+}
+
+/** Cuál es una tarjeta, aunque cambie de sitio en la lista. */
+data class AlertKey(val type: AlertType, val level: AlertLevel)
 
 /**
  * Las tarjetas de aviso, **una por fenómeno y nivel**.

@@ -15,7 +15,10 @@ import androidx.core.content.ContextCompat
 import com.nubo.nubo.MainActivity
 import com.nubo.nubo.R
 import com.nubo.nubo.domain.model.AlertLevel
+import com.nubo.nubo.domain.geo.coarseGeoIds
+import com.nubo.nubo.domain.model.AlertType
 import com.nubo.nubo.domain.model.WeatherAlert
+import com.nubo.nubo.domain.weather.AlertKey
 import com.nubo.nubo.ui.components.labelRes
 
 /**
@@ -51,7 +54,7 @@ class AlertNotifier(private val context: Context) {
     // El permiso se comprueba en `canNotify()`, justo debajo; lint no sigue la
     // llamada a través del método y pide verlo en la misma función.
     @SuppressLint("MissingPermission")
-    fun notify(cityName: String, alert: WeatherAlert, key: String) {
+    fun notify(locationId: String, cityName: String, alert: WeatherAlert, key: String) {
         if (!canNotify()) return
 
         ensureChannel()
@@ -61,6 +64,9 @@ class AlertNotifier(private val context: Context) {
 
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(EXTRA_CITY, locationId)
+            putExtra(EXTRA_TYPE, alert.type.name)
+            putExtra(EXTRA_LEVEL, alert.level.name)
         }
         val pending = PendingIntent.getActivity(
             context,
@@ -69,7 +75,7 @@ class AlertNotifier(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_alert)
             .setColor(accentOf(alert.level))
             .setContentTitle(context.getString(R.string.alert_notification_title, family, cityName))
@@ -80,9 +86,15 @@ class AlertNotifier(private val context: Context) {
             .setContentIntent(pending)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .build()
+            .setGroup(locationId)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
 
-        NotificationManagerCompat.from(context).notify(key.hashCode(), notification)
+        // Un grupo por ciudad, con su resumen. Sin él, Android junta las que haya a
+        // su manera, y tocar ese grupo abre la app sin decir qué aviso era.
+        NotificationManagerCompat.from(context).run {
+            notify(key.hashCode(), builder.build())
+            notify(locationId, SUMMARY_ID, builder.setGroupSummary(true).build())
+        }
     }
 
     private fun ensureChannel() {
@@ -105,7 +117,26 @@ class AlertNotifier(private val context: Context) {
         AlertLevel.RED -> 0xFFE53935.toInt()
     }
 
-    private companion object {
-        const val CHANNEL_ID = "weather_alerts"
+    companion object {
+        private const val CHANNEL_ID = "weather_alerts"
+        private const val SUMMARY_ID = 0
+        private const val EXTRA_CITY = "com.nubo.nubo.CITY"
+        private const val EXTRA_TYPE = "com.nubo.nubo.ALERT_TYPE"
+        private const val EXTRA_LEVEL = "com.nubo.nubo.ALERT_LEVEL"
+
+        /**
+         * La ciudad y el aviso de la notificación que ha abierto la app, o nulo.
+         *
+         * La actividad es pública y cualquiera puede mandarle un `Intent`: lo que
+         * no se reconozca se ignora.
+         */
+        fun targetOf(intent: Intent): Pair<String, AlertKey>? {
+            val city = intent.getStringExtra(EXTRA_CITY) ?: return null
+            val type = AlertType.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_TYPE) }
+            val level = AlertLevel.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_LEVEL) }
+            if (type == null || level == null) return null
+            // La pudo publicar la tarea de fondo antes de que la app renombrara la ciudad.
+            return coarseGeoIds(city) to AlertKey(type, level)
+        }
     }
 }

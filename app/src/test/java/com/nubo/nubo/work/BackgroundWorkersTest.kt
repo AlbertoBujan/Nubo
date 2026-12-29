@@ -2,6 +2,7 @@ package com.nubo.nubo.work
 
 import android.Manifest
 import android.app.Application
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import androidx.work.CoroutineWorker
@@ -334,9 +335,10 @@ class BackgroundWorkersTest {
         return runBlocking { worker.doWork() }
     }
 
-    /** Cuántas notificaciones hay puestas, y las quita. */
+    /** Cuántos avisos hay anunciados, sin contar los resúmenes de grupo, y los quita. */
     private fun takeNotifications(): Int =
-        shadowOf(manager).size().also { manager.cancelAll() }
+        shadowOf(manager).allNotifications.count { it.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+            .also { manager.cancelAll() }
 
     private fun hoursOf(name: String): Long? =
         WorkManager.getInstance(app).getWorkInfosForUniqueWork(name).get()

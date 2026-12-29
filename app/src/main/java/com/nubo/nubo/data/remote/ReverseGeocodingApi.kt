@@ -2,6 +2,8 @@ package com.nubo.nubo.data.remote
 
 import com.nubo.nubo.data.location.LocationException
 import com.nubo.nubo.data.orNull
+import com.nubo.nubo.domain.geo.coarse
+import com.nubo.nubo.domain.geo.geoId
 import com.nubo.nubo.domain.model.ErrorReason
 import com.nubo.nubo.domain.model.SavedLocation
 import org.json.JSONObject
@@ -28,7 +30,7 @@ class ReverseGeocodingApi(private val http: HttpClient = HttpClient()) {
      */
     suspend fun findPlace(lat: Double, lon: Double): SavedLocation? {
         val url = "$BASE_URL/data/reverse-geocode-client" +
-            "?latitude=$lat&longitude=$lon&localityLanguage=${apiLanguage()}"
+            "?latitude=${coarse(lat)}&longitude=${coarse(lon)}&localityLanguage=${apiLanguage()}"
 
         val response = try {
             http.get(url, timeoutSeconds = TIMEOUT_SECONDS)
@@ -51,26 +53,14 @@ class ReverseGeocodingApi(private val http: HttpClient = HttpClient()) {
                 ?: return null
 
             return SavedLocation(
-                locationId = idFor(lat, lon),
+                locationId = geoId(lat, lon),
                 nombre = name,
-                lat = lat,
-                lon = lon,
+                lat = coarse(lat),
+                lon = coarse(lon),
                 countryCode = json.optString("countryCode").takeIf { it.isNotBlank() },
                 region = firstNonBlank(json, "principalSubdivision", "countryName"),
             )
         }
-
-        /**
-         * Identificador de una posición.
-         *
-         * Se redondea a cuatro decimales —unos 11 m— para que volver a pulsar
-         * el botón de ubicación no cree una entrada duplicada por haberse
-         * movido el usuario un par de metros.
-         */
-        fun idFor(lat: Double, lon: Double): String =
-            "$ID_PREFIX%.4f,%.4f".format(java.util.Locale.US, lat, lon)
-
-        const val ID_PREFIX = "geo:"
 
         private fun firstNonBlank(json: JSONObject, vararg keys: String): String? =
             keys.firstNotNullOfOrNull { json.optString(it).takeIf { v -> v.isNotBlank() } }

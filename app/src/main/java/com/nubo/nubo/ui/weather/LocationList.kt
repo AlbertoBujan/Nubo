@@ -233,19 +233,7 @@ private fun LocationCard(
                 // de borrado y su texto se ven **a través** de la tarjeta y se
                 // solapan con el nombre del sitio.
                 .background(if (selected) style.listSelected else style.listIdle)
-                .then(
-                    if (style.illustrated) {
-                        Modifier.border(CARD_INK_WIDTH, style.ink, RoundedCornerShape(16.dp))
-                    } else if (selected) {
-                        Modifier.border(
-                            1.dp,
-                            Color.White.copy(alpha = 0.28f),
-                            RoundedCornerShape(16.dp),
-                        )
-                    } else {
-                        Modifier
-                    },
-                )
+                .border(CARD_INK_WIDTH, style.ink, RoundedCornerShape(16.dp))
                 .clickable(onClick = onClick)
                 .pointerInput(canRemove) {
                     if (!canRemove) return@pointerInput
@@ -296,11 +284,10 @@ private fun LocationCard(
                 ?.takeIf { it.isNotEmpty() }
                 ?.let { WeatherCode.fromCode(it).icon }
 
-            val iconTint = Color.White.copy(alpha = if (selected) 0.95f else 0.7f)
             if (icon != null) {
-                SkyIcon(icon, null, size = 30.dp, tint = iconTint)
+                SkyIcon(icon, null, size = 30.dp)
             } else {
-                NuboIcon(Glyph.PIN, null, Modifier.size(30.dp), iconTint)
+                NuboIcon(Glyph.PIN, null, Modifier.size(30.dp))
             }
             Spacer(Modifier.width(14.dp))
             Text(
@@ -342,7 +329,6 @@ private fun DeleteBackground(progress: Float, armed: Boolean) {
         NuboIcon(
             Glyph.TRASH,
             null,
-            tint = Color.White.copy(alpha = 0.6f + 0.4f * tint),
             modifier = Modifier.size(if (armed) 26.dp else 22.dp),
         )
         Spacer(Modifier.width(12.dp))

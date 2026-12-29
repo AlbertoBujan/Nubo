@@ -82,7 +82,7 @@ class BackgroundUpdateWorker @JvmOverloads constructor(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Log.w(TAG, "Error actualizando ${location.locationId}: ${e.message}")
+        Log.w(TAG, "Error actualizando una ciudad: ${e.message}")
         false
     }
 

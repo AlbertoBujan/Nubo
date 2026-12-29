@@ -12,7 +12,7 @@ import com.nubo.nubo.ui.scene.rememberSceneClock
 import com.nubo.nubo.ui.scene.windSlant
 
 /**
- * El fondo ilustrado: un paisaje por ciudad a la vista.
+ * El fondo: un paisaje por ciudad a la vista.
  *
  * Al deslizar, el de la segunda se funde encima del de la primera, que es opaco:
  * así no hay un instante a media luz entre las dos.

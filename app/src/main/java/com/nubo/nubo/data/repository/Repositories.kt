@@ -12,6 +12,7 @@ import com.nubo.nubo.data.remote.EnsembleApi
 import com.nubo.nubo.data.remote.OpenMeteoApi
 import com.nubo.nubo.data.remote.OpenMeteoException
 import com.nubo.nubo.data.remote.ReverseGeocodingApi
+import com.nubo.nubo.domain.geo.coarse
 import com.nubo.nubo.domain.model.AirQualityForecast
 import com.nubo.nubo.domain.model.DailyForecast
 import com.nubo.nubo.domain.model.DailySpread
@@ -117,8 +118,8 @@ class LocationRepositoryImpl(
 
         val coords = zoneService.coordinatesForIne(location.locationId) ?: return null
         return location.copy(
-            lat = coords.lat,
-            lon = coords.lon,
+            lat = coarse(coords.lat),
+            lon = coarse(coords.lon),
             countryCode = SPAIN,
             timeZone = spanishZoneFor(location.locationId),
         )

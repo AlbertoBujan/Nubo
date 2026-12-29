@@ -11,9 +11,7 @@ import com.nubo.nubo.ui.components.toColor
 import com.nubo.nubo.ui.scene.SceneAir
 import com.nubo.nubo.ui.scene.SceneSpec
 import com.nubo.nubo.ui.scene.SceneWeather
-import com.nubo.nubo.ui.weather.WeatherUiState
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -27,7 +25,7 @@ class NuboStyleTest {
     @Test
     fun `las tarjetas se leen con cualquier luz`() {
         for (spec in lights) {
-            val style = NuboStyle.Illustrated.litBy(spec)
+            val style = NuboStyle.Default.litBy(spec)
             // La de hoy lleva encima un 12 % de blanco: es la más clara.
             val today = Color.White.copy(alpha = 0.12f).compositeOver(style.card)
             assertContrast("texto, $spec", Color.White, today, 4.5)
@@ -45,7 +43,7 @@ class NuboStyleTest {
     }
 
     @Test
-    fun `el cajon, las hojas y los botones se leen`() = with(NuboStyle.Illustrated) {
+    fun `el cajon, las hojas y los botones se leen`() = with(NuboStyle.Default) {
         for (back in listOf(drawer, sheet, listIdle, listSelected)) {
             assertContrast("texto", Color.White, back, 4.5)
         }
@@ -55,23 +53,9 @@ class NuboStyleTest {
 
     @Test
     fun `de noche la tarjeta se apaga y sigue siendo opaca`() {
-        fun card(phase: SunPhase) = NuboStyle.Illustrated.litBy(SceneSpec(phase = phase)).card
+        fun card(phase: SunPhase) = NuboStyle.Default.litBy(SceneSpec(phase = phase)).card
         assertTrue(card(SunPhase.NIGHT).luminance() < card(SunPhase.DAY).luminance() / 2)
         assertEquals(1f, card(SunPhase.NIGHT).alpha, 0f)
-    }
-
-    @Test
-    fun `el clasico no cambia con la luz`() {
-        for (spec in lights) assertEquals(NuboStyle.Classic, NuboStyle.Classic.litBy(spec))
-        val red = UvBand.VERY_HIGH.toColor()
-        assertEquals(red, NuboStyle.Classic.onCard(red))
-    }
-
-    @Test
-    fun `hasta leer los ajustes se pinta el clasico`() {
-        assertFalse(WeatherUiState(isInitialized = false, illustratedBackground = true).illustrated)
-        assertTrue(WeatherUiState(isInitialized = true, illustratedBackground = true).illustrated)
-        assertFalse(WeatherUiState(isInitialized = true, illustratedBackground = false).illustrated)
     }
 
     private fun assertContrast(what: String, text: Color, back: Color, minimum: Double) {

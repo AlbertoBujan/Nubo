@@ -269,7 +269,7 @@ fun NotificationsBlockedDialog(
     )
 }
 
-/** El diálogo de Material con el fondo y el contorno del estilo puesto. */
+/** El diálogo de Material con el fondo y el contorno de la app. */
 @Composable
 private fun NuboDialog(
     onDismissRequest: () -> Unit,
@@ -282,11 +282,7 @@ private fun NuboDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = confirmButton,
-        modifier = if (style.illustrated) {
-            Modifier.border(CARD_INK_WIDTH, style.ink, AlertDialogDefaults.shape)
-        } else {
-            Modifier
-        },
+        modifier = Modifier.border(CARD_INK_WIDTH, style.ink, AlertDialogDefaults.shape),
         dismissButton = dismissButton,
         title = title,
         text = text,

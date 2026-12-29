@@ -14,16 +14,12 @@ import com.nubo.nubo.ui.scene.SceneLight
 import com.nubo.nubo.ui.scene.SceneSpec
 
 /**
- * Todo lo que cambia entre el estilo ilustrado y el clásico, aparte del fondo.
+ * Colores y letra de la app, aparte del fondo: tinta y color plano, como el paisaje.
  *
- * El clásico es la app tal como era: cristal translúcido, Roboto e iconos de
- * línea. Un componente que se vea distinto en cada uno lo pregunta aquí, y así
- * retocar el ilustrado no mueve el otro.
+ * Cada página lo lleva con la luz de su ciudad; ver [litBy].
  */
 @Immutable
 data class NuboStyle(
-    /** Tinta, color plano y dibujos en vez de cristal e iconos de línea. */
-    val illustrated: Boolean,
     /** Relleno de las tarjetas de la página. */
     val card: Color,
     /** Contorno de las tarjetas y de lo que se dibuja en ellas. */
@@ -53,7 +49,7 @@ data class NuboStyle(
     }
 
     /** Fondo de un aviso: más oscuro, para que destaque el color de su nivel. */
-    val alertCard: Color get() = if (illustrated) lerp(card, ink, 0.5f) else card
+    val alertCard: Color get() = lerp(card, ink, 0.5f)
 
     /**
      * Un color de escala (viento, aire, UV) que se lee sobre las tarjetas.
@@ -61,7 +57,6 @@ data class NuboStyle(
      * Lo aclara solo lo que falte, así que los que ya se leen no cambian.
      */
     fun onCard(color: Color): Color {
-        if (!illustrated) return color
         // La de hoy es la más clara: lleva encima un 12 % de blanco.
         val back = Color.White.copy(alpha = 0.12f).compositeOver(card).luminance()
         val needed = MIN_CONTRAST * (back + 0.05f) - 0.05f
@@ -72,7 +67,6 @@ data class NuboStyle(
 
     /** El mismo estilo con la luz de una escena: de noche las tarjetas también se apagan. */
     fun litBy(spec: SceneSpec): NuboStyle {
-        if (!illustrated) return this
         val light = SceneLight(spec)
         return copy(card = lerp(light.tint(card), card, KEPT_COLOR), ink = light.ink)
     }
@@ -83,35 +77,7 @@ data class NuboStyle(
 
         private const val MIN_CONTRAST = 3.1f
 
-        val Classic = NuboStyle(
-            illustrated = false,
-            // Un 42 % de un azul muy oscuro: atenúa la gota que pasa por detrás
-            // y deja que la tarjeta tome el color del cielo.
-            card = Color(0xFF0B1220).copy(alpha = 0.42f),
-            ink = Color.White.copy(alpha = 0.12f),
-            accent = Color(0xFF64B5F6),
-            onAccent = Color(0xFF0D1B2A),
-            rain = Color(0xFF64B5F6),
-            drawer = Color(0xFF16213E),
-            sheet = Color(0xFF1E2A3A),
-            listIdle = Color(0xFF242E4A),
-            listSelected = Color(0xFF3B445D),
-            // Los de AEMET.
-            alertRed = Color(0xFFD32F2F),
-            alertOrange = Color(0xFFFF8F00),
-            alertYellow = Color(0xFFFBC02D),
-            figureWeight = FontWeight.Light,
-            header = HeaderStyle(
-                nameSize = 30, nameWeight = FontWeight.W500,
-                temperatureSize = 92, temperatureWeight = FontWeight.Thin,
-                skySize = 22, skyAlpha = 0.75f,
-                rangeSize = 15, rangeAlpha = 0.6f,
-                smallWeight = FontWeight.Normal,
-            ),
-        )
-
-        val Illustrated = NuboStyle(
-            illustrated = true,
+        val Default = NuboStyle(
             card = Color(0xFF35586C),
             ink = INK,
             accent = Color(0xFFF6C65B),
@@ -127,9 +93,9 @@ data class NuboStyle(
             alertYellow = Color(0xFFF9DC6B),
             figureWeight = FontWeight.W700,
             header = HeaderStyle(
-                // Nunito es más alta de línea que Roboto: con estos cuerpos la
-                // cabecera mide lo mismo y el texto no cae sobre el prado.
-                // Sin ella valen los del clásico, o la cabecera se quedaría corta.
+                // Nunito es más alta de línea que Roboto, la de Android 7: con
+                // estos cuerpos la cabecera mide lo mismo con cualquiera de las
+                // dos y el texto no cae sobre el prado.
                 nameSize = if (HAS_NUNITO) 28 else 30, nameWeight = FontWeight.W800,
                 temperatureSize = if (HAS_NUNITO) 72 else 92, temperatureWeight = FontWeight.W700,
                 skySize = if (HAS_NUNITO) 21 else 22, skyAlpha = 0.9f,
@@ -159,5 +125,5 @@ data class HeaderStyle(
     val sizes: List<Int> get() = listOf(nameSize, temperatureSize, skySize, rangeSize, rangeSize)
 }
 
-/** Estático porque cambia al tocar el ajuste o al cambiar la luz, y entonces cambia todo. */
-val LocalNuboStyle = staticCompositionLocalOf { NuboStyle.Classic }
+/** Estático porque cambia con la luz, y entonces cambia todo. */
+val LocalNuboStyle = staticCompositionLocalOf { NuboStyle.Default }

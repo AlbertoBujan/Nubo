@@ -51,8 +51,8 @@ class GeocodingApiTest {
     fun `guarda coordenadas y zona horaria`() {
         val curtisGalicia = parsed().first()
 
-        assertEquals(43.12374, curtisGalicia.lat!!, 0.00001)
-        assertEquals(-8.14818, curtisGalicia.lon!!, 0.00001)
+        assertEquals(43.12, curtisGalicia.lat!!, 0.0)
+        assertEquals(-8.15, curtisGalicia.lon!!, 0.0)
         assertEquals("Europe/Madrid", curtisGalicia.timeZone)
         assertEquals("ES", curtisGalicia.countryCode)
     }

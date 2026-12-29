@@ -21,20 +21,12 @@ import com.nubo.nubo.ui.scene.SCENE_CHANGE_MILLIS
 import com.nubo.nubo.ui.theme.LocalNuboStyle
 
 /**
- * Tarjeta de la página: de cristal en el estilo clásico, de color plano con
- * contorno de tinta en el ilustrado.
- *
- * El cristal lleva un velo oscuro bajo el tinte claro para que **ocluya la
- * lluvia** que cae por detrás. En la app Flutter las tarjetas eran de un 5-10 %
- * de opacidad y las gotas se veían a través casi sin atenuar, con lo que parecía
- * que la lluvia pasaba por delante.
+ * Tarjeta de la página: de color plano con contorno de tinta.
  */
 @Composable
-fun GlassCard(
+fun NuboCard(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 20.dp,
-    /** Solo del cristal: en el ilustrado el contorno es siempre de tinta, o de [accent]. */
-    borderColor: Color = Color.White.copy(alpha = 0.12f),
     tint: Color = Color.White.copy(alpha = 0.08f),
     /** Contorno de color, para lo que tiene que saltar a la vista. */
     accent: Color? = null,
@@ -55,32 +47,24 @@ fun GlassCard(
             .clip(shape)
             .background(fill)
             .background(tint)
-            .border(
-                if (style.illustrated) CARD_INK_WIDTH else 1.dp,
-                accent ?: if (style.illustrated) style.ink else borderColor,
-                shape,
-            )
+            .border(CARD_INK_WIDTH, accent ?: style.ink, shape)
             .padding(contentPadding),
         content = content,
     )
 }
 
-/** Contorno de tinta de un botón en el estilo ilustrado; en el clásico, nada. */
+/** Contorno de tinta de un botón. */
 @Composable
-internal fun Modifier.inkOutline(shape: Shape): Modifier {
-    return inkStroke()?.let { border(it, shape) } ?: this
-}
+internal fun Modifier.inkOutline(shape: Shape): Modifier = border(inkStroke(), shape)
 
 /**
  * Lo mismo para el parámetro `border` de un `Button`: por fuera rodearía también
  * su zona táctil, que es más alta que él.
  */
 @Composable
-internal fun inkStroke(): BorderStroke? = with(LocalNuboStyle.current) {
-    if (illustrated) BorderStroke(CARD_INK_WIDTH, ink) else null
-}
+internal fun inkStroke(): BorderStroke = BorderStroke(CARD_INK_WIDTH, LocalNuboStyle.current.ink)
 
-/** Contorno de las tarjetas ilustradas. */
+/** Contorno de las tarjetas. */
 internal val CARD_INK_WIDTH = 2.dp
 
 /** Tinta a cada lado de una línea o de un punto dibujados sobre la tarjeta. */

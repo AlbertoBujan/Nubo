@@ -172,7 +172,7 @@ private const val FIXED_HEADER_DP = 56f
 private const val TEXT_HALF_DP = 66f
 
 /** Cuerpos de los cinco textos de la cabecera, en sp; ver `CityContent`. */
-private val HEADER_SIZES = NuboStyle.Illustrated.header.sizes
+private val HEADER_SIZES = NuboStyle.Default.header.sizes
 
 /**
  * Cuánto crece la cabecera con la letra del sistema.

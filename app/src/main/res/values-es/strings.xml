@@ -100,6 +100,15 @@
     <string name="alerts_unchecked">No se han podido comprobar los avisos</string>
     <string name="alert_issued">Emitido: %1$s</string>
     <string name="alert_probability">Probabilidad: %1$s</string>
+    <string name="alert_starts_minutes">Empieza en %1$d min</string>
+    <string name="alert_starts_hours">Empieza en %1$d h</string>
+    <plurals name="alert_starts_days">
+        <item quantity="one">Empieza en %1$d día</item>
+        <item quantity="other">Empieza en %1$d días</item>
+    </plurals>
+    <string name="alert_until">Hasta las %1$s</string>
+    <string name="alert_until_tomorrow">Hasta mañana a las %1$s</string>
+    <string name="alert_until_day">Hasta el %1$s</string>
     <string name="level_yellow">Amarillo</string>
     <string name="alerts_show_less">Ver menos avisos</string>
     <string name="alert_badge">%1$s, %2$s</string>
@@ -188,7 +197,7 @@
     <string name="about_data_places">Lugares — geocodificación de Open-Meteo para la búsqueda; BigDataCloud resuelve el nombre de tu ubicación actual.</string>
     <string name="about_data_astro">Sol y Luna — se calculan en el teléfono, sin red, en la zona horaria de cada ciudad.</string>
     <string name="about_privacy">Privacidad</string>
-    <string name="about_privacy_body">Sin cuenta, sin publicidad y sin analítica. Tus ciudades se guardan en el teléfono; de ellas solo viajan las coordenadas, a los proveedores de arriba, para traer los datos que ves.</string>
+    <string name="about_privacy_body">Sin cuenta, sin publicidad y sin analítica. Tus ciudades se guardan en el teléfono y no van a la copia de seguridad de Google. Solo salen de él sus coordenadas, redondeadas a un kilómetro más o menos, su nombre y lo que escribes en el buscador, hacia los proveedores de arriba.</string>
     <string name="about_updates">Actualizaciones</string>
     <string name="about_updates_body">Nubo se distribuye fuera de Google Play: consulta sus publicaciones en GitHub e instala la versión nueva por su cuenta.</string>
     <string name="about_build">Versión %1$s (build %2$d)</string>
@@ -240,9 +249,6 @@
     <string name="size_huge">Máximo</string>
 
     <!-- Paisaje del fondo -->
-    <string name="illustrated_background">Estilo ilustrado</string>
-    <string name="illustrated_background_on">Un paisaje para cada ciudad y tarjetas dibujadas</string>
-    <string name="illustrated_background_off">Clásico: tarjetas de cristal y degradado del cielo</string>
     <string name="appearance">Aspecto</string>
     <string name="landscape_of">Paisaje de %1$s</string>
     <string name="landscape_auto_is">Automático · %1$s</string>

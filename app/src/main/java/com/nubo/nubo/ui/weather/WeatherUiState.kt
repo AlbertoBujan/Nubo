@@ -15,7 +15,6 @@ import com.nubo.nubo.domain.weather.WeatherCode
 import com.nubo.nubo.domain.weather.WeatherDescription
 import com.nubo.nubo.domain.landscape.Landscape
 import com.nubo.nubo.domain.landscape.LandscapeChoice
-import com.nubo.nubo.domain.weather.SkyCondition
 import com.nubo.nubo.domain.weather.SunPhase
 import com.nubo.nubo.ui.scene.SceneAir
 import com.nubo.nubo.ui.scene.SceneLife
@@ -26,6 +25,7 @@ import com.nubo.nubo.ui.scene.SkyPass
 import com.nubo.nubo.ui.scene.SkyPosition
 import com.nubo.nubo.ui.scene.isWindy
 import com.nubo.nubo.ui.scene.windSlant
+import com.nubo.nubo.domain.weather.AlertKey
 import com.nubo.nubo.domain.weather.sunPhaseAt
 import kotlinx.coroutines.Deferred
 import java.time.Duration
@@ -61,6 +61,8 @@ data class CityWeather(
      * anticuados, y si no hay ninguno no significa que no los haya.
      */
     val alertsFailed: Boolean = false,
+    /** Aviso por abrir, el de la notificación pulsada; se borra en cuanto se abre. */
+    val openAlert: AlertKey? = null,
     /**
      * Serie horaria de calidad del aire. Vacía si su endpoint falló o si la
      * caché es anterior a la tarjeta de condiciones.
@@ -139,7 +141,6 @@ data class CityWeather(
         }
 
     val currentTemperature: Int? get() = closestHour?.temperature
-    val skyCondition: SkyCondition get() = SkyCondition.fromCode(skyCode)
     val skyCode: String get() = closestHour?.skyStateCode.orEmpty()
     /** Fenómeno de la hora en curso; su texto lo resuelve la interfaz. */
     val skyDescription: WeatherDescription
@@ -441,16 +442,8 @@ data class WeatherUiState(
     val units: Units = Units(),
     /** Cuánto se agranda la interfaz. */
     val uiScale: UiScale = UiScale.SMALL,
-    /** Lo elegido en los ajustes; para pintar, [illustrated]. */
-    val illustratedBackground: Boolean = true,
     val isInitialized: Boolean = false,
 ) {
-    /**
-     * Estilo ilustrado, o el clásico. Hasta leer los ajustes no se sabe cuál toca
-     * y se pinta el clásico, que es neutro.
-     */
-    val illustrated: Boolean get() = isInitialized && illustratedBackground
-
     val currentLocation: SavedLocation? get() = locations.getOrNull(currentIndex)
 
     val currentMunicipioId: String get() = currentLocation?.locationId.orEmpty()

@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
 
-/** Las cifras de la fila caben en una línea con cualquier tamaño de interfaz y en los dos estilos. */
+/** Las cifras de la fila caben en una línea con cualquier tamaño de interfaz. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -43,7 +43,6 @@ class DailyRowWidthTest {
     fun `ninguna cifra se parte ni se corta`() {
         val today = LocalDate.of(2026, 12, 29)
         var scale by mutableStateOf(UiScale.SMALL)
-        var illustrated by mutableStateOf(false)
         compose.setContent {
             val density = LocalDensity.current
             // Lo que mide la lista: la pantalla menos sus márgenes.
@@ -51,7 +50,7 @@ class DailyRowWidthTest {
                 LocalDensity provides Density(density.density * scale.factor, density.fontScale),
                 LocalUnits provides Units(temperature = TemperatureUnit.FAHRENHEIT),
             ) {
-                NuboTheme(illustrated) {
+                NuboTheme {
                     DailyView(
                         // En Fahrenheit: de -9° a 104°, y de 50° a 68°.
                         forecasts = listOf(
@@ -77,21 +76,17 @@ class DailyRowWidthTest {
             return results.single()
         }
 
-        for (style in listOf(false, true)) {
-            for (size in UiScale.entries) {
-                illustrated = style
-                scale = size
-                compose.waitForIdle()
-                val case = "$size, ilustrado: $style"
-                for (figure in listOf("100%", "104°", "-9°")) {
-                    val layout = layoutOf(figure)
-                    assertEquals("$figure en $case", 1, layout.lineCount)
-                    val needed = layout.multiParagraph.intrinsics.maxIntrinsicWidth
-                    val room = layout.layoutInput.constraints.maxWidth
-                    assertTrue("$figure en $case: $needed en $room", needed <= room)
-                }
-                assertEquals(case, rowHeight("5%"), rowHeight("100%"), 0.5f)
+        for (size in UiScale.entries) {
+            scale = size
+            compose.waitForIdle()
+            for (figure in listOf("100%", "104°", "-9°")) {
+                val layout = layoutOf(figure)
+                assertEquals("$figure en $size", 1, layout.lineCount)
+                val needed = layout.multiParagraph.intrinsics.maxIntrinsicWidth
+                val room = layout.layoutInput.constraints.maxWidth
+                assertTrue("$figure en $size: $needed en $room", needed <= room)
             }
+            assertEquals("$size", rowHeight("5%"), rowHeight("100%"), 0.5f)
         }
     }
 }

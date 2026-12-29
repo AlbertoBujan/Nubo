@@ -10,6 +10,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -53,13 +54,13 @@ import com.nubo.nubo.ui.weather.UpdateDialog
 import com.nubo.nubo.ui.weather.UpdateViewModel
 import com.nubo.nubo.ui.weather.text
 import com.nubo.nubo.ui.components.LocalUnits
-import com.nubo.nubo.ui.weather.UiScale
 import com.nubo.nubo.ui.weather.AboutDialog
 import com.nubo.nubo.ui.weather.CheckingUpdatesDialog
 import com.nubo.nubo.ui.weather.NotificationsBlockedDialog
 import com.nubo.nubo.ui.weather.UpdateCheckDialog
 import com.nubo.nubo.ui.weather.WeatherScreen
 import com.nubo.nubo.ui.weather.WeatherViewModel
+import com.nubo.nubo.data.notification.AlertNotifier
 import com.nubo.nubo.work.BackgroundSchedule
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -68,10 +69,28 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
+    /** El mismo que usa [NuboApp]: los dos salen de esta actividad. */
+    private val viewModel: WeatherViewModel by viewModels {
+        ServiceLocator.weatherViewModelFactory(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Al girar el móvil el `Intent` es el de antes, y su aviso ya se abrió.
+        if (savedInstanceState == null) openAlertFrom(intent)
         setContent { NuboApp() }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openAlertFrom(intent)
+    }
+
+    private fun openAlertFrom(intent: Intent) {
+        // Reabierta desde las recientes repite el último `Intent`.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        AlertNotifier.targetOf(intent)?.let { (city, alert) -> viewModel.openAlert(city, alert) }
     }
 }
 
@@ -99,9 +118,9 @@ private fun NuboApp() {
     // Los permisos se piden solo cuando hacen falta. La respuesta llega aunque el
     // móvil se gire con el diálogo del sistema abierto.
     val locationPermission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { grants ->
-        if (grants.values.any { it }) viewModel.addCurrentLocation() else viewModel.onLocationDenied()
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) viewModel.addCurrentLocation() else viewModel.onLocationDenied()
     }
     // El interruptor no se enciende hasta que el sistema concede el permiso:
     // quedaría encendido sin que llegase nunca una notificación.
@@ -156,6 +175,21 @@ private fun NuboApp() {
         if (!drawerState.isOpen) drawerSettings = false
     }
 
+    // Una notificación pulsada con la app abierta: se quita lo que tape el aviso.
+    // Se recuerda cuál, para no cerrar al girar el móvil lo que se haya abierto después.
+    val openAlert = state.currentCity?.openAlert?.let { "${state.currentCity?.locationId} $it" }
+    var uncovered by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(openAlert) {
+        if (openAlert == uncovered) return@LaunchedEffect
+        uncovered = openAlert
+        if (openAlert == null) return@LaunchedEffect
+        showSearch = false
+        showAbout = false
+        landscapeCityId = null
+        // Fuera del efecto, que se cancela en cuanto el aviso se abre.
+        scope.launch { drawerState.close() }
+    }
+
     // Estando en los ajustes, atrás vuelve a la lista en vez de cerrar el menú.
     BackHandler(enabled = drawerState.isOpen && drawerSettings) { drawerSettings = false }
 
@@ -167,7 +201,7 @@ private fun NuboApp() {
         Density(density.density * state.uiScale.factor, density.fontScale)
     }
 
-    NuboTheme(illustrated = state.illustrated) {
+    NuboTheme {
     CompositionLocalProvider(
         LocalUnits provides state.units,
         LocalDensity provides scaled,
@@ -179,7 +213,6 @@ private fun NuboApp() {
                 state = state,
                 uiScale = state.uiScale,
                 onUiScaleChange = viewModel::setUiScale,
-                onIllustratedBackgroundChange = viewModel::setIllustratedBackground,
                 onChooseLandscape = {
                     landscapeCityId = state.currentCity?.locationId
                     scope.launch { drawerState.close() }
@@ -228,6 +261,7 @@ private fun NuboApp() {
                 onOpenMenu = { scope.launch { drawerState.open() } },
                 onRemoveLocation = viewModel::removeLocation,
                 onAddLocation = { showSearch = true },
+                onAlertOpened = viewModel::onAlertOpened,
             )
             SnackbarHost(
                 snackbar,
@@ -252,12 +286,7 @@ private fun NuboApp() {
                 showSearch = false
             },
             onUseCurrentLocation = {
-                locationPermission.launch(
-                    arrayOf(
-                        Manifest.permission.ACCESS_COARSE_LOCATION,
-                        Manifest.permission.ACCESS_FINE_LOCATION,
-                    ),
-                )
+                locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
                 showSearch = false
             },
             onDismiss = {

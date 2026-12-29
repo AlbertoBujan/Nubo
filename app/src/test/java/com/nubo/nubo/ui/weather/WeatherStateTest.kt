@@ -4,7 +4,6 @@ import com.nubo.nubo.domain.astro.SunTimes
 import com.nubo.nubo.domain.model.DailyForecast
 import com.nubo.nubo.domain.model.HourlyForecast
 import com.nubo.nubo.domain.weather.SunPhase
-import com.nubo.nubo.ui.components.WeatherEffect
 import com.nubo.nubo.ui.components.progressBetween
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -56,60 +55,6 @@ class SunPhaseTest {
     @Test
     fun `sin datos solares se asume de dia`() {
         assertEquals(SunPhase.DAY, WeatherViewModel.phaseFor(null))
-    }
-}
-
-class WeatherEffectTest {
-
-    @Test
-    fun `el cielo despejado o nublado no dibuja nada`() {
-        assertEquals(WeatherEffect.NONE, WeatherEffect.fromSkyCode("0"))
-        assertEquals(WeatherEffect.NONE, WeatherEffect.fromSkyCode("3"))
-        assertEquals(WeatherEffect.NONE, WeatherEffect.fromSkyCode("45"))
-    }
-
-    @Test
-    fun `la nieve cae como nieve, no como lluvia`() {
-        assertEquals(WeatherEffect.SNOW, WeatherEffect.fromSkyCode("73"))
-        assertEquals(WeatherEffect.SNOW, WeatherEffect.fromSkyCode("86"))
-        assertEquals(WeatherEffect.SNOW, WeatherEffect.fromSkyCode("77"))
-
-        // Un copo es un punto que se balancea: ni deja estela ni cae al ritmo
-        // de una gota, y esas dos cosas son las que lo diferencian.
-        assertTrue(WeatherEffect.SNOW.isSnow)
-        assertEquals(0f, WeatherEffect.SNOW.dropLength, 0f)
-        assertTrue(WeatherEffect.SNOW.speed < WeatherEffect.DRIZZLE.speed)
-        assertTrue(!WeatherEffect.SNOW.hasFlashes)
-    }
-
-    @Test
-    fun `distingue llovizna, lluvia y lluvia fuerte`() {
-        assertEquals(WeatherEffect.DRIZZLE, WeatherEffect.fromSkyCode("51"))
-        assertEquals(WeatherEffect.RAIN, WeatherEffect.fromSkyCode("61"))
-        assertEquals(WeatherEffect.RAIN, WeatherEffect.fromSkyCode("80"))
-        assertEquals(WeatherEffect.HEAVY_RAIN, WeatherEffect.fromSkyCode("65"))
-        assertEquals(WeatherEffect.HEAVY_RAIN, WeatherEffect.fromSkyCode("82"))
-    }
-
-    @Test
-    fun `solo la tormenta trae destellos`() {
-        assertEquals(WeatherEffect.THUNDER, WeatherEffect.fromSkyCode("95"))
-        assertTrue(WeatherEffect.THUNDER.hasFlashes)
-        assertTrue(!WeatherEffect.HEAVY_RAIN.hasFlashes)
-    }
-
-    @Test
-    fun `ignora el sufijo nocturno y los codigos invalidos`() {
-        assertEquals(WeatherEffect.RAIN, WeatherEffect.fromSkyCode("61n"))
-        assertEquals(WeatherEffect.NONE, WeatherEffect.fromSkyCode(null))
-        assertEquals(WeatherEffect.NONE, WeatherEffect.fromSkyCode("abc"))
-    }
-
-    @Test
-    fun `a mas intensidad, mas gotas`() {
-        assertTrue(WeatherEffect.DRIZZLE.dropCount < WeatherEffect.RAIN.dropCount)
-        assertTrue(WeatherEffect.RAIN.dropCount < WeatherEffect.HEAVY_RAIN.dropCount)
-        assertEquals(0, WeatherEffect.NONE.dropCount)
     }
 }
 

@@ -1,5 +1,7 @@
 package com.nubo.nubo.domain.model
 
+import com.nubo.nubo.domain.geo.coarse
+
 /**
  * Localización guardada por el usuario.
  *
@@ -118,8 +120,9 @@ data class SavedLocation(
             return SavedLocation(
                 locationId = parts[1],
                 nombre = parts.drop(FIELD_COUNT - 1).joinToString(FIELD_SEPARATOR),
-                lat = parts[2].toDoubleOrNull(),
-                lon = parts[3].toDoubleOrNull(),
+                // Las guardadas hasta la 1.9.1 traen más decimales.
+                lat = parts[2].toDoubleOrNull()?.let(::coarse),
+                lon = parts[3].toDoubleOrNull()?.let(::coarse),
                 timeZone = parts[4].takeIf { it.isNotBlank() },
                 countryCode = parts[5].takeIf { it.isNotBlank() },
                 region = parts[6].takeIf { it.isNotBlank() },

@@ -110,6 +110,15 @@
     <string name="alerts_unchecked">Couldn\'t check for weather warnings</string>
     <string name="alert_issued">Issued: %1$s</string>
     <string name="alert_probability">Probability: %1$s</string>
+    <string name="alert_starts_minutes">Starts in %1$d min</string>
+    <string name="alert_starts_hours">Starts in %1$d h</string>
+    <plurals name="alert_starts_days">
+        <item quantity="one">Starts in %1$d day</item>
+        <item quantity="other">Starts in %1$d days</item>
+    </plurals>
+    <string name="alert_until">Until %1$s</string>
+    <string name="alert_until_tomorrow">Until %1$s tomorrow</string>
+    <string name="alert_until_day">Until %1$s</string>
     <string name="level_yellow">Yellow</string>
     <string name="alerts_show_less">Show fewer warnings</string>
     <string name="alert_badge">%1$s, %2$s</string>
@@ -204,7 +213,7 @@
     <string name="about_data_places">Places — Open-Meteo geocoding for search; BigDataCloud resolves the name of your current location.</string>
     <string name="about_data_astro">Sun and Moon — computed on the phone, without network, in the time zone of each city.</string>
     <string name="about_privacy">Privacy</string>
-    <string name="about_privacy_body">No account, no advertising and no analytics. Your cities are stored on the phone; only their coordinates travel, to the providers above, to fetch the data you see.</string>
+    <string name="about_privacy_body">No account, no advertising and no analytics. Your cities are stored on the phone and are left out of Google backups. Only their coordinates, rounded to about a kilometre, their name and what you type in the search box leave it, to the providers above.</string>
     <string name="about_updates">Updates</string>
     <string name="about_updates_body">Nubo is distributed outside Google Play: it checks its GitHub releases and installs the new version itself.</string>
     <string name="about_build">Version %1$s (build %2$d)</string>
@@ -265,9 +274,6 @@
     <string name="size_huge">Largest</string>
 
     <!-- Paisaje del fondo -->
-    <string name="illustrated_background">Illustrated style</string>
-    <string name="illustrated_background_on">A landscape for each city and hand-drawn cards</string>
-    <string name="illustrated_background_off">Classic: glass cards and sky gradient</string>
     <string name="appearance">Appearance</string>
     <string name="landscape_of">Landscape of %1$s</string>
     <string name="landscape_auto_is">Automatic · %1$s</string>

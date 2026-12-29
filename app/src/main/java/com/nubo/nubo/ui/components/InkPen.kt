@@ -48,7 +48,7 @@ internal val GREY = Color(0xFFB9C8D0)
 internal val DARK = Color(0xFF8397A6)
 internal val RAIN = Color(0xFF7CC4E8)
 
-/** La silueta de la nube de [NuboWeatherIcons], rellena. */
+/** La silueta de la nube, la de `Thunderstorm` de Material. */
 internal val CLOUD = Path().apply {
     moveTo(17.92f, 7.02f)
     cubicTo(17.45f, 4.18f, 14.97f, 2f, 12f, 2f)
