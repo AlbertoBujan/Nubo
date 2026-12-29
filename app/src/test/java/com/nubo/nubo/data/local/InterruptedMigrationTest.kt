@@ -20,11 +20,14 @@ import com.nubo.nubo.data.repository.WeatherRepositoryException
 import com.nubo.nubo.domain.landscape.Landscape
 import com.nubo.nubo.domain.landscape.Settlement
 import com.nubo.nubo.domain.landscape.Terrain
+import com.nubo.nubo.domain.model.AlertType
 import com.nubo.nubo.domain.model.ErrorReason
 import com.nubo.nubo.domain.model.SavedLocation
+import com.nubo.nubo.domain.model.WeatherAlert
 import com.nubo.nubo.ui.weather.WeatherViewModel
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -83,17 +86,51 @@ class InterruptedMigrationTest {
 
     @Test
     fun `con el disco lleno la app abre con las ciudades completadas`() {
+        val landscape = Landscape(Terrain.COAST, Settlement.MEDIUM_CITY)
+        withFullDisk(landscape, { throw WeatherRepositoryException(ErrorReason.NETWORK) }, AlertsResult.Unavailable) { vm ->
+            waitUntil { vm.uiState.value.cities["15030"]?.landscape?.detected == landscape }
+
+            assertEquals(43.37, vm.uiState.value.locations.single().lat!!, 0.0)
+            assertEquals(false, migration.isDone())
+        }
+    }
+
+    @Test
+    fun `con el disco lleno se pregunta igual por los avisos`() {
+        val alert = WeatherAlert("rojo", "", "", "", "", "", null, null, "", AlertType.WIND)
+        val forecast = WeatherForecastResult(emptyList(), emptyList(), JSONObject(), timeZone = "Atlantic/Canary")
+        withFullDisk(null, { forecast }, AlertsResult.Fetched(listOf(alert))) { vm ->
+            waitUntil { vm.uiState.value.cities["15030"]?.alerts == listOf(alert) }
+        }
+    }
+
+    private fun waitUntil(condition: () -> Boolean) {
+        val deadline = System.nanoTime() + 10_000_000_000
+        while (!condition()) {
+            // Una escritura sin proteger lanzaría aquí, que es donde se cerraba la app.
+            shadowOf(Looper.getMainLooper()).idle()
+            check(System.nanoTime() < deadline) { "No ha llegado a tiempo" }
+            Thread.yield()
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    /** Abre la app con A Coruña rescatada de Flutter y sin poder escribir nada. */
+    private fun withFullDisk(
+        landscape: Landscape?,
+        forecast: () -> WeatherForecastResult,
+        alerts: AlertsResult,
+        check: (WeatherViewModel) -> Unit,
+    ) {
         context.getSharedPreferences(FLUTTER_PREFS, Context.MODE_PRIVATE).edit()
             .putString(FLUTTER_LOCATIONS_KEY, """$LIST_PREFIX!["15030|A Coruña"]""")
             .commit()
-        val landscape = Landscape(Terrain.COAST, Settlement.MEDIUM_CITY)
         val vm = WeatherViewModel(
             weatherRepository = object : WeatherRepository {
-                override suspend fun getForecast(location: SavedLocation): WeatherForecastResult =
-                    throw WeatherRepositoryException(ErrorReason.NETWORK)
+                override suspend fun getForecast(location: SavedLocation) = forecast()
             },
             alertRepository = object : AlertRepository {
-                override suspend fun getAlerts(location: SavedLocation) = AlertsResult.Unavailable
+                override suspend fun getAlerts(location: SavedLocation) = alerts
             },
             locationRepository = object : LocationRepository {
                 override suspend fun searchByName(query: String) = emptyList<SavedLocation>()
@@ -109,17 +146,7 @@ class InterruptedMigrationTest {
             storage = WeatherStorage(context, FlakyStore()),
         )
         try {
-            // Una escritura sin proteger lanzaría aquí, que es donde se cerraba la app.
-            val deadline = System.nanoTime() + 10_000_000_000
-            while (vm.uiState.value.cities["15030"]?.landscape?.detected != landscape) {
-                shadowOf(Looper.getMainLooper()).idle()
-                check(System.nanoTime() < deadline) { "La app no ha llegado a abrir" }
-                Thread.yield()
-            }
-            shadowOf(Looper.getMainLooper()).idle()
-
-            assertEquals(43.37, vm.uiState.value.locations.single().lat!!, 0.0)
-            assertEquals(false, migration.isDone())
+            check(vm)
         } finally {
             vm.viewModelScope.cancel()
         }

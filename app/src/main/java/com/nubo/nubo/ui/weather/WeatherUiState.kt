@@ -55,6 +55,11 @@ data class CityWeather(
     /** La previsión es nueva, pero aún no se ha terminado de preguntar por los avisos. */
     val alertsPending: Boolean = false,
     /**
+     * La última vez no se pudo preguntar por los avisos: los que haya pueden estar
+     * anticuados, y si no hay ninguno no significa que no los haya.
+     */
+    val alertsFailed: Boolean = false,
+    /**
      * Serie horaria de calidad del aire. Vacía si su endpoint falló o si la
      * caché es anterior a la tarjeta de condiciones.
      */

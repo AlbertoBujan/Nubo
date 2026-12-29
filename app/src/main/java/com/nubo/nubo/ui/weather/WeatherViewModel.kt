@@ -24,6 +24,7 @@ import com.nubo.nubo.domain.astro.SunTimes
 import com.nubo.nubo.data.remote.Coordinates
 import com.nubo.nubo.domain.geo.distanceKm
 import com.nubo.nubo.domain.model.SavedLocation
+import com.nubo.nubo.domain.model.hasAlertSource
 import com.nubo.nubo.domain.model.isInMeteoAlarm
 import com.nubo.nubo.domain.model.zoneOf
 import com.nubo.nubo.domain.landscape.Landscape
@@ -119,6 +120,7 @@ class WeatherViewModel(
                 hourly = cached?.hourly.orEmpty(),
                 alerts = cached?.alerts.orEmpty(),
                 alertsPending = cached?.alertsPending == true,
+                alertsFailed = cached?.alertsFailed == true,
                 airQuality = cached?.airQuality.orEmpty(),
                 sunTimes = cached?.sunTimes,
                 landscape = storage.loadLandscape(location.locationId),
@@ -287,14 +289,22 @@ class WeatherViewModel(
         // Esa descarga ya trae los avisos.
         if (loads[id]?.isActive == true || alertLoads[id]?.isActive == true) return
 
-        val age = alertsAnswered[id]?.let { Duration.between(it, now()) }
-        if (age != null && !age.isNegative && age < LIVE_ALERTS_AFTER) return
+        if (alertsJustAnswered(id)) return
 
         alertLoads[id] = viewModelScope.launch {
-            val fetched = askAlerts(location) as? AlertsResult.Fetched ?: return@launch
-            updateCity(id) { it.copy(alerts = fetched.alerts) }
+            val fetched = askAlerts(location) as? AlertsResult.Fetched
+            if (fetched == null) {
+                updateCity(id) { it.copy(alertsFailed = true) }
+                return@launch
+            }
+            updateCity(id) { it.copy(alerts = fetched.alerts, alertsFailed = false) }
             unlessDiskFails { storage.saveAlerts(id, fetched.alerts) }
         }
+    }
+
+    private fun alertsJustAnswered(locationId: String): Boolean {
+        val age = alertsAnswered[locationId]?.let { Duration.between(it, now()) } ?: return false
+        return !age.isNegative && age < LIVE_ALERTS_AFTER
     }
 
     private suspend fun askAlerts(location: SavedLocation): AlertsResult {
@@ -313,7 +323,16 @@ class WeatherViewModel(
     /** Descarga predicción y avisos, actualiza el estado y persiste. */
     private suspend fun fetchInto(locationId: String) {
         val location = locationOf(locationId) ?: return
-        val forecast = weatherRepository.getForecast(location)
+        val forecast = try {
+            weatherRepository.getForecast(location)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Sin previsión no se llega a preguntar por los avisos.
+            val unchecked = location.hasAlertSource && !alertsJustAnswered(locationId)
+            updateCity(locationId) { it.copy(alertsFailed = unchecked) }
+            throw e
+        }
         val updatedAt = now()
 
         // La zona horaria autoritativa es la de la respuesta: la del buscador
@@ -343,12 +362,14 @@ class WeatherViewModel(
             updatedAt = updatedAt,
             airQualityJson = forecast.airQualityRawJson,
             alertsPending = _uiState.value.cities[locationId]?.alertsPending == true,
+            alertsFailed = _uiState.value.cities[locationId]?.alertsFailed == true,
         )
 
         // Antes de preguntar a AEMET: si el proceso muere mientras se le espera,
         // la previsión ya está a salvo. Queda anotado que faltan los avisos,
-        // para que al volver no parezca que está todo al día.
-        save()
+        // para que al volver no parezca que está todo al día. Un disco lleno no
+        // puede impedir que se pregunte por ellos.
+        unlessDiskFails { save() }
 
         // Un fallo de AEMET no debe invalidar la predicción ya obtenida —ni los
         // avisos que ya se conocían: si no se ha podido preguntar se conserva
@@ -359,9 +380,10 @@ class WeatherViewModel(
             it.copy(
                 alerts = if (fetched is AlertsResult.Fetched) fetched.alerts else it.alerts,
                 alertsPending = false,
+                alertsFailed = fetched !is AlertsResult.Fetched,
             )
         }
-        save()
+        unlessDiskFails { save() }
     }
 
     /** La localización guardada con ese id, si sigue en la lista. */
@@ -377,7 +399,7 @@ class WeatherViewModel(
         val updated = locations.toMutableList()
         updated[index] = updated[index].copy(timeZone = timeZone)
         _uiState.update { it.copy(locations = updated) }
-        storage.saveLocations(updated)
+        unlessDiskFails { storage.saveLocations(updated) }
     }
 
     /** Fuerza la recarga de un municipio. */

@@ -168,6 +168,53 @@ class StaleRefreshTest {
     }
 
     @Test
+    fun `un fallo de AEMET no parece que no haya avisos`() {
+        aemet = CompletableDeferred(AlertsResult.Unavailable)
+        save(coruna to clock.minusDays(2))
+        val vm = open()
+        network.answer()
+        waitUntil { !vm.city(coruna).isLoading }
+        assertTrue(vm.city(coruna).alertsFailed)
+        // Y se recuerda al volver a abrir.
+        waitForDisk { storage.loadWeather(coruna.locationId)?.alertsFailed == true }
+
+        aemet = CompletableDeferred(AlertsResult.Fetched(emptyList()))
+        vm.refreshWeather(coruna.locationId)
+        idle()
+        network.answer()
+        waitUntil { !vm.city(coruna).isLoading }
+        assertFalse(vm.city(coruna).alertsFailed)
+        waitForDisk { storage.loadWeather(coruna.locationId)?.alertsFailed == false }
+    }
+
+    @Test
+    fun `sin prevision tampoco se sabe de los avisos, donde los hay`() {
+        val lima = city("om:4", "Lima").copy(countryCode = "PE")
+        save(coruna to clock.minusDays(2), lima to clock.minusDays(2))
+        val vm = open()
+        network.fail()
+        network.fail()
+        waitUntil { !vm.city(coruna).isLoading && !vm.city(lima).isLoading }
+
+        assertTrue(vm.city(coruna).alertsFailed)
+        assertFalse(vm.city(lima).alertsFailed)
+    }
+
+    @Test
+    fun `si los avisos se acaban de comprobar, que falle la prevision no los pone en duda`() {
+        save(paris to clock)
+        val vm = open()
+        waitUntil { alertRequests.size == 1 }
+
+        clock = clock.plusMinutes(1)
+        vm.refreshWeather(paris.locationId)
+        idle()
+        network.fail()
+        waitUntil { !vm.city(paris).isLoading }
+        assertFalse(vm.city(paris).alertsFailed)
+    }
+
+    @Test
     fun `una descarga fechada en el futuro cuenta como vieja`() {
         save(coruna to clock.plusHours(3))
         open()
@@ -303,6 +350,7 @@ class StaleRefreshTest {
         vm.refreshLiveAlerts()
         idle()
         assertEquals(2, alertRequests.size)
+        assertTrue(vm.city(paris).alertsFailed)
     }
 
     @Test

@@ -211,6 +211,7 @@ class BackgroundWorkersTest {
         assertTrue(cached.lastUpdated >= now)
         assertEquals(listOf(wind.event), cached.alerts.map { it.event })
         assertEquals(false, cached.alertsPending)
+        assertEquals(true, cached.alertsFailed)
     }
 
     @Test

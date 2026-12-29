@@ -78,6 +78,7 @@ import com.nubo.nubo.R
 import com.nubo.nubo.domain.model.CityError
 import com.nubo.nubo.domain.weather.WeatherCode
 import com.nubo.nubo.ui.components.AlertBox
+import com.nubo.nubo.ui.components.AlertsUnchecked
 import com.nubo.nubo.ui.components.DailyView
 import com.nubo.nubo.ui.components.Glyph
 import com.nubo.nubo.ui.components.HourlyView
@@ -888,6 +889,10 @@ private fun CityContent(
         val alerts = city.activeAlerts
         if (alerts.isNotEmpty()) {
             AlertBox(alerts, Modifier.padding(horizontal = CARD_MARGIN))
+            Spacer(Modifier.height(8.dp))
+        }
+        if (city.alertsFailed) {
+            AlertsUnchecked(Modifier.padding(horizontal = CARD_MARGIN))
             Spacer(Modifier.height(8.dp))
         }
 

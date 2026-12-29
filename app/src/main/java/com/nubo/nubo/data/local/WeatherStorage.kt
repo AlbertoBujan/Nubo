@@ -40,6 +40,7 @@ data class CachedWeather(
     val airQuality: List<AirQualityForecast> = emptyList(),
     /** Se guardó la previsión, pero no se llegó a saber nada de los avisos. */
     val alertsPending: Boolean = false,
+    val alertsFailed: Boolean = false,
 )
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "nubo")
@@ -146,6 +147,7 @@ class WeatherStorage(
                     ?.let { AirQualityForecast.fromOpenMeteoJson(it) }
                     .orEmpty(),
                 alertsPending = decoded.optBoolean("alertsPending"),
+                alertsFailed = decoded.optBoolean("alertsFailed"),
             )
         } catch (_: Exception) {
             // Una caché ilegible se descarta en vez de arrastrarse.
@@ -166,6 +168,7 @@ class WeatherStorage(
         updatedAt: LocalDateTime,
         airQualityJson: JSONObject? = null,
         alertsPending: Boolean = false,
+        alertsFailed: Boolean = false,
     ) {
         val payload = JSONObject().apply {
             put("openMeteo", rawJson)
@@ -180,6 +183,7 @@ class WeatherStorage(
             )
             put("lastUpdated", updatedAt.toString())
             put("alertsPending", alertsPending)
+            put("alertsFailed", alertsFailed)
         }
 
         store.edit { prefs ->
@@ -196,13 +200,14 @@ class WeatherStorage(
      * Cambia solo los avisos de una ciudad y da por hecha la pregunta.
      *
      * Con [alerts] a `null` —se preguntó y no hubo respuesta— se conservan los que
-     * hubiera. Sin previsión guardada no hace nada: no hay caché que completar.
+     * hubiera y queda anotado el fallo. Sin previsión guardada no hace nada: no hay caché que completar.
      */
     suspend fun saveAlerts(locationId: String, alerts: List<WeatherAlert>?) {
         store.edit { prefs ->
             val json = prefs.weatherJson(locationId) ?: return@edit
             alerts?.let { json.put("alerts", it.toJsonArray()) }
             json.put("alertsPending", false)
+            json.put("alertsFailed", alerts == null)
             prefs[weatherKey(locationId)] = json.toString()
         }
     }

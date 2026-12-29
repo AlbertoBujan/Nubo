@@ -204,9 +204,8 @@ interface AlertRepository {
 /**
  * Lo que se sabe de los avisos después de preguntar.
  *
- * Una ciudad sin avisos y una ciudad cuyos avisos no se han podido pedir se
- * pintan igual —no hay nada que enseñar—, pero no son lo mismo: la primera es
- * una respuesta y la segunda es la falta de respuesta. Mientras las dos fueron
+ * Una ciudad sin avisos y una ciudad cuyos avisos no se han podido pedir no son
+ * lo mismo: la primera es una respuesta y la segunda es la falta de respuesta. Mientras las dos fueron
  * la lista vacía, cada fallo de AEMET **borraba** los avisos que la ciudad ya
  * tenía, guardados incluidos, y con las notificaciones encendidas olvidaba
  * además haberlos anunciado, así que al volver el servicio los anunciaba otra

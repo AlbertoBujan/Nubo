@@ -751,6 +751,30 @@ private fun AlertDetail(alert: WeatherAlert) {
     }
 }
 
+/** Dice que no se sabe si hay avisos: sin esto, la ciudad parecería a salvo. */
+@Composable
+fun AlertsUnchecked(modifier: Modifier = Modifier) {
+    GlassCard(modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            NuboIcon(
+                Glyph.CLOUD_OFF,
+                null,
+                tint = Color.White.copy(alpha = 0.85f),
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                stringResource(R.string.alerts_unchecked),
+                color = Color.White.copy(alpha = 0.85f),
+                fontSize = 13.sp,
+            )
+        }
+    }
+}
+
 /** La fuente y el enlace que MeteoAlarm exige junto a sus avisos. Al tocarlo abre su web. */
 @Composable
 fun MeteoAlarmLink(modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Start) =

@@ -2,8 +2,11 @@ package com.nubo.nubo.ui.weather
 
 import android.os.Looper
 import androidx.compose.foundation.ScrollState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -115,11 +118,20 @@ class CityClockTest {
     private val city get() = vm.uiState.value.cities.getValue(tokyo.locationId)
 
     @Test
-    fun `al pasar de hora cambian solas la temperatura y Ahora`() {
+    fun `solo se dice que no se han comprobado los avisos si ha fallado`() {
+        var shown by mutableStateOf(city)
+        show { shown }
+        val message = context.getString(R.string.alerts_unchecked)
+        compose.onNodeWithText(message).assertDoesNotExist()
+
+        shown = city.copy(alertsFailed = true)
+        compose.onNodeWithText(message).assertIsDisplayed()
+    }
+
+    private fun show(shown: @Composable () -> CityWeather) =
         compose.setContent {
-            val state by vm.uiState.collectAsState()
             CityPage(
-                city = state.cities.getValue(tokyo.locationId),
+                city = shown(),
                 scrollState = ScrollState(0),
                 collapse = 0f,
                 animateFrom = null,
@@ -129,6 +141,10 @@ class CityClockTest {
                 onRetry = {},
             )
         }
+
+    @Test
+    fun `al pasar de hora cambian solas la temperatura y Ahora`() {
+        show { vm.uiState.collectAsState().value.cities.getValue(tokyo.locationId) }
         val now = context.getString(R.string.now)
         compose.onNodeWithText("11°").assertIsDisplayed()
         val before = compose.onNodeWithText(now).getUnclippedBoundsInRoot().left
