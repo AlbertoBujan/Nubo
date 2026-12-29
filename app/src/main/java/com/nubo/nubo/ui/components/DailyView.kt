@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -42,9 +43,13 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nubo.nubo.R
@@ -95,6 +100,20 @@ fun DailyView(
     // preguntarle a ella daba siempre el mismo ancho y la fila se rompía.
     val compact = maxWidth < COMPACT_WIDTH
 
+    // Con medidas fijas, «100%», «100°» o «-10°» se partían en dos líneas en los
+    // tamaños grandes, y esa fila salía más alta: se miden con la letra que toque.
+    val units = LocalUnits.current
+    val chanceRoom = maxOf(widestOf(listOf("100%"), CHANCE_SIZE), figureRoom(if (compact) 30.dp else 38.dp))
+    val temperatureRoom = maxOf(
+        widestOf(
+            forecasts.flatMap { listOfNotNull(it.tempMin, it.tempMax) }
+                .map { "${units.temperature(it)}°" },
+            TEMPERATURE_SIZE,
+            FontWeight.W600,
+        ),
+        figureRoom(if (compact) 32.dp else 38.dp),
+    )
+
     Column(Modifier.fillMaxWidth()) {
         SectionTitle(
             icon = Glyph.CALENDAR,
@@ -106,6 +125,8 @@ fun DailyView(
             DailyRow(
                 forecast = forecast,
                 compact = compact,
+                chanceRoom = chanceRoom,
+                temperatureRoom = temperatureRoom,
                 animateFrom = animateFrom,
                 // Escalonadas como las horas: la lista se llena de arriba
                 // abajo en vez de encenderse entera de golpe.
@@ -136,11 +157,34 @@ fun DailyView(
     }
 }
 
+/** Lo que ocupa el más ancho de [texts], con la letra del tema. */
+@Composable
+private fun widestOf(texts: List<String>, size: TextUnit, weight: FontWeight? = null): Dp {
+    val measurer = rememberTextMeasurer()
+    val style = LocalTextStyle.current.merge(TextStyle(fontSize = size, fontWeight = weight))
+    val width = texts.maxOfOrNull { measurer.measure(it, style).size.width } ?: 0
+    return with(LocalDensity.current) { width.toDp() }
+}
+
+/**
+ * Nunito es más ancha que Roboto: con la letra del sistema grande, estas
+ * columnas le quitan sitio a la barra para que las cifras no vayan pegadas.
+ */
+@Composable
+private fun figureRoom(base: Dp): Dp = if (LocalNuboStyle.current.illustrated) {
+    base * LocalDensity.current.fontScale.coerceIn(1f, 1.25f)
+} else {
+    base
+}
+
 @Composable
 private fun DailyRow(
     forecast: DailyForecast,
     /** Sin sitio: día abreviado y columnas justas. */
     compact: Boolean,
+    /** Ancho de la columna de la lluvia y de las de mínima y máxima, igual en todas las filas. */
+    chanceRoom: Dp,
+    temperatureRoom: Dp,
     animateFrom: Any?,
     animationDelay: Int,
     alerts: List<WeatherAlert>,
@@ -254,21 +298,15 @@ private fun DailyRow(
 
                 Spacer(Modifier.width(if (compact) 6.dp else 8.dp))
 
-                // Nunito es más ancha que Roboto: con la letra del sistema grande,
-                // estas columnas le quitan sitio a la barra para no partir la cifra.
-                val figureRoom = if (LocalNuboStyle.current.illustrated) {
-                    LocalDensity.current.fontScale.coerceIn(1f, 1.25f)
-                } else {
-                    1f
-                }
-                Box(Modifier.width((if (compact) 30.dp else 38.dp) * figureRoom)) {
+                Box(Modifier.width(chanceRoom)) {
                     val chance = forecast.precipitationProbability ?: 0
                     val counted = countUpTo(chance, animateFrom, animationDelay) ?: 0
                     if (chance > 0) {
                         Text(
                             "$counted%",
                             color = LocalNuboStyle.current.rain,
-                            fontSize = 13.sp,
+                            fontSize = CHANCE_SIZE,
+                            maxLines = 1,
                         )
                     }
                 }
@@ -284,10 +322,11 @@ private fun DailyRow(
                 Text(
                     low?.let { "$it°" } ?: "--",
                     color = Color.White.copy(alpha = 0.7f),
-                    fontSize = 16.sp,
+                    fontSize = TEMPERATURE_SIZE,
                     fontWeight = FontWeight.W600,
                     textAlign = TextAlign.End,
-                    modifier = Modifier.width((if (compact) 32.dp else 38.dp) * figureRoom),
+                    maxLines = 1,
+                    modifier = Modifier.width(temperatureRoom),
                 )
 
                 TemperatureRangeBar(
@@ -310,9 +349,10 @@ private fun DailyRow(
                 Text(
                     high?.let { "$it°" } ?: "--",
                     color = Color.White,
-                    fontSize = 16.sp,
+                    fontSize = TEMPERATURE_SIZE,
                     fontWeight = FontWeight.W600,
-                    modifier = Modifier.width((if (compact) 32.dp else 38.dp) * figureRoom),
+                    maxLines = 1,
+                    modifier = Modifier.width(temperatureRoom),
                 )
 
                 // Sin flecha, nadie descubre que la fila se abre.
@@ -724,6 +764,9 @@ private fun RowScope.DayTile(
 }
 
 /** Diámetro del punto de aviso de la fila diaria. */
+private val CHANCE_SIZE = 13.sp
+private val TEMPERATURE_SIZE = 16.sp
+
 /** Lo que cada fila espera respecto a la de encima. */
 private const val ROW_STAGGER_MILLIS = 45
 
