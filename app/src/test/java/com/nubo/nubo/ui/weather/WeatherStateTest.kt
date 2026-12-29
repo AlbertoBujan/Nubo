@@ -10,8 +10,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZonedDateTime
+import java.util.TimeZone
 
 class SunPhaseTest {
 
@@ -153,7 +157,7 @@ class CityWeatherTest {
     }
 
     private fun hour(offsetHours: Long, temp: Int, code: String = "0") = HourlyForecast(
-        dateTime = LocalDateTime.now().plusHours(offsetHours),
+        dateTime = ZonedDateTime.now().plusHours(offsetHours),
         temperature = temp,
         skyStateCode = code,
         precipitationProbability = null,
@@ -204,10 +208,26 @@ class CityWeatherTest {
     fun `el texto de frescura se adapta a la antiguedad`() {
         val base = CityWeather("28079", "Madrid")
         assertNull(base.dataAge)
-        assertEquals(AgeUnit.JUST_NOW, base.copy(lastUpdated = LocalDateTime.now()).dataAge?.unit)
-        assertEquals(DataAge(AgeUnit.MINUTES, 5), base.copy(lastUpdated = LocalDateTime.now().minusMinutes(5)).dataAge)
-        assertEquals(DataAge(AgeUnit.HOURS, 3), base.copy(lastUpdated = LocalDateTime.now().minusHours(3)).dataAge)
-        assertEquals(DataAge(AgeUnit.DAYS, 2), base.copy(lastUpdated = LocalDateTime.now().minusDays(2)).dataAge)
+        assertEquals(AgeUnit.JUST_NOW, base.copy(lastUpdated = base.now).dataAge?.unit)
+        assertEquals(DataAge(AgeUnit.MINUTES, 5), base.copy(lastUpdated = base.now.minus(Duration.ofMinutes(5))).dataAge)
+        assertEquals(DataAge(AgeUnit.HOURS, 3), base.copy(lastUpdated = base.now.minus(Duration.ofHours(3))).dataAge)
+        assertEquals(DataAge(AgeUnit.DAYS, 2), base.copy(lastUpdated = base.now.minus(Duration.ofDays(2))).dataAge)
+    }
+
+    @Test
+    fun `la antiguedad no cambia al cambiar de huso`() {
+        val now = Instant.parse("2026-12-29T12:00:00Z")
+        val city = CityWeather("28079", "Madrid", lastUpdated = now.minus(Duration.ofHours(5)), now = now)
+        val previous = TimeZone.getDefault()
+        try {
+            listOf("Europe/Madrid", "America/New_York").forEach { zone ->
+                TimeZone.setDefault(TimeZone.getTimeZone(zone))
+                assertEquals(zone, DataAge(AgeUnit.HOURS, 5), city.dataAge)
+                assertTrue(zone, city.isOlderThan(Duration.ofMinutes(30), now))
+            }
+        } finally {
+            TimeZone.setDefault(previous)
+        }
     }
 
     @Test

@@ -79,7 +79,7 @@ class CityClockTest {
         )
         runBlocking {
             storage.saveLocations(listOf(tokyo))
-            storage.saveWeather(tokyo.locationId, forecast(first), listOf(alert), null, LocalDateTime.now())
+            storage.saveWeather(tokyo.locationId, forecast(first), listOf(alert), null, Instant.now())
         }
         vm = WeatherViewModel(
             weatherRepository = object : WeatherRepository {

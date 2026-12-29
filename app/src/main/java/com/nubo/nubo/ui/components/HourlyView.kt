@@ -142,8 +142,9 @@ private val HOUR: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 fun HourlyView(
     forecasts: List<HourlyForecast>,
     alerts: List<WeatherAlert>,
-    /** Hora local del sitio: las marcas de la predicción están en su huso. */
-    nowThere: java.time.LocalDateTime,
+    /** El momento actual y el día que es allí. */
+    now: java.time.Instant,
+    today: LocalDate,
     modifier: Modifier = Modifier,
     /**
      * Dato que se estrena, o nulo si no hay nada que estrenar.
@@ -180,9 +181,9 @@ fun HourlyView(
     // Índice de la hora más cercana al momento actual. Se calcula una sola vez
     // aquí y no dentro de cada columna: comparando por separado, dos horas
     // contiguas podían cumplir el criterio y ambas se rotulaban "Ahora".
-    val nowIndex = remember(forecasts, nowThere) {
+    val nowIndex = remember(forecasts, now) {
         forecasts.indices.minByOrNull {
-            java.time.Duration.between(forecasts[it].dateTime, nowThere).abs().toMillis()
+            java.time.Duration.between(forecasts[it].dateTime.toInstant(), now).abs().toMillis()
         } ?: -1
     }
 
@@ -270,7 +271,7 @@ fun HourlyView(
                                 alerts = alerts,
                                 hasAnyRain = hasAnyRain,
                                 isNow = index == nowIndex,
-                                today = nowThere.toLocalDate(),
+                                today = today,
                                 animateFrom = animateFrom,
                                 // Escalonado: la fila se enciende al ritmo al
                                 // que la curva de debajo la va alcanzando.
@@ -541,7 +542,7 @@ private fun HourColumn(
     // que de verdad hay que mirar— se quedaba en dos iconos sin decir en
     // ninguna parte que faltaban. Lo que había que acotar no era cuántos se
     // enseñan sino cómo caben, y de eso se encarga el `FlowRow`.
-    val activeAlerts = remember(forecast, alerts) { hourAlerts(alerts, forecast.dateTime) }
+    val activeAlerts = remember(forecast, alerts) { hourAlerts(alerts, forecast.dateTime.toLocalDateTime()) }
 
     Column(
         modifier = modifier,

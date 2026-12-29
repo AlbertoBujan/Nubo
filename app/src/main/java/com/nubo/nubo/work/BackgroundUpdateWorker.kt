@@ -12,7 +12,7 @@ import com.nubo.nubo.di.ServiceLocator
 import com.nubo.nubo.domain.model.SavedLocation
 import com.nubo.nubo.ui.weather.intervalNamed
 import kotlinx.coroutines.CancellationException
-import java.time.LocalDateTime
+import java.time.Instant
 
 /**
  * Refresca en segundo plano la predicción de todas las ciudades guardadas.
@@ -70,7 +70,7 @@ class BackgroundUpdateWorker @JvmOverloads constructor(
             // El sol y la luna los recalcula la app al abrirse; aquí solo
             // importa dejar frescos predicción y avisos.
             sunTimes = null,
-            updatedAt = LocalDateTime.now(),
+            updatedAt = Instant.now(),
             airQualityJson = forecast.airQualityRawJson,
             alertsPending = true,
         )

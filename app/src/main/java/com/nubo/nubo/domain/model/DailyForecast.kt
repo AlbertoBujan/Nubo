@@ -62,7 +62,7 @@ data class DailyForecast(
                 val date = parseDate(raw) ?: continue
 
                 val apiCode = weatherCode?.optIntOrNull(i)?.toString()
-                val dominant = hoursByDay[dayKey(raw)]
+                val dominant = hoursByDay[date]
                     ?.let { DailyCodeAggregator.dominantCode(it) }
                     ?.toString()
                 val code = dominant ?: apiCode
@@ -90,13 +90,14 @@ data class DailyForecast(
          * porque este descarta las horas ya pasadas, y aquí interesa el día
          * completo.
          */
-        private fun hourlySamplesByDay(json: JSONObject): Map<String, List<HourSample>> {
+        private fun hourlySamplesByDay(json: JSONObject): Map<LocalDate, List<HourSample>> {
             val hourly = json.optJSONObject("hourly") ?: return emptyMap()
             val time = hourly.optJSONArray("time") ?: return emptyMap()
             val weatherCode = hourly.optJSONArray("weather_code") ?: return emptyMap()
             val isDay = hourly.optJSONArray("is_day")
 
-            val result = mutableMapOf<String, MutableList<HourSample>>()
+            val result = mutableMapOf<LocalDate, MutableList<HourSample>>()
+            val clock = ResponseClock(json)
 
             for (i in 0 until time.length()) {
                 if (i >= weatherCode.length()) break
@@ -110,22 +111,13 @@ data class DailyForecast(
                     true
                 }
 
-                result.getOrPut(dayKey(time.optString(i))) { mutableListOf() }
+                val day = clock.at(time.optString(i))?.toLocalDate() ?: continue
+                result.getOrPut(day) { mutableListOf() }
                     .add(HourSample(code, daytime))
             }
 
             return result
         }
-
-        /**
-         * Clave de agrupación por día: los 10 primeros caracteres.
-         *
-         * Open-Meteo devuelve todas las marcas en la zona horaria de la
-         * localización (`timezone=auto`), así que comparar el prefijo textual
-         * evita reconstruir fechas y no introduce desfases de huso.
-         */
-        private fun dayKey(timestamp: String): String =
-            if (timestamp.length >= 10) timestamp.substring(0, 10) else timestamp
 
         private fun parseDate(raw: String?): LocalDate? {
             if (raw.isNullOrBlank()) return null

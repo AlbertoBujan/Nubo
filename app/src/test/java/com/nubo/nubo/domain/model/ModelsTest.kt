@@ -259,7 +259,7 @@ class AirQualityForecastTest {
         assertEquals(3, parsed.size)
         assertEquals(18, parsed[0].europeanAqi)
         assertEquals(41, parsed[2].europeanAqi)
-        assertEquals(LocalDateTime.of(2026, 8, 25, 2, 0), parsed[2].dateTime)
+        assertEquals(LocalDateTime.of(2026, 8, 25, 2, 0), parsed[2].dateTime.toLocalDateTime())
     }
 
     @Test

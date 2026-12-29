@@ -67,7 +67,7 @@ class WeatherViewModel(
     private val landscapeRepository: LandscapeRepository,
     private val storage: WeatherStorage,
     /** Reloj del móvil, con el que se mide la antigüedad de lo descargado. */
-    private val now: () -> LocalDateTime = LocalDateTime::now,
+    private val now: () -> Instant = Instant::now,
     /** El momento con el que se pintan las ciudades, cada una en su zona. */
     private val instant: () -> Instant = Instant::now,
 ) : ViewModel() {
@@ -91,7 +91,7 @@ class WeatherViewModel(
     private val alertLoads = mutableMapOf<String, Job>()
 
     /** Cuándo contestó MeteoAlarm por última vez sobre cada ciudad. */
-    private val alertsAnswered = mutableMapOf<String, LocalDateTime>()
+    private val alertsAnswered = mutableMapOf<String, Instant>()
 
     private var searchJob: Job? = null
 

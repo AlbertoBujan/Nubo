@@ -227,7 +227,7 @@ class AirQualityByDayTest {
         timeZone = "Europe/Madrid",
         airQuality = samples.map { (time, aqi) ->
             com.nubo.nubo.domain.model.AirQualityForecast(
-                dateTime = LocalDateTime.parse(time),
+                dateTime = LocalDateTime.parse(time).atZone(ZoneId.of("Europe/Madrid")),
                 europeanAqi = aqi,
             )
         },

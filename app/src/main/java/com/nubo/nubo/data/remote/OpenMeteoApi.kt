@@ -31,7 +31,8 @@ class OpenMeteoApi(private val http: HttpClient = HttpClient()) {
             append("&longitude=").append(lon)
             append("&hourly=").append(HOURLY_FIELDS)
             append("&daily=").append(DAILY_FIELDS)
-            // Devuelve las marcas de tiempo en la zona de la localización.
+            // Las horas vienen con el desfase que rige ahora allí, también las
+            // posteriores a un cambio de hora: las corrige `ResponseClock`.
             append("&timezone=auto")
         }
 

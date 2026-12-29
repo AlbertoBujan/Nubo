@@ -31,7 +31,9 @@ import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import java.time.Instant
 import java.time.LocalDateTime
+import java.time.ZoneId
 
 /** Datos meteorológicos rehidratados desde la caché en disco. */
 data class CachedWeather(
@@ -39,7 +41,7 @@ data class CachedWeather(
     val hourly: List<HourlyForecast>,
     val alerts: List<WeatherAlert>,
     val sunTimes: SunTimes?,
-    val lastUpdated: LocalDateTime,
+    val lastUpdated: Instant,
     val airQuality: List<AirQualityForecast> = emptyList(),
     /** Se guardó la previsión, pero no se llegó a saber nada de los avisos. */
     val alertsPending: Boolean = false,
@@ -154,7 +156,7 @@ class WeatherStorage(
                 hourly = HourlyForecast.fromOpenMeteoJson(openMeteo),
                 alerts = decoded.optJSONArray("alerts").toAlerts(),
                 sunTimes = decoded.optJSONObject("sunTimes")?.toSunTimes(),
-                lastUpdated = LocalDateTime.parse(decoded.getString("lastUpdated")),
+                lastUpdated = parseUpdatedAt(decoded.getString("lastUpdated")),
                 // Ausente en las cachés escritas antes de que existiera la
                 // tarjeta de condiciones: se queda vacía y se rellena en el
                 // primer refresco.
@@ -180,7 +182,7 @@ class WeatherStorage(
         rawJson: JSONObject,
         alerts: List<WeatherAlert>?,
         sunTimes: SunTimes?,
-        updatedAt: LocalDateTime,
+        updatedAt: Instant,
         airQualityJson: JSONObject? = null,
         alertsPending: Boolean = false,
         alertsFailed: Boolean = false,
@@ -410,6 +412,12 @@ class WeatherStorage(
                 optJSONObject(i)?.let { runCatching { WeatherAlert.fromJson(it) }.getOrNull() }
             }
         }
+
+        /** Hasta la 1.7.3 se guardaba la hora local del móvil, sin zona. */
+        fun parseUpdatedAt(raw: String): Instant =
+            runCatching { Instant.parse(raw) }.getOrElse {
+                LocalDateTime.parse(raw).atZone(ZoneId.systemDefault()).toInstant()
+            }
 
         fun JSONObject.toSunTimes(): SunTimes? = runCatching {
             SunTimes(

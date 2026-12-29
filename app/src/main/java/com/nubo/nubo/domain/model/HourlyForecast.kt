@@ -2,14 +2,16 @@ package com.nubo.nubo.domain.model
 
 import com.nubo.nubo.domain.weather.WeatherCode
 import org.json.JSONObject
-import java.time.LocalDateTime
-import java.time.format.DateTimeParseException
+import java.time.Duration
+import java.time.Instant
+import java.time.ZonedDateTime
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /** Predicción de una hora concreta. */
 data class HourlyForecast(
-    val dateTime: LocalDateTime,
+    /** En la zona del sitio. Para medir cuánto falta se compara su instante, no su hora local. */
+    val dateTime: ZonedDateTime,
     val temperature: Int?,
     /** Código WMO, con sufijo 'n' si esa hora es nocturna. */
     val skyStateCode: String,
@@ -53,7 +55,7 @@ data class HourlyForecast(
          * la app Flutter, para que el carrusel empiece en "Ahora", y corta por
          * el otro extremo en [MAX_HOURS].
          */
-        fun fromOpenMeteoJson(json: JSONObject): List<HourlyForecast> {
+        fun fromOpenMeteoJson(json: JSONObject, now: Instant = Instant.now()): List<HourlyForecast> {
             val hourly = json.optJSONObject("hourly") ?: return emptyList()
 
             val time = hourly.optJSONArray("time") ?: return emptyList()
@@ -69,10 +71,11 @@ data class HourlyForecast(
             val uvIndex = hourly.optJSONArray("uv_index")
             val gusts = hourly.optJSONArray("wind_gusts_10m")
 
+            val clock = ResponseClock(json)
             val forecasts = mutableListOf<HourlyForecast>()
 
             for (i in 0 until time.length()) {
-                val date = parseLocalDateTime(time.optString(i)) ?: continue
+                val date = clock.at(time.optString(i)) ?: continue
 
                 var code = weatherCode?.optIntOrNull(i)?.toString()
                 // La variante nocturna del icono se decide con is_day.
@@ -98,20 +101,8 @@ data class HourlyForecast(
                 )
             }
 
-            // La hora de corte es la del sitio, no la del teléfono: las
-            // marcas del JSON vienen en hora local de allí.
-            val cutoff = LocalDateTime.now(zoneOf(json.optString("timezone"))).minusHours(1)
-            return forecasts.filter { it.dateTime.isAfter(cutoff) }.take(MAX_HOURS)
-        }
-
-        /** Open-Meteo entrega `2026-08-24T13:00`, sin huso (ya es local). */
-        fun parseLocalDateTime(raw: String?): LocalDateTime? {
-            if (raw.isNullOrBlank()) return null
-            return try {
-                LocalDateTime.parse(raw)
-            } catch (_: DateTimeParseException) {
-                null
-            }
+            val cutoff = now.minus(Duration.ofHours(1))
+            return forecasts.filter { it.dateTime.toInstant().isAfter(cutoff) }.take(MAX_HOURS)
         }
 
         private val COMPASS = listOf(

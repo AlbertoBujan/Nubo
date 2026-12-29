@@ -1,7 +1,7 @@
 package com.nubo.nubo.domain.model
 
 import org.json.JSONObject
-import java.time.LocalDateTime
+import java.time.ZonedDateTime
 import kotlin.math.roundToInt
 
 /**
@@ -14,7 +14,7 @@ import kotlin.math.roundToInt
  * la tarde un dato viejo dándolo por bueno.
  */
 data class AirQualityForecast(
-    val dateTime: LocalDateTime,
+    val dateTime: ZonedDateTime,
     val europeanAqi: Int,
     /** Polvo del desierto en µg/m³. Falta en las cachés antiguas. */
     val dust: Double? = null,
@@ -34,9 +34,10 @@ data class AirQualityForecast(
 
             val dust = hourly.optJSONArray("dust")
 
+            val clock = ResponseClock(json)
             val samples = mutableListOf<AirQualityForecast>()
             for (i in 0 until time.length()) {
-                val date = HourlyForecast.parseLocalDateTime(time.optString(i)) ?: continue
+                val date = clock.at(time.optString(i)) ?: continue
                 if (i >= aqi.length() || aqi.isNull(i)) continue
                 samples += AirQualityForecast(date, aqi.optDouble(i).roundToInt(), dust?.optDoubleOrNull(i))
             }

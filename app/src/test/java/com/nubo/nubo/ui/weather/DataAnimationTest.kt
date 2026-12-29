@@ -3,7 +3,7 @@ package com.nubo.nubo.ui.weather
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.time.LocalDateTime
+import java.time.Instant
 
 /**
  * Cuándo se animan los números y el trazado de la gráfica.
@@ -14,8 +14,8 @@ import java.time.LocalDateTime
  */
 class DataAnimationTest {
 
-    private val ayer: LocalDateTime = LocalDateTime.of(2026, 8, 25, 19, 0)
-    private val ahora: LocalDateTime = LocalDateTime.of(2026, 8, 26, 13, 0)
+    private val ayer: Instant = Instant.parse("2026-08-25T19:00:00Z")
+    private val ahora: Instant = Instant.parse("2026-08-26T13:00:00Z")
 
     @Test
     fun `un dato que nunca se ha animado se anima`() {

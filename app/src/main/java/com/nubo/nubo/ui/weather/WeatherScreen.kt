@@ -93,7 +93,7 @@ import com.nubo.nubo.ui.components.describe
 import com.nubo.nubo.ui.components.inkStroke
 import com.nubo.nubo.ui.components.labelRes
 import com.nubo.nubo.ui.theme.LocalNuboStyle
-import java.time.LocalDateTime
+import java.time.Instant
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.drop
@@ -236,7 +236,7 @@ fun WeatherScreen(
     // propósito: dentro moriría con el `key` que reinicia la página al salir de
     // ella, y volver a una ciudad ya cargada repetiría el recuento. Lo que la
     // animación cuenta es que el dato acaba de llegar, no que se esté mirando.
-    val animatedStamps = remember { mutableStateMapOf<String, LocalDateTime>() }
+    val animatedStamps = remember { mutableStateMapOf<String, Instant>() }
     val header = LocalNuboStyle.current.header
     var overlayOrigin by remember { mutableStateOf(Offset.Zero) }
 
@@ -660,7 +660,7 @@ internal fun CityPage(
     city: CityWeather,
     scrollState: ScrollState,
     collapse: Float,
-    animateFrom: LocalDateTime?,
+    animateFrom: Instant?,
     onAnimated: () -> Unit,
     onNameBounds: (Rect) -> Unit,
     hideName: Boolean,
@@ -741,9 +741,9 @@ internal fun nameTravel(collapse: Float): Float = collapse.coerceIn(0f, 1f)
  * página al salir de ella.
  */
 internal fun animationTrigger(
-    stamp: LocalDateTime?,
-    alreadyAnimated: LocalDateTime?,
-): LocalDateTime? = stamp?.takeIf { it != alreadyAnimated }
+    stamp: Instant?,
+    alreadyAnimated: Instant?,
+): Instant? = stamp?.takeIf { it != alreadyAnimated }
 
 /** Lo que mide la chincheta ya posada, y lo que la separa del nombre. */
 private val PIN_SIZE = 16.dp
@@ -811,7 +811,7 @@ private val EDGE_FADE = 36.dp
 private fun CityContent(
     city: CityWeather,
     scrollState: ScrollState,
-    animateFrom: LocalDateTime?,
+    animateFrom: Instant?,
     onAnimated: () -> Unit,
     onNameBounds: (Rect) -> Unit,
     hideName: Boolean,
@@ -899,7 +899,8 @@ private fun CityContent(
         HourlyView(
             forecasts = city.hourly,
             alerts = alerts,
-            nowThere = city.nowThere,
+            now = city.now,
+            today = city.nowThere.toLocalDate(),
             animateFrom = trigger,
             modifier = Modifier.padding(horizontal = CARD_MARGIN),
         )

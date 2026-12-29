@@ -37,6 +37,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDateTime
 
 /**
@@ -53,7 +55,7 @@ class StaleRefreshTest {
     private val network = FakeWeather()
     private var aemet = CompletableDeferred<AlertsResult>(AlertsResult.Fetched(emptyList()))
     private val alertRequests = mutableListOf<String>()
-    private var clock: LocalDateTime = LocalDateTime.now()
+    private var clock: Instant = Instant.now()
     private var viewModel: WeatherViewModel? = null
 
     private val coruna = city("om:1", "A Coruña")
@@ -67,7 +69,7 @@ class StaleRefreshTest {
 
     @Test
     fun `una cache vieja se ve al abrir y se cambia cuando llega la nueva`() {
-        save(coruna to clock.minusDays(2))
+        save(coruna to clock.minus(Duration.ofDays(2)))
         val vm = open()
 
         assertEquals(listOf(coruna.locationId), network.requests)
@@ -83,7 +85,7 @@ class StaleRefreshTest {
 
     @Test
     fun `una cache reciente no pide nada al abrir ni al volver`() {
-        save(coruna to clock.minusMinutes(29))
+        save(coruna to clock.minus(Duration.ofMinutes(29)))
         val vm = open()
         vm.onAppVisible()
         idle()
@@ -97,7 +99,7 @@ class StaleRefreshTest {
         val vm = open()
         assertEquals(emptyList<String>(), network.requests)
 
-        clock = clock.plusMinutes(30)
+        clock = clock.plus(Duration.ofMinutes(30))
         vm.onAppVisible()
         idle()
         assertEquals(listOf(coruna.locationId), network.requests)
@@ -113,7 +115,7 @@ class StaleRefreshTest {
         save(coruna to clock, tokyo to clock)
         val vm = open()
 
-        clock = clock.plusHours(1)
+        clock = clock.plus(Duration.ofHours(1))
         vm.onPageSettled(1)
         idle()
 
@@ -125,7 +127,7 @@ class StaleRefreshTest {
         save(coruna to clock)
         val vm = open()
 
-        clock = clock.plusHours(1)
+        clock = clock.plus(Duration.ofHours(1))
         vm.refreshAll()
         idle()
         vm.onAppVisible()
@@ -136,7 +138,7 @@ class StaleRefreshTest {
 
     @Test
     fun `si la descarga falla se conserva lo viejo y se reintenta al volver`() {
-        save(coruna to clock.minusDays(2))
+        save(coruna to clock.minus(Duration.ofDays(2)))
         val vm = open()
 
         network.fail()
@@ -151,7 +153,7 @@ class StaleRefreshTest {
 
     @Test
     fun `una respuesta ilegible no cambia ni la pantalla ni la cache`() {
-        val updatedAt = clock.minusDays(2)
+        val updatedAt = clock.minus(Duration.ofDays(2))
         save(coruna to updatedAt)
         val vm = open()
 
@@ -170,7 +172,7 @@ class StaleRefreshTest {
     @Test
     fun `un fallo de AEMET no parece que no haya avisos`() {
         aemet = CompletableDeferred(AlertsResult.Unavailable)
-        save(coruna to clock.minusDays(2))
+        save(coruna to clock.minus(Duration.ofDays(2)))
         val vm = open()
         network.answer()
         waitUntil { !vm.city(coruna).isLoading }
@@ -190,7 +192,7 @@ class StaleRefreshTest {
     @Test
     fun `sin prevision tampoco se sabe de los avisos, donde los hay`() {
         val lima = city("om:4", "Lima").copy(countryCode = "PE")
-        save(coruna to clock.minusDays(2), lima to clock.minusDays(2))
+        save(coruna to clock.minus(Duration.ofDays(2)), lima to clock.minus(Duration.ofDays(2)))
         val vm = open()
         network.fail()
         network.fail()
@@ -206,7 +208,7 @@ class StaleRefreshTest {
         val vm = open()
         waitUntil { alertRequests.size == 1 }
 
-        clock = clock.plusMinutes(1)
+        clock = clock.plus(Duration.ofMinutes(1))
         vm.refreshWeather(paris.locationId)
         idle()
         network.fail()
@@ -222,7 +224,7 @@ class StaleRefreshTest {
         val vm = open()
         assertEquals(OLD, vm.city(coruna).hourly.first().temperature)
 
-        val updatedAt = clock.plusHours(6)
+        val updatedAt = clock.plus(Duration.ofHours(6))
         onDisk {
             storage.saveWeather(coruna.locationId, forecastJson(NEW), null, null, updatedAt, alertsPending = true)
             storage.saveAlerts(coruna.locationId, listOf(storm))
@@ -255,7 +257,7 @@ class StaleRefreshTest {
         val vm = open()
 
         onDisk {
-            storage.saveWeather(coruna.locationId, forecastJson(NEW), listOf(storm), null, clock.minusHours(1))
+            storage.saveWeather(coruna.locationId, forecastJson(NEW), listOf(storm), null, clock.minus(Duration.ofHours(1)))
         }
         waitUntil { vm.city(coruna).alerts == listOf(storm) }
         assertEquals(OLD, vm.city(coruna).hourly.first().temperature)
@@ -264,7 +266,7 @@ class StaleRefreshTest {
 
     @Test
     fun `lo escrito durante una descarga que falla se recoge al terminar`() {
-        save(coruna to clock.minusDays(2))
+        save(coruna to clock.minus(Duration.ofDays(2)))
         val vm = open()
 
         onDisk { storage.saveWeather(coruna.locationId, forecastJson(NEW), listOf(storm), null, clock) }
@@ -284,7 +286,7 @@ class StaleRefreshTest {
         onDisk { storage.saveAlerts(coruna.locationId, listOf(storm)) }
         waitUntil { vm.city(coruna).alerts == listOf(storm) }
 
-        clock = clock.plusHours(6)
+        clock = clock.plus(Duration.ofHours(6))
         onDisk {
             storage.saveWeather(coruna.locationId, forecastJson(NEW), null, null, clock, alertsPending = true)
         }
@@ -306,7 +308,7 @@ class StaleRefreshTest {
         // El disco va por detrás, como si no se hubiera podido guardar el aviso.
         onDisk {
             storage.saveWeather(
-                coruna.locationId, forecastJson(NEW), emptyList(), null, clock.plusHours(1), alertsFailed = true,
+                coruna.locationId, forecastJson(NEW), emptyList(), null, clock.plus(Duration.ofHours(1)), alertsFailed = true,
             )
         }
         waitUntil { vm.city(coruna).alertsFailed }
@@ -319,8 +321,8 @@ class StaleRefreshTest {
         save(coruna to clock)
         val vm = open()
 
-        clock = clock.minusHours(1)
-        val updatedAt = clock.minusMinutes(1)
+        clock = clock.minus(Duration.ofHours(1))
+        val updatedAt = clock.minus(Duration.ofMinutes(1))
         onDisk { storage.saveWeather(coruna.locationId, forecastJson(NEW), emptyList(), null, updatedAt) }
         waitUntil { vm.city(coruna).lastUpdated == updatedAt }
         assertEquals(NEW, vm.city(coruna).hourly.first().temperature)
@@ -354,7 +356,7 @@ class StaleRefreshTest {
 
     @Test
     fun `una descarga fechada en el futuro cuenta como vieja`() {
-        save(coruna to clock.plusHours(3))
+        save(coruna to clock.plus(Duration.ofHours(3)))
         open()
 
         assertEquals(1, network.requests.size)
@@ -362,7 +364,7 @@ class StaleRefreshTest {
 
     @Test
     fun `borrar una ciudad mientras se descarga y deshacer no la deja sin refresco`() {
-        save(coruna to clock.minusDays(2), tokyo to clock)
+        save(coruna to clock.minus(Duration.ofDays(2)), tokyo to clock)
         val vm = open()
 
         vm.removeLocation(0)
@@ -416,7 +418,7 @@ class StaleRefreshTest {
 
     @Test
     fun `deshacer enseña lo que bajo la tarea de fondo mientras se descargaba`() {
-        save(coruna to clock.minusDays(2), tokyo to clock)
+        save(coruna to clock.minus(Duration.ofDays(2)), tokyo to clock)
         val vm = open()
         onDisk { storage.saveWeather(coruna.locationId, forecastJson(NEW), listOf(storm), null, clock) }
         repeat(20) { idle(); Thread.sleep(10) }
@@ -449,7 +451,7 @@ class StaleRefreshTest {
 
     @Test
     fun `borrar una ciudad mientras se descarga no deja ni estado ni cache`() {
-        save(coruna to clock.minusDays(2), tokyo to clock)
+        save(coruna to clock.minus(Duration.ofDays(2)), tokyo to clock)
         val vm = open()
 
         vm.removeLocation(0)
@@ -466,7 +468,7 @@ class StaleRefreshTest {
         save(coruna to clock, tokyo to clock)
         val vm = open()
 
-        clock = clock.plusHours(1)
+        clock = clock.plus(Duration.ofHours(1))
         vm.addLocation(tokyo)
         idle()
 
@@ -475,7 +477,7 @@ class StaleRefreshTest {
 
     @Test
     fun `tirar para refrescar durante el refresco automatico no pide dos veces`() {
-        save(coruna to clock.minusDays(2), tokyo to clock.minusDays(2))
+        save(coruna to clock.minus(Duration.ofDays(2)), tokyo to clock.minus(Duration.ofDays(2)))
         val vm = open()
         assertEquals(2, network.requests.size)
 
@@ -493,7 +495,7 @@ class StaleRefreshTest {
     @Test
     fun `la prevision se guarda aunque AEMET no conteste`() {
         aemet = CompletableDeferred()
-        save(coruna to clock.minusDays(2))
+        save(coruna to clock.minus(Duration.ofDays(2)))
         val vm = open()
 
         network.answer()
@@ -503,7 +505,7 @@ class StaleRefreshTest {
 
     @Test
     fun `borrar una ciudad mientras se descarga no deja restos`() {
-        save(coruna to clock.minusDays(2), tokyo to clock)
+        save(coruna to clock.minus(Duration.ofDays(2)), tokyo to clock)
         val vm = open()
 
         vm.removeLocation(0)
@@ -518,7 +520,7 @@ class StaleRefreshTest {
     @Test
     fun `cerrar la app mientras AEMET tarda hace que se vuelva a preguntar`() {
         aemet = CompletableDeferred()
-        save(coruna to clock.minusDays(2))
+        save(coruna to clock.minus(Duration.ofDays(2)))
         val first = open()
         network.answer()
         waitForDisk { storage.loadWeather(coruna.locationId)?.hourly?.first()?.temperature == NEW }
@@ -542,16 +544,16 @@ class StaleRefreshTest {
         val vm = open()
         waitUntil { alertRequests.size == 1 }
 
-        clock = clock.plusMinutes(3)
+        clock = clock.plus(Duration.ofMinutes(3))
         vm.refreshLiveAlerts()
         idle()
         assertEquals(1, alertRequests.size)
 
         val alert = WeatherAlert(
-            "rojo", "", "", "", "", "", null, null, "", AlertType.WIND, clock.withNano(0), "Météo-France",
+            "rojo", "", "", "", "", "", null, null, "", AlertType.WIND, LocalDateTime.now().withNano(0), "Météo-France",
         )
         aemet = CompletableDeferred(AlertsResult.Fetched(listOf(alert)))
-        clock = clock.plusMinutes(1)
+        clock = clock.plus(Duration.ofMinutes(1))
         // Como la app, que insiste cada minuto: la primera puede seguir guardándose.
         waitUntil {
             vm.refreshLiveAlerts()
@@ -594,7 +596,7 @@ class StaleRefreshTest {
         save(coruna to clock)
         val vm = open()
 
-        clock = clock.plusMinutes(20)
+        clock = clock.plus(Duration.ofMinutes(20))
         vm.refreshLiveAlerts()
         idle()
         assertEquals(emptyList<String>(), alertRequests)
@@ -603,7 +605,7 @@ class StaleRefreshTest {
     // ── Montaje ─────────────────────────────────────────────────────────────
 
     // Sin bloquear el principal: el test anterior puede haber dejado en él una escritura a medias.
-    private fun save(vararg cities: Pair<SavedLocation, LocalDateTime>) = onDisk {
+    private fun save(vararg cities: Pair<SavedLocation, Instant>) = onDisk {
         storage.saveLocations(cities.map { it.first })
         cities.forEach { (city, updatedAt) ->
             storage.saveWeather(city.locationId, forecastJson(OLD), emptyList(), null, updatedAt)

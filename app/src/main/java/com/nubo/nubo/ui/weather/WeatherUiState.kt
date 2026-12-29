@@ -41,8 +41,8 @@ data class CityWeather(
     /**
      * Zona horaria del sitio.
      *
-     * Open-Meteo devuelve las marcas de tiempo ya en la hora local del sitio,
-     * así que compararlas con el reloj del teléfono solo funciona si ambos
+     * Los días, el sol y los avisos se leen en la hora local del sitio, así
+     * que compararlos con el reloj del teléfono solo funciona si ambos
      * coinciden. Mientras la app fue solo española casi colaba —salvo
      * Canarias, que va una hora por detrás—, pero con ciudades de todo el
      * mundo hay que comparar contra la hora de allí.
@@ -106,7 +106,8 @@ data class CityWeather(
      */
     val sunPath: List<Float> = emptyList(),
     val moonPath: List<Float> = emptyList(),
-    val lastUpdated: LocalDateTime? = null,
+    /** Cuándo se descargó. Un instante, para que no dependa del huso del móvil. */
+    val lastUpdated: Instant? = null,
     /**
      * El momento con el que se pinta la ciudad; el ViewModel lo adelanta cada minuto.
      *
@@ -129,9 +130,8 @@ data class CityWeather(
     private val closestHour: HourlyForecast?
         get() {
             if (hourly.isEmpty()) return null
-            val now = nowThere
             return hourly.minByOrNull {
-                Duration.between(it.dateTime, now).abs().toMillis()
+                Duration.between(it.dateTime.toInstant(), now).abs().toMillis()
             }
         }
 
@@ -161,10 +161,9 @@ data class CityWeather(
     /** Polvo en suspensión de la hora en curso, si se sabe. */
     private val dustNow: Double?
         get() {
-            val now = nowThere
-            return airQuality.minByOrNull { Duration.between(it.dateTime, now).abs() }
+            return airQuality.minByOrNull { Duration.between(it.dateTime.toInstant(), now).abs() }
                 // El modelo se acaba antes que la previsión: un dato de otro día no vale.
-                ?.takeIf { Duration.between(it.dateTime, now).abs() <= Duration.ofHours(2) }
+                ?.takeIf { Duration.between(it.dateTime.toInstant(), now).abs() <= Duration.ofHours(2) }
                 ?.dust
         }
 
@@ -256,7 +255,7 @@ data class CityWeather(
     val dataAge: DataAge?
         get() {
             val updated = lastUpdated ?: return null
-            val diff = Duration.between(updated, LocalDateTime.now())
+            val diff = Duration.between(updated, now)
             return when {
                 diff.toDays() >= 1 -> DataAge(AgeUnit.DAYS, diff.toDays())
                 diff.toHours() >= 1 -> DataAge(AgeUnit.HOURS, diff.toHours())
@@ -266,12 +265,12 @@ data class CityWeather(
         }
 
     /**
-     * Si los datos tienen [maxAge] o más a la hora [now] del móvil.
+     * Si los datos tienen [maxAge] o más en el momento [now].
      *
      * Una descarga fechada en el futuro —se ha atrasado el reloj— cuenta como
      * vieja: si no, no se refrescaría hasta que la hora la alcanzase.
      */
-    fun isOlderThan(maxAge: Duration, now: LocalDateTime): Boolean {
+    fun isOlderThan(maxAge: Duration, now: Instant): Boolean {
         val updated = lastUpdated ?: return true
         val age = Duration.between(updated, now)
         return age.isNegative || age >= maxAge

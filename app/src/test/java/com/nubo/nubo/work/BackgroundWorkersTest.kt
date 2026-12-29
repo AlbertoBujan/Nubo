@@ -33,6 +33,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 
@@ -49,6 +51,7 @@ class BackgroundWorkersTest {
     private val curtis = city("om:fondo-2", "Curtis")
 
     private val now = LocalDateTime.now()
+    private val opened = Instant.now()
     private val snow = alert("Aviso de nevadas")
     private val wind = alert("Aviso de vientos")
 
@@ -187,7 +190,7 @@ class BackgroundWorkersTest {
 
     @Test
     fun `los avisos nuevos llegan a la cache sin tocar la prevision`() = runBlocking {
-        val updatedAt = now.minusHours(5)
+        val updatedAt = opened.minus(Duration.ofHours(5))
         storage.saveWeather(coruna.locationId, forecast(), listOf(wind), null, updatedAt)
         aemet[coruna.locationId] = listOf(snow)
         runAlerts()
@@ -202,13 +205,13 @@ class BackgroundWorkersTest {
 
     @Test
     fun `la prevision se guarda y conserva los avisos si AEMET no contesta`() = runBlocking {
-        storage.saveWeather(coruna.locationId, forecast(), listOf(wind), null, now.minusDays(2))
+        storage.saveWeather(coruna.locationId, forecast(), listOf(wind), null, opened.minus(Duration.ofDays(2)))
         openMeteo += coruna.locationId
 
         assertEquals(Result.success(), runWeather())
 
         val cached = storage.loadWeather(coruna.locationId)!!
-        assertTrue(cached.lastUpdated >= now)
+        assertTrue(cached.lastUpdated >= opened)
         assertEquals(listOf(wind.event), cached.alerts.map { it.event })
         assertEquals(false, cached.alertsPending)
         assertEquals(true, cached.alertsFailed)
@@ -217,13 +220,13 @@ class BackgroundWorkersTest {
     @Test
     fun `un fallo del aire no borra el que habia guardado`() = runBlocking {
         val air = JSONObject("""{"hourly":{"time":["2099-01-01T00:00"],"european_aqi":[20]}}""")
-        storage.saveWeather(coruna.locationId, forecast(), null, null, now.minusDays(2), air)
+        storage.saveWeather(coruna.locationId, forecast(), null, null, opened.minus(Duration.ofDays(2)), air)
         openMeteo += coruna.locationId
 
         assertEquals(Result.success(), runWeather())
 
         val cached = storage.loadWeather(coruna.locationId)!!
-        assertTrue(cached.lastUpdated >= now)
+        assertTrue(cached.lastUpdated >= opened)
         assertEquals(listOf(20), cached.airQuality.map { it.europeanAqi })
     }
 
