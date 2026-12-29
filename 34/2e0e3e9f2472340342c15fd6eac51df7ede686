@@ -1,0 +1,14 @@
+app/src/main/java/com/nubo/nubo/ui/components/DailyView.kt
+  h_57609fca51eeec 465,594-611
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "342e0e3e9f2472340342c15fd6eac51df7ede686",
+  "prompts": {},
+  "humans": {
+    "h_57609fca51eeec": {
+      "author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
