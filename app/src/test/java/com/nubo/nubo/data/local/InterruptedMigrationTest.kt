@@ -52,10 +52,10 @@ class InterruptedMigrationTest {
     private val migration = FlutterPreferencesMigration(context)
 
     /** Un disco que falla al escribir mientras [broken] sea cierto. */
-    private inner class FlakyStore : DataStore<Preferences> {
+    private inner class FlakyStore(name: String = "test") : DataStore<Preferences> {
         var broken = true
         private val real =
-            PreferenceDataStoreFactory.create { folder.root.resolve("test.preferences_pb") }
+            PreferenceDataStoreFactory.create { folder.root.resolve("$name.preferences_pb") }
 
         override val data get() = real.data
 
@@ -143,7 +143,7 @@ class InterruptedMigrationTest {
             landscapeRepository = object : LandscapeRepository {
                 override suspend fun detect(location: SavedLocation) = landscape
             },
-            storage = WeatherStorage(context, FlakyStore()),
+            storage = WeatherStorage(context, FlakyStore(), FlakyStore("weather")),
         )
         try {
             check(vm)

@@ -40,7 +40,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
@@ -179,20 +178,18 @@ class WeatherViewModel(
      */
     private suspend fun followDisk(loaded: Map<String, String>) {
         var seen = loaded
-        storage.weatherEntries
-            .catch { if (it is IOException) Log.w(TAG, "No se puede leer el disco: ${it.message}") else throw it }
-            .collect { entries ->
-                val changed = entries.filter { (id, json) ->
-                    // Lo repuesto al deshacer no es nuevo: la pantalla ya tiene eso o más.
-                    seen[id] != json && restored.remove(id) != json
-                }.keys
-                seen = entries
-                changed.forEach { id ->
-                    // La descarga en marcha es más nueva y lo sobrescribirá; si
-                    // falla, se recoge entonces.
-                    if (loads[id]?.isActive == true) writtenMeanwhile += id else adoptFromDisk(id)
-                }
+        storage.weatherEntries.collect { entries ->
+            val changed = entries.filter { (id, json) ->
+                // Lo repuesto al deshacer no es nuevo: la pantalla ya tiene eso o más.
+                seen[id] != json && restored.remove(id) != json
+            }.keys
+            seen = entries
+            changed.forEach { id ->
+                // La descarga en marcha es más nueva y lo sobrescribirá; si
+                // falla, se recoge entonces.
+                if (loads[id]?.isActive == true) writtenMeanwhile += id else adoptFromDisk(id)
             }
+        }
     }
 
     /** Pasa a la pantalla lo guardado de una ciudad, sin retroceder a una previsión anterior. */

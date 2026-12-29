@@ -4,7 +4,9 @@ import android.content.Context
 import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -25,6 +27,7 @@ import com.nubo.nubo.domain.model.TemperatureUnit
 import com.nubo.nubo.domain.model.Units
 import com.nubo.nubo.domain.model.WeatherAlert
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -48,7 +51,27 @@ data class CachedWeather(
     val alertsFailed: Boolean = false,
 )
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "nubo")
+/**
+ * Un fichero dañado se cambia por uno vacío: sin esto, la app se cerraría en cada
+ * arranque hasta borrar sus datos.
+ */
+internal fun emptyIfCorrupt(name: String) = ReplaceFileCorruptionHandler { e ->
+    Log.w("WeatherStorage", "Fichero «$name» dañado, se empieza de cero: ${e.message}")
+    emptyPreferences()
+}
+
+/** Ciudades y ajustes. */
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "nubo",
+    corruptionHandler = emptyIfCorrupt("nubo"),
+)
+
+/** Previsiones, que se pueden volver a descargar. */
+private val Context.weatherStore: DataStore<Preferences> by preferencesDataStore(
+    name = "nubo_weather",
+    corruptionHandler = emptyIfCorrupt("nubo_weather"),
+    produceMigrations = { context -> listOf(WeatherCacheMigration(context.dataStore)) },
+)
 
 /**
  * Persistencia de localizaciones y predicciones.
@@ -57,10 +80,14 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
  * parseados. Así la caché no se invalida cuando cambia la forma de los modelos
  * —como pasó al recalcular el icono diario— y evita mantener dos formatos de
  * serialización en paralelo.
+ *
+ * Las previsiones van en su propio fichero: uno dañado no se lleva las ciudades,
+ * y cambiar un ajuste no las reescribe todas.
  */
 class WeatherStorage(
     private val context: Context,
     private val store: DataStore<Preferences> = context.dataStore,
+    private val weather: DataStore<Preferences> = context.weatherStore,
 ) {
 
     // ── Localizaciones guardadas ─────────────────────────────────────────────
@@ -132,20 +159,27 @@ class WeatherStorage(
 
     // ── Predicción por municipio ─────────────────────────────────────────────
 
+    /** Si no se puede leer se sigue sin caché: las previsiones se vuelven a descargar. */
+    private val weatherData: Flow<Preferences> = weather.data.catch { e ->
+        if (e !is IOException) throw e
+        Log.w(TAG, "No se pueden leer las previsiones: ${e.message}")
+        emit(emptyPreferences())
+    }
+
     /**
      * Lo guardado de cada ciudad, sin leer, cada vez que cambia algo.
      *
      * Sirve para saber **qué** ciudad ha cambiado; interpretarla es cosa de
      * [loadWeather], que cuesta más.
      */
-    val weatherEntries: Flow<Map<String, String>> = store.data.map { prefs ->
+    val weatherEntries: Flow<Map<String, String>> = weatherData.map { prefs ->
         prefs.asMap().entries
             .filter { (key, _) -> key.name.startsWith(WEATHER_PREFIX) }
             .associate { (key, value) -> key.name.removePrefix(WEATHER_PREFIX) to value.toString() }
     }.distinctUntilChanged()
 
     suspend fun loadWeather(locationId: String): CachedWeather? {
-        val json = store.data.first()[weatherKey(locationId)] ?: return null
+        val json = weatherData.first()[weatherKey(locationId)] ?: return null
 
         return try {
             val decoded = JSONObject(json)
@@ -203,9 +237,11 @@ class WeatherStorage(
             put("alertsFailed", alertsFailed)
         }
 
-        store.edit { prefs ->
+        weather.edit { prefs ->
             // Borrada mientras se descargaba: nadie volvería a limpiar esa entrada.
-            if (!prefs.isSaved(locationId)) return@edit
+            // Se mira aquí dentro porque al borrar primero cambia la lista: si aún
+            // está en ella, el borrado de la previsión llega después de esto.
+            if (!store.data.first().isSaved(locationId)) return@edit
             val previous = prefs.weatherJson(locationId)
             val keptAlerts = alerts?.toJsonArray() ?: previous?.optJSONArray("alerts")
             val keptAir = airQualityJson ?: previous?.optJSONObject("airQuality")
@@ -222,7 +258,7 @@ class WeatherStorage(
      * hubiera y queda anotado el fallo. Sin previsión guardada no hace nada: no hay caché que completar.
      */
     suspend fun saveAlerts(locationId: String, alerts: List<WeatherAlert>?) {
-        store.edit { prefs ->
+        weather.edit { prefs ->
             val json = prefs.weatherJson(locationId) ?: return@edit
             alerts?.let { json.put("alerts", it.toJsonArray()) }
             json.put("alertsPending", false)
@@ -234,13 +270,13 @@ class WeatherStorage(
     /** Borra lo guardado de una ciudad y lo devuelve, por si hay que deshacerlo. */
     suspend fun removeWeather(locationId: String): String? {
         var removed: String? = null
-        store.edit { prefs -> removed = prefs.remove(weatherKey(locationId)) }
+        weather.edit { prefs -> removed = prefs.remove(weatherKey(locationId)) }
         return removed
     }
 
     /** Deshace [removeWeather]. Si entretanto se ha guardado algo, es más nuevo y se queda. */
     suspend fun restoreWeather(locationId: String, removed: String) {
-        store.edit { prefs ->
+        weather.edit { prefs ->
             val key = weatherKey(locationId)
             if (key !in prefs) prefs[key] = removed
         }
@@ -361,7 +397,6 @@ class WeatherStorage(
 
     private companion object {
         private const val TAG = "WeatherStorage"
-        private const val WEATHER_PREFIX = "weather_data_"
 
         val UI_SCALE_KEY = intPreferencesKey("ui_scale")
         val ILLUSTRATED_BACKGROUND_KEY = booleanPreferencesKey("illustrated_background")
