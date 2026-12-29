@@ -1,0 +1,19 @@
+app/build.gradle.kts
+  s_a872b59188892f::t_2093fd7c5a2c43 35-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b316fac937e3b6bf756a426f1608e2d55aabe188",
+  "prompts": {},
+  "sessions": {
+    "s_a872b59188892f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dc073a85-8c07-453d-b4d8-59b15889f5de",
+        "model": "unknown"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
