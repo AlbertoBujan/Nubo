@@ -24,7 +24,10 @@ import com.nubo.nubo.domain.model.SpeedUnit
 import com.nubo.nubo.domain.model.TemperatureUnit
 import com.nubo.nubo.domain.model.Units
 import com.nubo.nubo.domain.model.WeatherAlert
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
@@ -126,6 +129,18 @@ class WeatherStorage(
     }
 
     // ── Predicción por municipio ─────────────────────────────────────────────
+
+    /**
+     * Lo guardado de cada ciudad, sin leer, cada vez que cambia algo.
+     *
+     * Sirve para saber **qué** ciudad ha cambiado; interpretarla es cosa de
+     * [loadWeather], que cuesta más.
+     */
+    val weatherEntries: Flow<Map<String, String>> = store.data.map { prefs ->
+        prefs.asMap().entries
+            .filter { (key, _) -> key.name.startsWith(WEATHER_PREFIX) }
+            .associate { (key, value) -> key.name.removePrefix(WEATHER_PREFIX) to value.toString() }
+    }.distinctUntilChanged()
 
     suspend fun loadWeather(locationId: String): CachedWeather? {
         val json = store.data.first()[weatherKey(locationId)] ?: return null
@@ -331,6 +346,7 @@ class WeatherStorage(
 
     private companion object {
         private const val TAG = "WeatherStorage"
+        private const val WEATHER_PREFIX = "weather_data_"
 
         val UI_SCALE_KEY = intPreferencesKey("ui_scale")
         val ILLUSTRATED_BACKGROUND_KEY = booleanPreferencesKey("illustrated_background")
@@ -355,7 +371,7 @@ class WeatherStorage(
         val BACKGROUND_INTERVAL_NAME_KEY = stringPreferencesKey("bg_update_interval_name")
 
         fun weatherKey(locationId: String) =
-            stringPreferencesKey("weather_data_$locationId")
+            stringPreferencesKey(WEATHER_PREFIX + locationId)
 
         fun landscapeKey(locationId: String) = stringPreferencesKey("landscape_$locationId")
 

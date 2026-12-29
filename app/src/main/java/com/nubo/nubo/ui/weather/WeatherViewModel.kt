@@ -33,14 +33,18 @@ import com.nubo.nubo.domain.weather.SunPhase
 import com.nubo.nubo.domain.weather.sunPhaseAt
 import com.nubo.nubo.ui.scene.SkyPass
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
@@ -76,6 +80,9 @@ class WeatherViewModel(
     /** Descarga en curso de cada ciudad, para no lanzar dos a la vez. */
     private val loads = mutableMapOf<String, Job>()
 
+    /** Ciudades que otro ha escrito en disco mientras se descargaban aquí. */
+    private val writtenMeanwhile = mutableSetOf<String>()
+
     /** Pregunta en curso por los avisos de cada ciudad, aparte de la previsión. */
     private val alertLoads = mutableMapOf<String, Job>()
 
@@ -110,6 +117,7 @@ class WeatherViewModel(
 
     private suspend fun initialize() {
         val locations = completeLegacy(storage.loadLocations())
+        val entries = storage.weatherEntries.first()
         val cities = locations.associate { location ->
             val cached = storage.loadWeather(location.locationId)
             location.locationId to CityWeather(
@@ -156,6 +164,57 @@ class WeatherViewModel(
             detectLandscape(location)
         }
         refreshLiveAlerts()
+        viewModelScope.launch { followDisk(entries) }
+    }
+
+    /**
+     * Incorpora lo que escriben las tareas de fondo con la app en memoria.
+     *
+     * La pantalla no lee solo del disco: con él lleno tiene que seguir enseñando
+     * lo que se descarga. Por eso se suma lo ajeno en vez de sustituirlo todo.
+     */
+    private suspend fun followDisk(loaded: Map<String, String>) {
+        var seen = loaded
+        storage.weatherEntries
+            .catch { if (it is IOException) Log.w(TAG, "No se puede leer el disco: ${it.message}") else throw it }
+            .collect { entries ->
+                val changed = entries.filter { (id, json) -> seen[id] != json }.keys
+                seen = entries
+                changed.forEach { id ->
+                    // La descarga en marcha es más nueva y lo sobrescribirá; si
+                    // falla, se recoge entonces.
+                    if (loads[id]?.isActive == true) writtenMeanwhile += id else adoptFromDisk(id)
+                }
+            }
+    }
+
+    /** Pasa a la pantalla lo guardado de una ciudad, sin retroceder a una previsión anterior. */
+    private suspend fun adoptFromDisk(locationId: String) {
+        val saved = withContext(Dispatchers.Default) { storage.loadWeather(locationId) } ?: return
+        if (locationOf(locationId) == null) return
+
+        updateCity(locationId) { city ->
+            // Una fecha futura es que se ha atrasado el reloj, como en `isOlderThan`.
+            val newer = city.lastUpdated?.let { saved.lastUpdated > it || it > now() } ?: true
+            val forecast = if (!newer) {
+                city
+            } else {
+                city.copy(
+                    daily = saved.daily,
+                    hourly = saved.hourly,
+                    airQuality = saved.airQuality.ifEmpty { city.airQuality },
+                    lastUpdated = saved.lastUpdated,
+                )
+            }
+            when {
+                // A medio guardar: la respuesta de los avisos llegará en otra
+                // escritura, o nunca si el sistema corta la tarea.
+                saved.alertsPending -> forecast.copy(alertsPending = city.alertsPending || newer)
+                // Sin respuesta, los del disco son solo los que hubiera allí.
+                saved.alertsFailed -> forecast.copy(alertsPending = false, alertsFailed = true)
+                else -> forecast.copy(alerts = saved.alerts, alertsPending = false, alertsFailed = false)
+            }
+        }
     }
 
     /**
@@ -228,6 +287,7 @@ class WeatherViewModel(
     private fun load(locationId: String): Job {
         loads[locationId]?.takeIf { it.isActive }?.let { return it }
 
+        writtenMeanwhile -= locationId
         return viewModelScope.launch {
             updateCity(locationId) { it.copy(isLoading = true, error = null) }
 
@@ -250,6 +310,9 @@ class WeatherViewModel(
                     it.copy(isLoading = false, error = CityError(ErrorReason.NETWORK))
                 }
             }
+            val failed = _uiState.value.cities[locationId]?.error != null
+            // En bucle: mientras se lee una escritura puede llegar otra.
+            while (writtenMeanwhile.remove(locationId) && failed) adoptFromDisk(locationId)
         }.also { loads[locationId] = it }
     }
 

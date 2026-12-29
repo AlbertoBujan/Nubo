@@ -214,6 +214,143 @@ class StaleRefreshTest {
         assertFalse(vm.city(paris).alertsFailed)
     }
 
+    // ── Lo que escriben las tareas de fondo ─────────────────────────────────
+
+    @Test
+    fun `lo que baja la tarea de fondo llega a la pantalla abierta`() {
+        save(coruna to clock)
+        val vm = open()
+        assertEquals(OLD, vm.city(coruna).hourly.first().temperature)
+
+        val updatedAt = clock.plusHours(6)
+        onDisk {
+            storage.saveWeather(coruna.locationId, forecastJson(NEW), null, null, updatedAt, alertsPending = true)
+            storage.saveAlerts(coruna.locationId, listOf(storm))
+        }
+        waitUntil { vm.city(coruna).alerts == listOf(storm) }
+        assertEquals(NEW, vm.city(coruna).hourly.first().temperature)
+        assertEquals(updatedAt, vm.city(coruna).lastUpdated)
+
+        // Y ya no hace falta volver a bajarla.
+        clock = updatedAt
+        vm.onAppVisible()
+        idle()
+        assertEquals(emptyList<String>(), network.requests)
+    }
+
+    @Test
+    fun `el aviso que se notifica esta en la pantalla al tocar la notificacion`() {
+        save(coruna to clock)
+        val vm = open()
+
+        // Lo mismo que hace AlertsWorker antes de notificar.
+        onDisk { storage.saveAlerts(coruna.locationId, listOf(storm)) }
+        waitUntil { vm.city(coruna).activeAlerts == listOf(storm) }
+        assertEquals(OLD, vm.city(coruna).hourly.first().temperature)
+    }
+
+    @Test
+    fun `una prevision mas vieja en disco no sustituye a la de pantalla`() {
+        save(coruna to clock)
+        val vm = open()
+
+        onDisk {
+            storage.saveWeather(coruna.locationId, forecastJson(NEW), listOf(storm), null, clock.minusHours(1))
+        }
+        waitUntil { vm.city(coruna).alerts == listOf(storm) }
+        assertEquals(OLD, vm.city(coruna).hourly.first().temperature)
+        assertEquals(clock, vm.city(coruna).lastUpdated)
+    }
+
+    @Test
+    fun `lo escrito durante una descarga que falla se recoge al terminar`() {
+        save(coruna to clock.minusDays(2))
+        val vm = open()
+
+        onDisk { storage.saveWeather(coruna.locationId, forecastJson(NEW), listOf(storm), null, clock) }
+        repeat(20) { idle(); Thread.sleep(10) }
+        assertEquals(OLD, vm.city(coruna).hourly.first().temperature)
+
+        network.fail()
+        waitUntil { vm.city(coruna).hourly.first().temperature == NEW }
+        assertEquals(listOf(storm), vm.city(coruna).alerts)
+        assertFalse(vm.city(coruna).alertsFailed)
+    }
+
+    @Test
+    fun `si la tarea de fondo se corta antes de los avisos, la prevision llega y se pregunta por ellos`() {
+        save(coruna to clock)
+        val vm = open()
+        onDisk { storage.saveAlerts(coruna.locationId, listOf(storm)) }
+        waitUntil { vm.city(coruna).alerts == listOf(storm) }
+
+        clock = clock.plusHours(6)
+        onDisk {
+            storage.saveWeather(coruna.locationId, forecastJson(NEW), null, null, clock, alertsPending = true)
+        }
+        waitUntil { vm.city(coruna).hourly.first().temperature == NEW }
+        assertEquals(listOf(storm), vm.city(coruna).alerts)
+
+        vm.onAppVisible()
+        idle()
+        assertEquals(listOf(coruna.locationId), network.requests)
+    }
+
+    @Test
+    fun `un fallo de AEMET en segundo plano no quita el aviso que se ve`() {
+        save(coruna to clock)
+        val vm = open()
+        onDisk { storage.saveAlerts(coruna.locationId, listOf(storm)) }
+        waitUntil { vm.city(coruna).alerts == listOf(storm) }
+
+        // El disco va por detrás, como si no se hubiera podido guardar el aviso.
+        onDisk {
+            storage.saveWeather(
+                coruna.locationId, forecastJson(NEW), emptyList(), null, clock.plusHours(1), alertsFailed = true,
+            )
+        }
+        waitUntil { vm.city(coruna).alertsFailed }
+        assertEquals(NEW, vm.city(coruna).hourly.first().temperature)
+        assertEquals(listOf(storm), vm.city(coruna).alerts)
+    }
+
+    @Test
+    fun `con el reloj atrasado tambien llega lo que baja la tarea de fondo`() {
+        save(coruna to clock)
+        val vm = open()
+
+        clock = clock.minusHours(1)
+        val updatedAt = clock.minusMinutes(1)
+        onDisk { storage.saveWeather(coruna.locationId, forecastJson(NEW), emptyList(), null, updatedAt) }
+        waitUntil { vm.city(coruna).lastUpdated == updatedAt }
+        assertEquals(NEW, vm.city(coruna).hourly.first().temperature)
+    }
+
+    @Test
+    fun `una ciudad borrada no vuelve por lo que escriba la tarea de fondo`() {
+        save(coruna to clock, tokyo to clock)
+        val vm = open()
+        vm.removeLocation(0)
+        waitForDisk { storage.loadWeather(coruna.locationId) == null }
+
+        onDisk {
+            storage.saveWeather(coruna.locationId, forecastJson(NEW), listOf(storm), null, clock)
+            storage.saveAlerts(tokyo.locationId, listOf(storm))
+        }
+        waitUntil { vm.city(tokyo).alerts == listOf(storm) }
+        repeat(20) { idle(); Thread.sleep(10) }
+        assertEquals(setOf(tokyo.locationId), vm.uiState.value.cities.keys)
+    }
+
+    private val storm = WeatherAlert("rojo", "", "", "", "", "", null, null, "", AlertType.WIND)
+
+    /** Escribe desde otro hilo, como las tareas de fondo. */
+    private fun onDisk(write: suspend () -> Unit) {
+        val job = CoroutineScope(Dispatchers.IO).async { write() }
+        waitUntil { job.isCompleted }
+        runBlocking { job.await() }
+    }
+
     @Test
     fun `una descarga fechada en el futuro cuenta como vieja`() {
         save(coruna to clock.plusHours(3))
