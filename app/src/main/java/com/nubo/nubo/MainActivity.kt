@@ -1,5 +1,20 @@
 package com.nubo.nubo
 
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.collectLatest
+import com.nubo.nubo.ui.weather.text
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Box
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -152,6 +167,18 @@ private fun NuboApp(
         }
     }
 
+    val snackbar = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+    LaunchedEffect(lifecycleOwner, resources) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            // El último mensaje sustituye al que hubiera, en vez de hacer cola.
+            viewModel.message.filterNotNull().collectLatest {
+                snackbar.showSnackbar(it.text(resources))
+                viewModel.onMessageShown(it)
+            }
+        }
+    }
+
     // Las tareas periódicas se reprograman con la preferencia guardada: WorkManager
     // pierde su registro tras reinstalar la app.
     LaunchedEffect(state.backgroundInterval, state.alertNotifications, state.isInitialized) {
@@ -175,7 +202,7 @@ private fun NuboApp(
 
     fun locateThenAdd() {
         requestLocationPermission { granted ->
-            if (granted) viewModel.addCurrentLocation()
+            if (granted) viewModel.addCurrentLocation() else viewModel.onLocationDenied()
         }
     }
 
@@ -254,21 +281,29 @@ private fun NuboApp(
             )
         },
     ) {
-        WeatherScreen(
-            state = state,
-            onRefreshAll = viewModel::refreshAll,
-            onRetry = viewModel::refreshWeather,
-            onPageSettled = viewModel::onPageSettled,
-            onOpenMenu = { scope.launch { drawerState.open() } },
-            onRemoveLocation = viewModel::removeLocation,
-            onAddLocation = { showSearch = true },
-        )
+        Box(Modifier.fillMaxSize()) {
+            WeatherScreen(
+                state = state,
+                onRefreshAll = viewModel::refreshAll,
+                onRetry = viewModel::refreshWeather,
+                onPageSettled = viewModel::onPageSettled,
+                onOpenMenu = { scope.launch { drawerState.open() } },
+                onRemoveLocation = viewModel::removeLocation,
+                onAddLocation = { showSearch = true },
+            )
+            SnackbarHost(
+                snackbar,
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.systemBars)
+                    .padding(12.dp),
+            )
+        }
     }
 
     if (showSearch) {
         SearchLocationSheet(
-            results = state.searchResults,
-            isSearching = state.isSearching,
+            search = state.search,
             isLocating = state.isLocating,
             nearby = state.searchNearby,
             onQueryChange = viewModel::search,

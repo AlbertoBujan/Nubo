@@ -21,5 +21,8 @@ enum class ErrorReason {
     LOCATION_PERMISSION,
     LOCATION_TIMEOUT,
     LOCATION_UNKNOWN,
+
+    /** Se sabe dónde está el móvil, pero no cómo se llama el sitio. */
+    PLACE_UNKNOWN,
     UNKNOWN,
 }

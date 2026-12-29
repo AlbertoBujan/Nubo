@@ -5,7 +5,9 @@ import com.nubo.nubo.domain.landscape.PlaceFacts
 import com.nubo.nubo.domain.model.ErrorReason
 import com.nubo.nubo.domain.model.SavedLocation
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
+import java.io.IOException
 
 /**
  * Búsqueda de localizaciones contra la geocodificación de Open-Meteo.
@@ -20,7 +22,11 @@ import org.json.JSONObject
  */
 class GeocodingApi(private val http: HttpClient = HttpClient()) {
 
-    /** Localizaciones cuyo nombre empieza por [query]. Nunca lanza. */
+    /**
+     * Localizaciones cuyo nombre empieza por [query].
+     *
+     * Lanza si no se ha podido preguntar, que no es lo mismo que no encontrar nada.
+     */
     suspend fun search(query: String, limit: Int = MAX_RESULTS): List<SavedLocation> {
         val trimmed = query.trim()
         if (trimmed.length < MIN_QUERY) return emptyList()
@@ -35,14 +41,18 @@ class GeocodingApi(private val http: HttpClient = HttpClient()) {
             append("&language=").append(apiLanguage()).append("&format=json")
         }
 
-        val response = runCatching { http.get(url, timeoutSeconds = TIMEOUT_SECONDS) }
-            .getOrNull() ?: return emptyList()
-        if (!response.isSuccess) return emptyList()
+        val response = try {
+            http.get(url, timeoutSeconds = TIMEOUT_SECONDS)
+        } catch (e: IOException) {
+            throw OpenMeteoException(ErrorReason.NETWORK, cause = e)
+        }
+        if (!response.isSuccess) throw OpenMeteoException(ErrorReason.SERVER, response.code)
 
-        return runCatching {
-            val results = JSONObject(response.decodeText()).optJSONArray("results")
-            parseResults(results)
-        }.getOrDefault(emptyList())
+        return try {
+            parseResults(JSONObject(response.decodeText()).optJSONArray("results"))
+        } catch (e: JSONException) {
+            throw OpenMeteoException(ErrorReason.UNREADABLE, cause = e)
+        }
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.nubo.nubo.data.repository
 
+import com.nubo.nubo.data.orNull
 import com.nubo.nubo.data.remote.GeocodingApi
 import com.nubo.nubo.data.remote.MarineApi
 import com.nubo.nubo.domain.landscape.Landscape
@@ -25,8 +26,8 @@ class LandscapeRepositoryImpl(
         val lon = location.lon ?: return null
 
         return coroutineScope {
-            val place = async { runCatching { geocoding.placeFacts(location) }.getOrNull() }
-            val sea = async { runCatching { marine.fetch(lat, lon) }.getOrNull() }
+            val place = async { orNull { geocoding.placeFacts(location) } }
+            val sea = async { orNull { marine.fetch(lat, lon) } }
             val facts = place.await()
             val marineFacts = sea.await()
             if (facts == null || marineFacts == null) return@coroutineScope null

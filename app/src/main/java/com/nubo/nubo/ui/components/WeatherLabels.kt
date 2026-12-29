@@ -1,7 +1,9 @@
 package com.nubo.nubo.ui.components
 
+import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.nubo.nubo.R
 import com.nubo.nubo.domain.astro.MoonPhase
@@ -122,16 +124,20 @@ val BackgroundInterval.labelRes: Int
  * saber qué pasó.
  */
 @Composable
-fun CityError.describe(): String = when (reason) {
-    ErrorReason.NETWORK -> stringResource(R.string.error_network)
-    ErrorReason.SERVER -> stringResource(R.string.error_server, statusCode ?: 0)
-    ErrorReason.UNREADABLE -> stringResource(R.string.error_unreadable)
-    ErrorReason.NO_COORDINATES -> stringResource(R.string.error_no_coordinates)
-    ErrorReason.LOCATION_DISABLED -> stringResource(R.string.error_location)
-    ErrorReason.LOCATION_PERMISSION -> stringResource(R.string.error_location_permission)
-    ErrorReason.LOCATION_TIMEOUT -> stringResource(R.string.error_location_timeout)
-    ErrorReason.LOCATION_UNKNOWN -> stringResource(R.string.error_location)
-    ErrorReason.UNKNOWN -> stringResource(R.string.error_unknown)
+fun CityError.describe(): String = describe(LocalResources.current)
+
+/** Lo mismo fuera de la composición, para los mensajes que salen y se van. */
+fun CityError.describe(resources: Resources): String = when (reason) {
+    ErrorReason.NETWORK -> resources.getString(R.string.error_network)
+    ErrorReason.SERVER -> resources.getString(R.string.error_server, statusCode ?: 0)
+    ErrorReason.UNREADABLE -> resources.getString(R.string.error_unreadable)
+    ErrorReason.NO_COORDINATES -> resources.getString(R.string.error_no_coordinates)
+    ErrorReason.LOCATION_DISABLED -> resources.getString(R.string.error_location_disabled)
+    ErrorReason.LOCATION_PERMISSION -> resources.getString(R.string.error_location_permission)
+    ErrorReason.LOCATION_TIMEOUT -> resources.getString(R.string.error_location_timeout)
+    ErrorReason.LOCATION_UNKNOWN -> resources.getString(R.string.error_location)
+    ErrorReason.PLACE_UNKNOWN -> resources.getString(R.string.error_place)
+    ErrorReason.UNKNOWN -> resources.getString(R.string.error_unknown)
 }
 
 @get:StringRes

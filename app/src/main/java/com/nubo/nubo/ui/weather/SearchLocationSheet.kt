@@ -28,7 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,14 +44,14 @@ import com.nubo.nubo.domain.model.SavedLocation
 import com.nubo.nubo.ui.components.Glyph
 import com.nubo.nubo.ui.components.LocalUnits
 import com.nubo.nubo.ui.components.NuboIcon
+import com.nubo.nubo.ui.components.describe
 import com.nubo.nubo.ui.theme.LocalNuboStyle
 
 /** Hoja inferior para buscar y añadir municipios. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchLocationSheet(
-    results: List<SearchResult>,
-    isSearching: Boolean,
+    search: SearchState,
     isLocating: Boolean,
     nearby: Boolean,
     onQueryChange: (String) -> Unit,
@@ -61,7 +61,14 @@ fun SearchLocationSheet(
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
+    val results = (search as? SearchState.Results)?.items.orEmpty()
+
+    // Si el sistema cerró la app, vuelve lo escrito pero no lo encontrado.
+    LaunchedEffect(Unit) {
+        if (query.isNotBlank() && search is SearchState.Idle) onQueryChange(query)
+    }
+
     val listState = rememberLazyListState()
 
     // Al reordenar por cercanía, `LazyColumn` deja anclado el elemento que
@@ -165,21 +172,21 @@ fun SearchLocationSheet(
                     .fillMaxWidth()
                     .height(if (query.isBlank()) 0.dp else RESULTS_HEIGHT),
             ) {
-                when {
-                    isSearching -> Box(
+                when (search) {
+                    SearchState.Idle -> Unit
+
+                    SearchState.Loading -> Box(
                         Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center,
                     ) {
                         CircularProgressIndicator(color = Color.White.copy(alpha = 0.8f))
                     }
 
-                    results.isEmpty() -> Text(
-                        stringResource(R.string.no_results_for, query),
-                        color = Color.White.copy(alpha = 0.6f),
-                        modifier = Modifier.padding(vertical = 24.dp),
-                    )
+                    is SearchState.Error -> SearchNote(search.error.describe())
 
-                    else -> LazyColumn(
+                    is SearchState.Results -> if (results.isEmpty()) {
+                        SearchNote(stringResource(R.string.no_results_for, query))
+                    } else LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -242,6 +249,15 @@ fun SearchLocationSheet(
             }
         }
     }
+}
+
+@Composable
+private fun SearchNote(text: String) {
+    Text(
+        text,
+        color = Color.White.copy(alpha = 0.6f),
+        modifier = Modifier.padding(vertical = 24.dp),
+    )
 }
 
 /**

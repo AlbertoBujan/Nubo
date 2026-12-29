@@ -2,6 +2,7 @@ package com.nubo.nubo.data.remote
 
 import com.nubo.nubo.domain.model.ErrorReason
 import org.json.JSONObject
+import java.io.IOException
 
 /**
  * Error al hablar con Open-Meteo.
@@ -38,7 +39,7 @@ class OpenMeteoApi(private val http: HttpClient = HttpClient()) {
 
         val response = try {
             http.get(url, timeoutSeconds = TIMEOUT_SECONDS)
-        } catch (e: Exception) {
+        } catch (e: IOException) {
             throw OpenMeteoException(ErrorReason.NETWORK, cause = e)
         }
 

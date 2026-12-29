@@ -1,7 +1,11 @@
 package com.nubo.nubo.data.remote
 
+import com.nubo.nubo.data.location.LocationException
+import com.nubo.nubo.data.orNull
+import com.nubo.nubo.domain.model.ErrorReason
 import com.nubo.nubo.domain.model.SavedLocation
 import org.json.JSONObject
+import java.io.IOException
 
 /**
  * Nombre del sitio a partir de unas coordenadas, para el botón de ubicación
@@ -18,17 +22,22 @@ import org.json.JSONObject
  */
 class ReverseGeocodingApi(private val http: HttpClient = HttpClient()) {
 
-    /** Sitio habitado más cercano a unas coordenadas, o `null`. */
+    /**
+     * Sitio habitado más cercano a unas coordenadas, o `null` si no se sabe
+     * cuál es. Sin conexión lanza [LocationException].
+     */
     suspend fun findPlace(lat: Double, lon: Double): SavedLocation? {
         val url = "$BASE_URL/data/reverse-geocode-client" +
             "?latitude=$lat&longitude=$lon&localityLanguage=${apiLanguage()}"
 
-        val response = runCatching { http.get(url, timeoutSeconds = TIMEOUT_SECONDS) }
-            .getOrNull() ?: return null
+        val response = try {
+            http.get(url, timeoutSeconds = TIMEOUT_SECONDS)
+        } catch (_: IOException) {
+            throw LocationException(ErrorReason.NETWORK)
+        }
         if (!response.isSuccess) return null
 
-        return runCatching { parsePlace(JSONObject(response.decodeText()), lat, lon) }
-            .getOrNull()
+        return orNull { parsePlace(JSONObject(response.decodeText()), lat, lon) }
     }
 
     internal companion object {

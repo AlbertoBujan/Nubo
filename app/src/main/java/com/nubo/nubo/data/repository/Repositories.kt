@@ -1,6 +1,7 @@
 package com.nubo.nubo.data.repository
 
 import com.nubo.nubo.data.location.LocationService
+import com.nubo.nubo.data.orNull
 import com.nubo.nubo.data.remote.AlertService
 import com.nubo.nubo.data.remote.AemetZoneService
 import com.nubo.nubo.data.remote.Coordinates
@@ -45,10 +46,10 @@ class WeatherRepositoryException(val reason: ErrorReason) : Exception(reason.nam
 // ── Localización ────────────────────────────────────────────────────────────
 
 interface LocationRepository {
-    /** Localizaciones cuyo nombre casa con [query], en todo el mundo. */
+    /** Localizaciones cuyo nombre casa con [query], en todo el mundo. Lanza si no se ha podido buscar. */
     suspend fun searchByName(query: String): List<SavedLocation>
 
-    /** Sitio habitado más cercano a unas coordenadas. */
+    /** Sitio habitado más cercano a unas coordenadas, o `null` si no se sabe cuál es. */
     suspend fun findNearest(lat: Double, lon: Double): SavedLocation?
 
     suspend fun getCurrentPosition(): Coordinates
@@ -157,7 +158,7 @@ class WeatherRepositoryImpl(
             val forecastJob = async { withTimeoutOrNull(limitMillis) { api.fetchForecast(lat, lon) } }
             val airJob = async {
                 withTimeoutOrNull(limitMillis) {
-                    runCatching { airQualityApi.fetchAirQuality(lat, lon) }.getOrNull()
+                    orNull { airQualityApi.fetchAirQuality(lat, lon) }
                 }
             }
 

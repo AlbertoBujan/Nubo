@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nubo.nubo.data.local.WeatherStorage
 import com.nubo.nubo.data.location.LocationException
+import com.nubo.nubo.data.orNull
 import com.nubo.nubo.data.remote.OpenMeteoException
 import com.nubo.nubo.data.repository.AlertRepository
 import com.nubo.nubo.data.repository.AlertsResult
@@ -37,6 +38,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -73,6 +75,11 @@ class WeatherViewModel(
 
     private val _uiState = MutableStateFlow(WeatherUiState())
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
+
+    private val _message = MutableStateFlow<UserMessage?>(null)
+
+    /** El último fallo puntual que falta por contar; ver [onMessageShown]. */
+    val message: StateFlow<UserMessage?> = _message.asStateFlow()
 
     /** Día para el que están calculados los datos solares de cada municipio. */
     private val astroDay = mutableMapOf<String, LocalDate>()
@@ -235,7 +242,7 @@ class WeatherViewModel(
             if (!location.isLegacyIne || location.hasCoordinates) {
                 location
             } else {
-                runCatching { locationRepository.resolveLegacy(location) }.getOrNull() ?: location
+                orNull { locationRepository.resolveLegacy(location) } ?: location
             }
         }
 
@@ -480,10 +487,24 @@ class WeatherViewModel(
             _uiState.update { it.copy(isRefreshing = true) }
             try {
                 _uiState.value.locations.map { load(it.locationId) }.joinAll()
+                reportFailedRefresh()
             } finally {
                 _uiState.update { it.copy(isRefreshing = false) }
             }
         }
+    }
+
+    /**
+     * Cuenta que lo pedido a mano no se ha podido actualizar.
+     *
+     * Los refrescos automáticos callan: de esos ya avisa la antigüedad del dato.
+     */
+    private fun reportFailedRefresh() {
+        val state = _uiState.value
+        val failed = state.locations.mapNotNull { state.cities[it.locationId] }.filter { it.error != null }
+        val error = failed.firstOrNull()?.error ?: return
+        val names = if (failed.size == state.locations.size) emptyList() else failed.map { it.name }
+        _message.value = UserMessage.RefreshFailed(error, names)
     }
 
     // ── Paisaje ─────────────────────────────────────────────────────────────
@@ -789,7 +810,13 @@ class WeatherViewModel(
             try {
                 val position = locationRepository.getCurrentPosition()
                 val nearest = locationRepository.findNearest(position.lat, position.lon)
-                if (nearest != null) addLocation(nearest, switchTo = true)
+                if (nearest != null) {
+                    addLocation(nearest, switchTo = true)
+                } else {
+                    reportLocationError(ErrorReason.PLACE_UNKNOWN)
+                }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: LocationException) {
                 reportLocationError(e.reason)
             } catch (e: Exception) {
@@ -800,9 +827,17 @@ class WeatherViewModel(
         }
     }
 
+    /** No se ha concedido el permiso de ubicación. */
+    fun onLocationDenied() = reportLocationError(ErrorReason.LOCATION_PERMISSION)
+
+    // No es un fallo de la ciudad que se ve, así que no va en ella.
     private fun reportLocationError(reason: ErrorReason) {
-        val id = _uiState.value.currentMunicipioId
-        if (id.isNotEmpty()) updateCity(id) { it.copy(error = CityError(reason)) }
+        _message.value = UserMessage.LocationFailed(CityError(reason))
+    }
+
+    /** Ya se ha visto entero. Hasta entonces se conserva, por si se gira el móvil. */
+    fun onMessageShown(shown: UserMessage) {
+        _message.compareAndSet(shown, null)
     }
 
     // ── Búsqueda ────────────────────────────────────────────────────────────
@@ -811,19 +846,27 @@ class WeatherViewModel(
         searchJob?.cancel()
 
         if (query.isBlank()) {
-            candidates = emptyList()
-            _uiState.update { it.copy(searchResults = emptyList(), isSearching = false) }
+            clearSearch()
             return
         }
 
         searchJob = viewModelScope.launch {
-            _uiState.update { it.copy(isSearching = true) }
+            _uiState.update { it.copy(search = SearchState.Loading) }
             // Pequeño respiro para no buscar en cada pulsación.
             delay(SEARCH_DEBOUNCE_MILLIS)
-            candidates = runCatching { locationRepository.searchByName(query) }
-                .getOrDefault(emptyList())
-            _uiState.update {
-                it.copy(searchResults = rank(candidates, it.searchNearby), isSearching = false)
+            try {
+                val found = locationRepository.searchByName(query)
+                ensureActive()
+                candidates = found
+                _uiState.update { it.copy(search = SearchState.Results(rank(candidates, it.searchNearby))) }
+            } catch (e: CancellationException) {
+                // Ya hay otra búsqueda: esta no puede tocar lo suyo.
+                throw e
+            } catch (e: Exception) {
+                candidates = emptyList()
+                val error = (e as? OpenMeteoException)?.let { CityError(it.reason, it.statusCode) }
+                    ?: CityError(ErrorReason.UNKNOWN)
+                _uiState.update { it.copy(search = SearchState.Error(error)) }
             }
         }
     }
@@ -836,7 +879,17 @@ class WeatherViewModel(
      */
     fun setSearchNearby(enabled: Boolean) {
         if (enabled) viewModelScope.launch { resolveSearchOrigin() }
-        _uiState.update { it.copy(searchNearby = enabled, searchResults = rank(candidates, enabled)) }
+        _uiState.update { it.copy(searchNearby = enabled) }
+        rankAgain()
+    }
+
+    /** Reordena lo que se enseña, si se enseña algo. */
+    private fun rankAgain() = _uiState.update {
+        if (it.search is SearchState.Results) {
+            it.copy(search = SearchState.Results(rank(candidates, it.searchNearby)))
+        } else {
+            it
+        }
     }
 
     /**
@@ -847,7 +900,7 @@ class WeatherViewModel(
      * nunca se queda sin hacer nada, que es lo que pasaría atado solo al GPS.
      */
     private suspend fun resolveSearchOrigin() {
-        val gps = runCatching { locationRepository.getCurrentPosition() }.getOrNull()
+        val gps = orNull { locationRepository.getCurrentPosition() }
         if (gps != null) {
             searchOrigin = gps
         } else {
@@ -857,7 +910,7 @@ class WeatherViewModel(
             if (lat != null && lon != null) searchOrigin = Coordinates(lat, lon)
         }
         // La posición puede llegar después de haber marcado el check.
-        _uiState.update { it.copy(searchResults = rank(candidates, it.searchNearby)) }
+        rankAgain()
     }
 
     /**
@@ -886,7 +939,7 @@ class WeatherViewModel(
     fun clearSearch() {
         searchJob?.cancel()
         candidates = emptyList()
-        _uiState.update { it.copy(searchResults = emptyList(), isSearching = false) }
+        _uiState.update { it.copy(search = SearchState.Idle) }
     }
 
     // ── Actualización en segundo plano ──────────────────────────────────────

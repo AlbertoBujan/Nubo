@@ -368,6 +368,20 @@ data class SearchResult(
     val distanceKm: Double? = null,
 )
 
+/** Cómo va el buscador. */
+sealed interface SearchState {
+    /** No hay nada escrito. */
+    data object Idle : SearchState
+
+    data object Loading : SearchState
+
+    /** Lo encontrado; vacío es que no hay ningún sitio con ese nombre. */
+    data class Results(val items: List<SearchResult>) : SearchState
+
+    /** No se ha podido buscar. */
+    data class Error(val error: CityError) : SearchState
+}
+
 /** Estado completo de la pantalla principal. */
 data class WeatherUiState(
     val locations: List<SavedLocation> = emptyList(),
@@ -375,8 +389,7 @@ data class WeatherUiState(
     val currentIndex: Int = 0,
     val isRefreshing: Boolean = false,
     val isLocating: Boolean = false,
-    val searchResults: List<SearchResult> = emptyList(),
-    val isSearching: Boolean = false,
+    val search: SearchState = SearchState.Idle,
     /** Si los resultados se ordenan por cercanía en vez de por relevancia. */
     val searchNearby: Boolean = false,
     val backgroundInterval: BackgroundInterval = BackgroundInterval.OFF,

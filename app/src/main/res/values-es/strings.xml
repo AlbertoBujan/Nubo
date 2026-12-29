@@ -107,6 +107,10 @@
     <string name="error_location">No se pudo obtener tu ubicación.</string>
     <string name="error_location_timeout">No se pudo obtener tu ubicación a tiempo. Comprueba que la localización está activada e inténtalo al aire libre.</string>
     <string name="error_location_permission">Permiso de ubicación denegado.</string>
+    <string name="error_location_disabled">La ubicación del móvil está desactivada.</string>
+    <string name="error_place">Se ha encontrado tu ubicación, pero no el nombre del sitio.</string>
+    <string name="refresh_failed">No se ha podido actualizar. %1$s</string>
+    <string name="refresh_failed_some">No se ha podido actualizar %1$s. %2$s</string>
     <string name="error_unknown">Algo ha ido mal.</string>
 
     <!-- Calidad del aire -->
