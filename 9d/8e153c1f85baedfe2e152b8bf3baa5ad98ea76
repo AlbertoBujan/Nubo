@@ -1,0 +1,23 @@
+app/src/test/java/com/nubo/nubo/ui/weather/CityClockTest.kt
+  s_da0af7ac2205ea::t_01eb61d35dc569 114
+app/src/test/java/com/nubo/nubo/ui/weather/CloseViewModel.kt
+  s_da0af7ac2205ea::t_759de66c7745d9 1-28
+app/src/test/java/com/nubo/nubo/ui/weather/StaleRefreshTest.kt
+  s_da0af7ac2205ea::t_c6bf08f801b268 65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "9d8e153c1f85baedfe2e152b8bf3baa5ad98ea76",
+  "prompts": {},
+  "sessions": {
+    "s_da0af7ac2205ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "784e8c3d-86b2-450e-ac67-6ed083fc98c1",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
