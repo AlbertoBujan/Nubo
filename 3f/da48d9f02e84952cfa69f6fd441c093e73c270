@@ -1,0 +1,19 @@
+app/src/main/java/com/nubo/nubo/ui/scene/SceneSettlement.kt
+  s_d63acec9b2757d::t_7c30ff2bc899a6 37-40,43,48,52,56,59,323,327,409
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3fda48d9f02e84952cfa69f6fd441c093e73c270",
+  "prompts": {},
+  "sessions": {
+    "s_d63acec9b2757d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c892f651-c021-4d14-b7b5-8bf8ed1b0fc5",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
