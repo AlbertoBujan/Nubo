@@ -13,8 +13,12 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** Viento fuerte: ráfagas con rizo y hojas que cruzan hacia donde sopla. */
-internal fun ScenePen.drawWind(elapsed: Float) {
+/**
+ * Viento fuerte: ráfagas con rizo y hojas que cruzan hacia donde sopla.
+ *
+ * Unas pasan por delante de las casas y otras, más finas, por detrás ([front] falso).
+ */
+internal fun ScenePen.drawWind(elapsed: Float, front: Boolean) {
     if (!spec.windy) return
     val random = Random(3)
     val color = lerp(light.sky.last(), CREAM, 0.6f)
@@ -26,6 +30,7 @@ internal fun ScenePen.drawWind(elapsed: Float) {
         val x = (if (windward > 0) along else 1f - along) * width
         val y = fromTop(0f, 84f + index * 25f + random.nextFloat() * 8f).y
         val length = (46f + random.nextFloat() * 34f) * dp * windward
+        if ((index % 2 == 0) != front) return@repeat
         val curl = 7f * dp
         val gust = Path().apply {
             moveTo(x - length, y)
@@ -34,15 +39,15 @@ internal fun ScenePen.drawWind(elapsed: Float) {
             cubicTo(x + curl * 1.7f * windward, y + 1 * dp, x + curl * 1.5f * windward, y - curl * 1.7f, x + curl * 0.2f * windward, y - curl * 1.3f)
         }
         // Se desvanece al entrar y al salir.
-        val alpha = 0.42f * sin(travel * TWO_PI / 2)
+        val alpha = (if (front) 0.42f else 0.3f) * sin(travel * TWO_PI / 2)
         scope.drawPath(
             gust, color.copy(alpha = alpha),
-            style = Stroke(2.1f * dp, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            style = Stroke((if (front) 1.9f else 1.3f) * dp, cap = StrokeCap.Round, join = StrokeJoin.Round),
         )
     }
 
     if (spec.weather.isSnow) return
-    repeat(9) { index ->
+    repeat(14) { index ->
         val passes = 80 + random.nextInt(60)
         val travel = (random.nextFloat() + elapsed / SCENE_CYCLE_SECONDS * passes).mod(1f)
         val along = travel * 1.2f - 0.1f
@@ -51,11 +56,13 @@ internal fun ScenePen.drawWind(elapsed: Float) {
             (if (windward > 0) along else 1f - along) * width,
             fromTop(0f, 110f + random.nextFloat() * 120f).y + sin(travel * 9f + phase) * 13 * dp,
         )
+        if ((index % 2 == 0) != front) return@repeat
         rotate(scope, travel * 1100f * windward + phase * 57f, center) {
-            val size = Size(8.5f * dp, 4.6f * dp)
+            // Pequeñas: al lado de una casa, más grandes parecerían sábanas.
+            val size = Size(5.2f * dp, 2.9f * dp) * (if (front) 1f else 0.7f)
             val topLeft = center - Offset(size.width / 2, size.height / 2)
             scope.drawOval(light.tint(LEAVES[index % LEAVES.size]), topLeft, size)
-            scope.drawOval(light.ink, topLeft, size, style = Stroke(1f * dp))
+            scope.drawOval(light.ink, topLeft, size, style = Stroke(0.7f * dp))
         }
     }
 }

@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
@@ -125,68 +126,71 @@ private fun SceneLayers(
     val topInset = WindowInsets.systemBars.getTop(LocalDensity.current).toFloat()
     val text = HeaderText.of(LocalDensity.current)
 
-    // Cada parte en su capa: el terreno y las casas son lo caro y no se repintan
-    // con el reloj, ni al desplazar la página.
-    val full = Modifier.fillMaxSize()
-    Box(full) {
-        Canvas(full) { ScenePen(this, light, size.width, size.height, topInset, text, slant, sky).drawSkyGradient() }
+    val pen: DrawScope.() -> ScenePen = {
+        ScenePen(this, light, size.width, size.height, topInset, text, slant, sky)
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        SceneLayer(pen) { drawSkyGradient() }
 
         // El paisaje sube con la página hasta esconderse tras la barra: si se
         // quedara quieto, las tarjetas pasarían por encima del sol y las casas.
         Box(
-            full.graphicsLayer {
+            Modifier.fillMaxSize().graphicsLayer {
                 val gone = topInset + (text.horizonDp + 40f) * density
                 translationY = -min(scroll().toFloat(), gone)
             },
         ) {
-            Canvas(full.graphicsLayer()) {
-                ScenePen(this, light, size.width, size.height, topInset, text, slant, sky).drawSky(slow.floatValue)
-            }
-            Canvas(full.graphicsLayer()) {
-                with(ScenePen(this, light, size.width, size.height, topInset, text, slant, sky)) {
-                    drawTerrain()
-                    drawBuildings()
-                }
-            }
-            Canvas(full.graphicsLayer()) {
-                with(ScenePen(this, light, size.width, size.height, topInset, text, slant, sky)) {
-                    drawForeground(slow.floatValue)
-                    drawParasols()
-                    drawHeatShimmer(slow.floatValue)
-                    drawFrostSparkles(slow.floatValue)
-                    if (spec.weather.isFog) drawFog(slow.floatValue)
-                    drawRipples(slow.floatValue)
-                }
-            }
-        }
-
-        // El viento cruza rápido: va en la capa fluida, aunque no llueva.
-        if (spec.windy) {
-            Canvas(full.graphicsLayer { translationY = -min(scroll().toFloat(), size.height) }) {
-                ScenePen(this, light, size.width, size.height, topInset, text, slant, sky).drawWind(fast.floatValue)
-            }
-        }
-
-        if (spec.life.fireworks) {
-            Canvas(full.graphicsLayer { translationY = -min(scroll().toFloat(), size.height) }) {
-                ScenePen(this, light, size.width, size.height, topInset, text, slant, sky).drawFireworks(fast.floatValue)
-            }
-        }
-
-        if (spec.weather.fall != null) {
-            Canvas(full.graphicsLayer()) {
-                val now = fast.floatValue
-                with(ScenePen(this, light, size.width, size.height, topInset, text, slant, sky)) {
+            SceneLayer(pen) { drawSky(slow.floatValue) }
+            // Si algo se mueve deprisa, el paisaje se parte en capas y entre ellas va cada plano.
+            if (spec.needsFastClock) {
+                SceneLayer(pen) {
+                    val now = fast.floatValue
                     if (spec.weather.isStorm) {
                         val moment = now % FLASH_CYCLE_SECONDS
-                        val strike = flashes.indexOfLast { it <= moment }
-                        drawLightning(flashAlphaAt(moment, flashes), strike)
+                        drawLightning(flashAlphaAt(moment, flashes), flashes.indexOfLast { it <= moment })
                     }
-                    drawPrecipitation(now)
+                    if (spec.life.fireworks) drawFireworks(now)
+                    drawFalling(now, FallLayer.HORIZON)
+                }
+                SceneLayer(pen) { drawBackdrop() }
+                SceneLayer(pen) { drawFalling(fast.floatValue, FallLayer.FAR) }
+                SceneLayer(pen) { drawMeadows() }
+                SceneLayer(pen) {
+                    drawWind(fast.floatValue, front = false)
+                    drawFalling(fast.floatValue, FallLayer.MIDDLE)
+                }
+            }
+            SceneLayer(pen) {
+                if (!spec.needsFastClock) drawTerrain()
+                drawBuildings()
+            }
+            SceneLayer(pen) {
+                drawForeground(slow.floatValue)
+                drawParasols()
+                drawHeatShimmer(slow.floatValue)
+                drawFrostSparkles(slow.floatValue)
+                if (spec.weather.isFog) drawFog(slow.floatValue)
+            }
+            if (spec.needsFastClock) {
+                SceneLayer(pen) {
+                    drawFalling(fast.floatValue, FallLayer.NEAR)
+                    drawWind(fast.floatValue, front = true)
                 }
             }
         }
     }
+}
+
+/**
+ * Una parte del paisaje en su propia capa.
+ *
+ * El terreno y las casas son lo caro: así no se repintan con el reloj, ni al
+ * desplazar la página.
+ */
+@Composable
+private fun SceneLayer(pen: DrawScope.() -> ScenePen, draw: ScenePen.() -> Unit) {
+    Canvas(Modifier.fillMaxSize().graphicsLayer()) { pen().draw() }
 }
 
 /** La misma escena, quieta y en pequeño, para elegirla. */

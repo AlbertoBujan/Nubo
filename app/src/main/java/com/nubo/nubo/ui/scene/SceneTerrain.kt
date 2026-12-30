@@ -18,15 +18,20 @@ import kotlin.random.Random
  * ponen algo oscuro y sin tinta.
  */
 internal fun ScenePen.drawTerrain() {
+    drawBackdrop()
+    drawMeadows()
+}
+
+/** Lo que queda detrás del prado. Va aparte porque entre los dos cae la lluvia o la nieve; ver [FallLayer]. */
+internal fun ScenePen.drawBackdrop() {
     when (spec.landscape.terrain) {
         Terrain.MOUNTAIN -> PEAKS.forEachIndexed { index, peak -> drawPeak(peak, 41 + index) }
         Terrain.COAST -> drawCoast()
         Terrain.INLAND -> drawHills()
     }
-    drawMeadows()
 }
 
-private fun ScenePen.drawMeadows() {
+internal fun ScenePen.drawMeadows() {
     val snowy = spec.weather.isSnow
     val grass = if (spec.landscape.terrain == Terrain.INLAND) DRY_MEADOW else GREEN_MEADOW
     val colors = when (spec.weather) {
@@ -174,8 +179,15 @@ private fun ScenePen.drawCoast() {
     scope.drawRect(light.tint(SEA_FAR, 0.8f), sea, Size(width, 80 * dp))
     scope.drawRect(light.tint(SEA_NEAR, 0.4f), at(0f, -36f), Size(width, 60 * dp))
 
-    drawHeadland(left = true, reach = limited(122f), top = 74f)
-    drawHeadland(left = false, reach = limited(74f), top = 52f)
+    drawHeadland(left = true, reach = limited(LEFT_HEADLAND.first), top = LEFT_HEADLAND.second)
+    drawHeadland(left = false, reach = limited(RIGHT_HEADLAND.first), top = RIGHT_HEADLAND.second)
+}
+
+/** Alto de los acantilados en [x] píxeles, en dp desde el horizonte. Nulo sobre el mar. */
+internal fun ScenePen.headlandTopAt(x: Float): Float? = when {
+    x / dp < limited(LEFT_HEADLAND.first) * 0.7f -> -LEFT_HEADLAND.second
+    (width - x) / dp < limited(RIGHT_HEADLAND.first) * 0.7f -> -RIGHT_HEADLAND.second
+    else -> null
 }
 
 /** Acantilado que entra desde un borde: hierba arriba y roca abajo. */
@@ -272,3 +284,7 @@ private val FIELD = Color(0xFFE0B862)
 private val FIELD_FURROW = Color(0xFFC9994E)
 private val SNOWY_FIELD = Color(0xFFC3D3DE)
 internal const val SEA_TOP = -56f
+
+/** Cuánto entra cada acantilado y su alto, en dp. */
+private val LEFT_HEADLAND = 122f to 74f
+private val RIGHT_HEADLAND = 74f to 52f

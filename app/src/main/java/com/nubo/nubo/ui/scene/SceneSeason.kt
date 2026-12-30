@@ -131,7 +131,7 @@ internal fun ScenePen.drawFishingBoat(elapsed: Float) {
 
 // ── Nochevieja ────────────────────────────────────────────────────────
 
-/** Fuegos de Nochevieja, a los lados y en lo alto para no tapar el texto. */
+/** Fuegos de Nochevieja, detrás de los tejados y a los lados para no tapar el texto. */
 internal fun ScenePen.drawFireworks(elapsed: Float) {
     repeat(5) { launcher ->
         val turn = elapsed / BURST_SECONDS + launcher * 0.21f

@@ -19,6 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.sin
 
@@ -42,12 +43,13 @@ class SceneWeatherTest {
 
     @Test
     fun `a mas intensidad cae mas, y la nieve cae despacio`() {
-        val rain = listOf(Fall.DRIZZLE, Fall.LIGHT_RAIN, Fall.RAIN, Fall.HEAVY_RAIN)
-        val snow = listOf(Fall.LIGHT_SNOW, Fall.SNOW, Fall.HEAVY_SNOW)
-        for (scale in listOf(rain, snow)) scale.zipWithNext { weaker, stronger ->
-            assertTrue("$weaker y $stronger", weaker.count < stronger.count && weaker.speed < stronger.speed)
+        Rain.entries.zipWithNext { weaker, stronger ->
+            assertTrue("$weaker y $stronger", weaker.drops < stronger.drops && weaker.speed < stronger.speed)
         }
-        assertTrue(Fall.HEAVY_SNOW.speed < Fall.DRIZZLE.speed)
+        Snow.entries.zipWithNext { weaker, stronger ->
+            assertTrue("$weaker y $stronger", weaker.flakes < stronger.flakes && weaker.speed < stronger.speed)
+        }
+        assertTrue(Snow.HEAVY.speed < Rain.DRIZZLE.speed)
     }
 
     @Test
@@ -132,7 +134,9 @@ class SceneContrastTest {
         } + SceneSpec(windy = true) + SceneSpec(weather = SceneWeather.RAIN, windy = true) +
         SceneSpec(windy = true, windToLeft = true) + SceneSpec(weather = SceneWeather.CLOUDY, air = SceneAir.DUST) +
         Season.entries.drop(1).map { SceneSpec(life = busy.copy(season = it)) } +
-        SceneSpec(weather = SceneWeather.RAIN, life = busy)
+        SceneSpec(weather = SceneWeather.RAIN, life = busy) +
+        // Con el arcoíris al otro lado.
+        SceneSpec(weather = SceneWeather.LIGHT_SHOWERS, lightOnRight = false)
 
     @Test
     fun `la cabecera se lee en todas las combinaciones`() {
@@ -232,6 +236,123 @@ class SceneContrastTest {
         }
     }
 
+    @Test
+    fun `lo que cae sale de las nubes y se queda en el suelo`() {
+        for (weather in SceneWeather.entries.filter { it.isFalling })
+            for (terrain in Terrain.entries) for (slant in listOf(-0.5f, 0f, 0.5f)) {
+                val case = "$weather, $terrain, viento $slant"
+                val wet = (0 until 20).flatMap { rainPixels(weather, terrain, slant, elapsed = it * 0.37f) }
+                assertTrue("$case: no cae nada", wet.isNotEmpty())
+                // Entre dos bolas la panza sube hasta unos 25 dp de la barra; junto al claro asoma además el costado.
+                val highest = if (weather.isShower) 5 else 15
+                assertTrue("$case: sale a ${wet.minOf { it.second }} dp", wet.minOf { it.second } >= highest)
+                assertTrue("$case: llega a ${wet.maxOf { it.second }} dp", wet.maxOf { it.second } <= SCENE_HORIZON_DP + 30)
+            }
+    }
+
+    @Test
+    fun `llueve tambien de las nubes oscuras de delante`() {
+        // Entre las dos panzas solo puede haber gotas de las de delante.
+        fun high(layer: FallLayer) = (0 until 20)
+            .flatMap { rainPixels(SceneWeather.HEAVY_RAIN, Terrain.COAST, 0f, it * 0.37f, listOf(layer)) }
+            .count { it.second < 65 }
+        FallLayer.entries.forEach { assertEquals("$it", it.fromFront, high(it) > 100) }
+    }
+
+    @Test
+    fun `con viento llueve igual en los dos bordes`() {
+        for (slant in listOf(-0.5f, -0.2f, 0f, 0.2f, 0.5f)) {
+            val wet = (0 until 40).flatMap { rainPixels(SceneWeather.HEAVY_RAIN, Terrain.INLAND, slant, it * 0.37f) }
+                .filter { it.second in 120..190 }
+            val left = wet.count { it.first < 40 }
+            val right = wet.count { it.first >= 411 - 40 }
+            val typical = wet.size * 40 / 411
+            assertTrue("viento $slant: $left y $right, lo normal es $typical", minOf(left, right) > typical * 0.6)
+        }
+    }
+
+    @Test
+    fun `en el claro de los chubascos no llueve`() {
+        val wet = (0 until 20).flatMap { rainPixels(SceneWeather.HEAVY_SHOWERS, Terrain.COAST, 0f, it * 0.37f) }
+        assertTrue("${wet.maxOf { it.first }}", wet.maxOf { it.first } < 411 * 0.8f)
+    }
+
+    @Test
+    fun `en los chubascos con viento cada gota nace dentro de una nube`() {
+        for (front in listOf(true, false)) for (lightOnRight in listOf(true, false)) for (slant in listOf(-0.6f, -0.4f, -0.2f, 0f, 0.2f, 0.4f, 0.6f)) {
+            val spec = SceneSpec(weather = SceneWeather.SHOWERS, lightOnRight = lightOnRight)
+            val bitmap = Bitmap.createBitmap(411, 900, Bitmap.Config.ARGB_8888)
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap.asImageBitmap()), Size(411f, 900f)) {
+                with(ScenePen(this, SceneLight(spec), 411f, 900f, 0f, slant = slant)) {
+                    val y = SCENE_HORIZON_DP + 15f
+                    val born = (0..410).mapNotNull { x -> fallTopFor(x.toFloat(), y, front)?.let { x - slant * (y - it) to it } }
+                    assertTrue("claro a la derecha $lightOnRight, viento $slant: ${born.size}", born.size > 120)
+                    for ((x, top) in born) {
+                        // Fuera de la pantalla no se ve de dónde sale.
+                        if (x !in 0f..411f) continue
+                        val base = cloudBaseAt(x, front)
+                        assertTrue(
+                            "claro a la derecha $lightOnRight, viento $slant: nace en $x, $top y la nube acaba en $base",
+                            base != null && top <= base + 6f,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `lo que cae no salta cuando el reloj vuelve a cero`() {
+        for (weather in listOf(SceneWeather.HEAVY_RAIN, SceneWeather.HEAVY_SNOW, SceneWeather.HAIL)) {
+            fun at(elapsed: Float) = rainPixels(weather, Terrain.INLAND, 0.2f, elapsed).toSet()
+            val start = at(0f)
+            val end = at(SCENE_CYCLE_SECONDS)
+            assertTrue("$weather", (start - end).size + (end - start).size < start.size / 20)
+        }
+    }
+
+    @Test
+    fun `el granizo bota dos veces y se queda quieto`() {
+        assertEquals(0f, hailHop(0f), 0f)
+        assertEquals(1f, hailHop(0.15f), 1e-3f)
+        assertTrue(hailHop(0.4f) in 0.2f..0.5f)
+        assertEquals(0f, hailHop(0.7f), 0f)
+    }
+
+    @Test
+    fun `el rayo baja de una nube a los lados y el destello se queda en el cielo`() {
+        for (terrain in Terrain.entries) for (seed in 0 until 12) {
+            val bitmap = Bitmap.createBitmap(411, 900, Bitmap.Config.ARGB_8888)
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap.asImageBitmap()), Size(411f, 900f)) {
+                ScenePen(
+                    this, SceneLight(SceneSpec(Landscape(terrain, Settlement.WILD), weather = SceneWeather.THUNDER)), 411f, 900f, 0f,
+                ).drawLightning(1f, seed)
+            }
+            val pixels = IntArray(411 * 900).also { bitmap.getPixels(it, 0, 411, 0, 0, 411, 900) }
+            val bolt = pixels.indices.filter { pixels[it] ushr 24 > 200 }
+            assertTrue("$terrain, $seed: el rayo pisa el texto", bolt.all { abs(it % 411 - 205) > 100 })
+            assertTrue("$terrain, $seed: nace a ${bolt.first() / 411} dp", bolt.first() / 411 in 60..115)
+            assertTrue("$terrain, $seed: acaba a ${bolt.last() / 411} dp", bolt.last() / 411 in 190..240)
+            assertTrue("$terrain, $seed: destello bajo el horizonte", pixels.drop((SCENE_HORIZON_DP.toInt() + 1) * 411).all { it == 0 })
+        }
+    }
+
+    /** Dónde hay lluvia, en dp, dibujándola sola en una pantalla entera. */
+    private fun rainPixels(
+        weather: SceneWeather, terrain: Terrain, slant: Float, elapsed: Float,
+        layers: List<FallLayer> = FallLayer.entries,
+    ): List<Pair<Int, Int>> {
+        val bitmap = Bitmap.createBitmap(411, 900, Bitmap.Config.ARGB_8888)
+        val spec = SceneSpec(Landscape(terrain, Settlement.WILD), weather = weather)
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap.asImageBitmap()), Size(411f, 900f)) {
+            with(ScenePen(this, SceneLight(spec), 411f, 900f, 0f, slant = slant)) {
+                layers.forEach { drawFalling(elapsed, it) }
+            }
+        }
+        val pixels = IntArray(411 * 900).also { bitmap.getPixels(it, 0, 411, 0, 0, 411, 900) }
+        return pixels.indices.filter { pixels[it] ushr 24 > 8 }.map { it % 411 to it / 411 }
+    }
+
     private fun render(
         spec: SceneSpec,
         widthDp: Int,
@@ -246,15 +367,21 @@ class SceneContrastTest {
             with(ScenePen(this, SceneLight(spec), size.width, size.height, 0f, HeaderText(textScale, textScale), sky = sky)) {
                 drawSkyGradient()
                 drawSky(elapsed)
-                drawTerrain()
+                if (spec.life.fireworks) drawFireworks(elapsed)
+                drawFalling(elapsed, FallLayer.HORIZON)
+                drawBackdrop()
+                drawFalling(elapsed, FallLayer.FAR)
+                drawMeadows()
+                drawWind(elapsed, front = false)
+                drawFalling(elapsed, FallLayer.MIDDLE)
                 if (buildings) drawBuildings()
                 drawForeground(elapsed)
                 drawParasols()
                 drawHeatShimmer(elapsed)
                 drawFrostSparkles(elapsed)
                 if (spec.weather.isFog) drawFog(elapsed)
-                drawWind(elapsed)
-                if (spec.life.fireworks) drawFireworks(elapsed)
+                drawFalling(elapsed, FallLayer.NEAR)
+                drawWind(elapsed, front = true)
             }
         }
         return bitmap

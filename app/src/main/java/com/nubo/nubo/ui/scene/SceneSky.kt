@@ -15,9 +15,12 @@ import com.nubo.nubo.domain.landscape.Landscape
 import com.nubo.nubo.domain.landscape.Settlement
 import com.nubo.nubo.domain.landscape.Terrain
 import com.nubo.nubo.domain.weather.SunPhase
+import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 /** El degradado, que no se mueve con la página. */
@@ -53,13 +56,14 @@ internal fun ScenePen.drawSky(elapsed: Float) {
             sunSpot?.let { if (spec.air == SceneAir.DUST) drawVeiledSun(it) else drawSun(it, elapsed) }
         }
     }
-    if (spec.weather == SceneWeather.DRIZZLE && !night) drawRainbow()
+    // Necesita lluvia y sol a la vez: con el cielo cubierto no sale.
+    if (spec.weather == SceneWeather.LIGHT_SHOWERS && !night) drawRainbow()
     // Con calima o temporal los pájaros no salen.
     if (!night && spec.weather.gloom < 0.6f && spec.air != SceneAir.DUST && !spec.windy) drawBirds(elapsed)
     when {
         spec.weather.overcast -> drawCloudBank(elapsed)
         // El claro queda del lado del sol o de la luna.
-        spec.weather.isShower -> drawCloudBank(elapsed, gapOnRight = spec.lightOnRight)
+        spec.weather.isShower -> drawCloudBank(elapsed)
         else -> drawLooseClouds(elapsed)
     }
 }
@@ -195,9 +199,9 @@ private fun ScenePen.drawShootingStar(elapsed: Float) {
     scope.drawCircle(CREAM.copy(alpha = fade), 1.7f * dp, head)
 }
 
-/** Arcoíris de llovizna, pequeño y a un lado para no cruzar el texto. */
+/** Arcoíris de los chubascos débiles, enfrente del sol; pequeño, para no cruzar el texto. */
 private fun ScenePen.drawRainbow() = with(scope) {
-    val center = at(0.96f, 0f)
+    val center = at(if (spec.lightOnRight) 0.04f else 0.96f, 0f)
     RAINBOW.forEachIndexed { index, color ->
         drawCircle(
             light.tint(color).copy(alpha = 0.75f),
@@ -233,13 +237,7 @@ private fun ScenePen.drawLooseClouds(elapsed: Float) {
  * Pasa por detrás del nombre de la ciudad, que es blanco: por eso es de un azul
  * medio y no crema, y su contorno es tenue.
  */
-private fun ScenePen.drawCloudBank(elapsed: Float, gapOnRight: Boolean? = null) {
-    fun inGap(x: Float) = when (gapOnRight) {
-        null -> false
-        true -> x > 0.6f
-        false -> x < 0.4f
-    }
-
+private fun ScenePen.drawCloudBank(elapsed: Float) {
     val base = lerp(light.sky.first(), Color.White, 0.12f)
     // De noche el cielo ya es casi negro: más oscuras, las nubes no se verían.
     val front = if (spec.phase == SunPhase.NIGHT) {
@@ -253,8 +251,38 @@ private fun ScenePen.drawCloudBank(elapsed: Float, gapOnRight: Boolean? = null) 
     }
     for ((x, y, scale) in CLOUD_BANK_FRONT) {
         if (inGap(x)) continue
-        drawCloud(Offset(x * width, topInset + y * dp) + Offset(sway(elapsed, 12, 9f, x * 7), 0f), scale, front, 0.3f, raw = true)
+        drawCloud(Offset(x * width, topInset + y * dp) + Offset(sway(elapsed, 12, CLOUD_SWAY_DP, x * 7), 0f), scale, front, 0.3f, raw = true)
     }
+}
+
+/** Si una nube del techo cae en el claro de los chubascos. */
+private fun ScenePen.inGap(x: Float) =
+    spec.weather.isShower && if (spec.lightOnRight) x > 0.6f else x < 0.4f
+
+/**
+ * Panza del techo de nubes en [x] píxeles, sin contar su vaivén. Nulo donde no hay nube.
+ *
+ * Con [front], la de las oscuras de delante; si no, la de las claras de atrás. Donde
+ * falta la que se pide vale la otra.
+ */
+internal fun ScenePen.cloudBaseAt(x: Float, front: Boolean): Float? =
+    bankBaseAt(x, if (front) CLOUD_BANK_FRONT else CLOUD_BANK_BACK)
+        ?: bankBaseAt(x, if (front) CLOUD_BANK_BACK else CLOUD_BANK_FRONT)
+
+private fun ScenePen.bankBaseAt(x: Float, bank: List<Triple<Float, Float, Float>>): Float? {
+    var base: Float? = null
+    for ((cloudX, cloudY, scale) in bank) {
+        if (inGap(cloudX)) continue
+        val unit = dp * scale
+        for ((puffX, puffY, r) in CLOUD_PUFFS) {
+            val radius = r * unit
+            val aside = x - cloudX * width - puffX * unit
+            if (abs(aside) >= radius) continue
+            val bottom = topInset + cloudY * dp + puffY * unit + sqrt(radius * radius - aside * aside)
+            base = max(base ?: bottom, bottom)
+        }
+    }
+    return base
 }
 
 private fun ScenePen.drawCloud(
@@ -366,6 +394,9 @@ private val CLOUD_BANK_BACK = listOf(
 private val CLOUD_BANK_FRONT = listOf(
     Triple(0.15f, 6f, 2.9f), Triple(0.52f, -4f, 3.3f), Triple(0.88f, 8f, 3.0f),
 )
+/** Lo más que se mece una nube del techo hacia cada lado, en dp. */
+internal const val CLOUD_SWAY_DP = 9f
+
 /** De atrás adelante; los de delante, más densos. */
 private val FOG_BANKS = listOf(
     FogBank(reach = 104f, y = -84f, size = 9f, alpha = 0.28f),
