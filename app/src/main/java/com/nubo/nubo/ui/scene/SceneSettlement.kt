@@ -7,65 +7,69 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.lerp
 import com.nubo.nubo.domain.landscape.Settlement
 import com.nubo.nubo.domain.landscape.Terrain
-import com.nubo.nubo.domain.weather.SunPhase
 import kotlin.math.abs
+import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** Lo construido, que no se mueve: se dibuja una vez junto al terreno. */
+/** Lo construido, que no se mueve: la fila de delante, con sus puertas. */
 internal fun ScenePen.drawBuildings() {
     val coast = spec.landscape.terrain == Terrain.COAST
     when (spec.landscape.settlement) {
-        Settlement.METROPOLIS -> {
-            drawSkyline()
-            drawBlocks(METROPOLIS_LEFT, METROPOLIS_RIGHT, coast = false)
-            if (fits(118f)) drawCrane(ground(true, 104f))
-        }
-        Settlement.CITY -> drawBlocks(CITY_LEFT, CITY_RIGHT, coast)
-        Settlement.TOWN -> {
-            if (fits(76f)) drawChurch(ground(true, 66f))
-            drawBlocks(TOWN_LEFT, TOWN_RIGHT, coast)
-            for ((left, chimney) in TOWN_CHIMNEYS) {
-                if (fits(chimney.reach)) box(ground(left, chimney.x), 2.6f, -chimney.h - 16f, 5f, 10f, STONE)
-            }
-        }
-        Settlement.VILLAGE -> {
-            if (fits(70f)) drawChurch(ground(true, 60f))
-            drawHouse(ground(true, 24f), 30f, 19f, WALLS[0], VILLAGE_LAMPS[0])
-            if (fits(110f)) drawHouse(ground(true, 93f), 27f, 16f, WALLS[1], VILLAGE_LAMPS[1])
-            if (fits(93f)) drawHouse(ground(false, 76f), 28f, 17f, WALLS[2], VILLAGE_LAMPS[2])
-            drawHouse(ground(false, 36f), 33f, 20f, WALLS[3], VILLAGE_LAMPS[3])
-        }
         Settlement.SMALL_HAMLET -> {
             drawHouses(SMALL_HAMLET_HOUSES)
-            drawShed(ground(true, 50f))
+            drawArt(COBERTIZO, ground(true, 50f), lamps = emptyList())
         }
         Settlement.MEDIUM_HAMLET -> {
             drawVegetablePatch(ground(true, 14f))
             drawHouses(MEDIUM_HAMLET_HOUSES)
         }
         Settlement.LARGE_HAMLET -> {
-            drawChapel(ground(true, 47f))
+            drawArt(CAPILLA, ground(true, 47f), lamps = listOf(0.45f), inhabited = false)
             drawHouses(LARGE_HAMLET_HOUSES)
         }
-        Settlement.MEDIUM_VILLAGE -> {
-            drawChurch(ground(true, 46f))
-            drawHouses(MEDIUM_VILLAGE_HOUSES)
-        }
+        Settlement.VILLAGE -> drawHouses(VILLAGE_HOUSES)
+        Settlement.MEDIUM_VILLAGE -> drawHouses(MEDIUM_VILLAGE_HOUSES)
         Settlement.LARGE_VILLAGE -> {
             drawHouses(LARGE_VILLAGE_HOUSES)
-            drawTownHall(ground(true, 44f))
+            drawArt(AYUNTAMIENTO, ground(true, 36f, FRONT_SINK), TOWN_HALL_LAMPS)
         }
-        Settlement.MEDIUM_CITY -> drawBlocks(MEDIUM_CITY_LEFT, MEDIUM_CITY_RIGHT, coast)
+        Settlement.TOWN -> drawBlocks(TOWN_BLOCKS)
+        Settlement.MEDIUM_CITY -> drawBlocks(MEDIUM_CITY_BLOCKS)
+        Settlement.CITY -> drawBlocks(CITY_BLOCKS)
+        Settlement.METROPOLIS -> drawBlocks(METROPOLIS_BLOCKS)
         Settlement.WILD -> if (coast) {
-            drawLighthouse()
+            drawArt(FARO, lighthouseBase, lamps = listOf(ALWAYS_LIT, 0.35f))
         } else {
             drawCairn(ground(true, 41f))
             if (fits(99f)) drawTent(ground(false, 82f))
         }
+    }
+}
+
+/**
+ * Las torres lejanas y la fila de atrás. Esta se dibuja antes que el prado, que le tapa la planta baja y la
+ * puerta: así se lee como que está más lejos y no como otra casa de la misma acera.
+ */
+internal fun ScenePen.drawRearBuildings() {
+    drawSkyline()
+    when (spec.landscape.settlement) {
+        Settlement.VILLAGE -> if (fits(54f)) drawChurch(ground(true, 46f, REAR_SINK))
+        Settlement.MEDIUM_VILLAGE -> {
+            drawChurch(ground(true, 40f, REAR_SINK))
+            drawHouses(MEDIUM_VILLAGE_HOUSES, rear = true)
+        }
+        Settlement.LARGE_VILLAGE -> drawHouses(LARGE_VILLAGE_HOUSES, rear = true)
+        Settlement.TOWN -> {
+            if (fits(81f)) drawChurch(ground(true, 72f, REAR_SINK))
+            drawBlocks(TOWN_BLOCKS, rear = true)
+        }
+        Settlement.MEDIUM_CITY -> drawBlocks(MEDIUM_CITY_BLOCKS, rear = true)
+        Settlement.CITY -> drawBlocks(CITY_BLOCKS, rear = true)
+        Settlement.METROPOLIS -> drawBlocks(METROPOLIS_BLOCKS, rear = true)
+        else -> Unit
     }
 }
 
@@ -82,25 +86,21 @@ internal fun ScenePen.drawForeground(elapsed: Float) {
     when (spec.landscape.settlement) {
         Settlement.METROPOLIS -> drawBeacons(elapsed)
         Settlement.TOWN -> {
-            for ((left, chimney) in TOWN_CHIMNEYS) {
-                if (!fits(chimney.reach)) continue
-                drawSmoke(ground(left, chimney.x) + Offset(5 * dp, (-chimney.h - 18f) * dp), elapsed, if (left) 0.1f else 0.5f)
+            for ((block, chimney) in TOWN_CHIMNEYS) {
+                if (!fits(block.reach)) continue
+                drawSmoke(baseOf(block) + Offset(chimney * dp, -block.art.groundY / ART_UNITS_PER_DP * dp), elapsed, if (block.left) 0.1f else 0.5f)
             }
-            if (fits(120f)) drawTree(ground(true, 112f), 24f, elapsed, 0.4f)
-            if (fits(112f)) drawTree(ground(false, 104f), 28f, elapsed, 1.7f)
+            drawInnerTree(true, 129f, 24f, elapsed, 0.4f)
+            drawInnerTree(false, 130f, 25f, elapsed, 1.7f)
         }
         Settlement.CITY -> {
-            if (fits(112f)) drawTree(ground(true, 104f), 25f, elapsed, 0f)
-            if (fits(112f)) drawTree(ground(false, 104f), 22f, elapsed, 1.4f)
+            drawInnerTree(true, 130f, 25f, elapsed, 0f)
+            drawInnerTree(false, 131f, 22f, elapsed, 1.4f)
         }
         Settlement.VILLAGE -> {
-            drawSmoke(ground(true, 24f) + Offset(8 * dp, -37 * dp), elapsed, 0f)
-            drawSmoke(ground(false, 36f) + Offset(8 * dp, -39 * dp), elapsed, 0.4f)
-            // Las otras dos chimeneas, solo cuando aprieta el frío.
-            if (life.smoke >= 2 && fits(110f)) drawSmoke(ground(true, 93f) + Offset(7 * dp, -34 * dp), elapsed, 0.7f)
-            if (life.smoke >= 3 && fits(93f)) drawSmoke(ground(false, 76f) + Offset(7 * dp, -35 * dp), elapsed, 0.2f)
+            drawChimneySmoke(VILLAGE_HOUSES, elapsed)
             drawTree(ground(false, 11f), 32f, elapsed, 0.6f)
-            if (fits(120f)) drawTree(ground(true, 114f), 20f, elapsed, 2f)
+            drawInnerTree(true, 112f, 20f, elapsed, 2f)
         }
         Settlement.SMALL_HAMLET -> {
             drawChimneySmoke(SMALL_HAMLET_HOUSES, elapsed)
@@ -120,17 +120,17 @@ internal fun ScenePen.drawForeground(elapsed: Float) {
         }
         Settlement.MEDIUM_VILLAGE -> {
             drawChimneySmoke(MEDIUM_VILLAGE_HOUSES, elapsed)
-            if (fits(106f)) drawTree(ground(true, 98f), 24f, elapsed, 2f)
-            if (fits(104f)) drawTree(ground(false, 95f), 26f, elapsed, 0.6f)
+            drawInnerTree(true, 122f, 24f, elapsed, 2f)
+            drawInnerTree(false, 118f, 26f, elapsed, 0.6f)
         }
         Settlement.LARGE_VILLAGE -> {
             drawChimneySmoke(LARGE_VILLAGE_HOUSES, elapsed)
-            if (fits(118f)) drawTree(ground(true, 111f), 22f, elapsed, 2f)
-            if (fits(104f)) drawTree(ground(false, 93f), 26f, elapsed, 0.6f)
+            drawInnerTree(true, 131f, 22f, elapsed, 2f)
+            drawInnerTree(false, 118f, 26f, elapsed, 0.6f)
         }
         Settlement.MEDIUM_CITY -> {
-            if (fits(120f)) drawTree(ground(true, 111f), 24f, elapsed, 0.8f)
-            if (fits(120f)) drawTree(ground(false, 109f), 26f, elapsed, 2.1f)
+            drawInnerTree(true, 131f, 22f, elapsed, 0.8f)
+            drawInnerTree(false, 127f, 24f, elapsed, 2.1f)
         }
         Settlement.WILD -> when (terrain) {
             Terrain.COAST -> {
@@ -159,151 +159,103 @@ private fun ScenePen.drawTree(base: Offset, height: Float, elapsed: Float, phase
         drawPine(base, height, elapsed, phase)
     }
 
+/** El árbol que remata un lado, ya cerca del texto. */
+private fun ScenePen.drawInnerTree(left: Boolean, x: Float, height: Float, elapsed: Float, phase: Float) {
+    val at = if (spec.landscape.terrain == Terrain.COAST && !left) min(x, sailingLimit + 2f) else x
+    if (fits(at + height / 3)) drawTree(ground(left, at), height, elapsed, phase)
+}
+
+/** Si cabe lo que llega a [reach] dp de su borde: por la derecha de la costa navega el velero. */
+private fun ScenePen.hasRoom(left: Boolean, reach: Float) =
+    fits(reach) && (left || spec.landscape.terrain != Terrain.COAST || reach <= sailingLimit)
+
+/** Hasta dónde se construye por la derecha en la costa, en dp desde el borde: lo que deja libre el velero. */
+private val ScenePen.sailingLimit
+    get() = min(107f, width / dp * (1f - SAILBOAT_X - SAILBOAT_SWAY) - 14f)
+
+/** Hasta dónde llega lo construido en un lado, en dp desde su borde. */
+internal fun ScenePen.builtReach(left: Boolean): Float {
+    val blocks = when (spec.landscape.settlement) {
+        Settlement.TOWN -> TOWN_BLOCKS
+        Settlement.MEDIUM_CITY -> MEDIUM_CITY_BLOCKS
+        Settlement.CITY -> CITY_BLOCKS
+        Settlement.METROPOLIS -> METROPOLIS_BLOCKS
+        else -> emptyList()
+    }
+    val houses = when (spec.landscape.settlement) {
+        Settlement.SMALL_HAMLET -> SMALL_HAMLET_HOUSES
+        Settlement.MEDIUM_HAMLET -> MEDIUM_HAMLET_HOUSES
+        Settlement.LARGE_HAMLET -> LARGE_HAMLET_HOUSES
+        Settlement.VILLAGE -> VILLAGE_HOUSES
+        Settlement.MEDIUM_VILLAGE -> MEDIUM_VILLAGE_HOUSES
+        Settlement.LARGE_VILLAGE -> LARGE_VILLAGE_HOUSES
+        else -> emptyList()
+    }
+    val reaches = blocks.filter { it.left == left && shows(it, blocks) }.map { it.reach } +
+        houses.filter { it.left == left && shows(it, houses) }.map { it.reach }
+    return reaches.maxOrNull() ?: 0f
+}
+
 private val ScenePen.snowy get() = spec.weather.isSnow
 
 // ── Ciudad ──────────────────────────────────────────────────────────────────
 
-/** Un edificio: a qué distancia del borde va su centro y cuánto mide, en dp. */
+/** Un edificio: a qué distancia del borde va su centro y cuánto mide de ancho, en dp. */
 private class Block(
+    val left: Boolean,
     val x: Float,
     val w: Float,
-    val h: Float,
-    val color: Color,
-    val roof: Roof,
-    /** Fachada de cristal: bandas de ventanas en vez de huecos. */
-    val glass: Boolean = false,
+    /** Con tejado de teja, que en la montaña es de pizarra. */
+    val tiled: Boolean = false,
+    /** A qué altura acaba la antena, si la tiene: ahí va su luz. */
+    val antenna: Float? = null,
+    /** Perezoso, como en [HouseDrawing]. */
+    /** En la fila de atrás. */
+    val rear: Boolean = false,
+    private val source: () -> SceneArt,
 ) {
     val reach get() = x + w / 2
+    val art get() = source()
 }
 
-private enum class Roof { FLAT, GABLE, TANK, DOME, SPIRE, SLANT, STEP }
+/** El del borde sale siempre, como en las casas. */
+private fun ScenePen.shows(block: Block, blocks: List<Block>) =
+    hasRoom(block.left, block.reach) || block.reach == blocks.minOf { it.reach }
 
-private fun ScenePen.drawBlocks(left: List<Block>, right: List<Block>, coast: Boolean) {
-    left.forEachIndexed { i, block ->
-        if (fits(block.reach)) drawBlock(ground(true, block.x), block, coast, i)
-    }
-    right.forEachIndexed { i, block ->
-        if (fits(block.reach)) drawBlock(ground(false, block.x), block, coast, i + 9)
-    }
-}
-
-/** Segunda fila de torres, sin tinta y con el color del cielo: da profundidad. */
-private fun ScenePen.drawSkyline() {
-    for ((x, w, h) in SKYLINE) {
-        if (!fits(x + w / 2)) continue
-        for (left in listOf(true, false)) {
-            val base = ground(left, x)
-            val color = lerp(light.sky.last(), light.ink, 0.38f)
-            scope.drawRect(color, base + Offset(-w / 2 * dp, -h * dp), Size(w * dp, (h + 6f) * dp))
-            if (!light.lampsOn) continue
-            val random = Random(x.toInt() + if (left) 0 else 50)
-            var y = -h + 6f
-            while (y < -30f) {
-                val seed = random.nextFloat()
-                val across = random.nextFloat() - 0.5f
-                if (seed * 200 < life.lights) {
-                    scope.drawCircle(LAMP.copy(alpha = 0.7f), 1f * dp, base + Offset(across * (w - 6f) * dp, y * dp))
-                }
-                y += 6f
-            }
-        }
+private fun ScenePen.drawBlocks(blocks: List<Block>, rear: Boolean = false) {
+    blocks.forEachIndexed { i, block ->
+        if (block.rear == rear && shows(block, blocks)) drawBlock(block, i)
     }
 }
 
-private fun ScenePen.drawCrane(base: Offset) {
-    val mast = 74f
-    scope.drawLine(light.ink, base, base + Offset(0f, -mast * dp), 4.4f * dp)
-    scope.drawLine(light.tint(CRANE), base, base + Offset(0f, -mast * dp), 2.2f * dp)
-    val arm = -mast + 6f
-    scope.drawLine(light.ink, base + Offset(-22 * dp, arm * dp), base + Offset(13 * dp, arm * dp), 4.4f * dp)
-    scope.drawLine(light.tint(CRANE), base + Offset(-22 * dp, arm * dp), base + Offset(13 * dp, arm * dp), 2.2f * dp)
-    scope.drawLine(light.ink, base + Offset(0f, (-mast - 5f) * dp), base + Offset(-20 * dp, arm * dp), 1f * dp)
-    scope.drawLine(light.ink, base + Offset(-17 * dp, arm * dp), base + Offset(-17 * dp, (arm + 15f) * dp), 1f * dp)
-    box(base, 8f, arm, 6f, 5f, STONE_SHADE)
-}
+/** Los de delante se plantan más abajo, y los de atrás se hunden tras la loma. */
+private fun ScenePen.baseOf(block: Block) =
+    ground(block.left, block.x, if (block.rear) REAR_SINK else FRONT_SINK)
 
 /** Luces rojas de las antenas, que laten. */
 private fun ScenePen.drawBeacons(elapsed: Float) {
-    fun beacons(blocks: List<Block>, left: Boolean) = blocks.forEachIndexed { i, block ->
-        if (block.roof != Roof.SPIRE || !fits(block.reach)) return@forEachIndexed
-        val tip = ground(left, block.x) + Offset(0f, (-block.h - SPIRE_DP) * dp)
+    METROPOLIS_BLOCKS.forEachIndexed { i, block ->
+        if (block.antenna == null || !shows(block, METROPOLIS_BLOCKS)) return@forEachIndexed
+        val tip = baseOf(block) + Offset(0f, -block.antenna * dp)
         val pulse = 0.5f + 0.5f * sin(cycleAngle(elapsed, 200) + i)
         scope.drawCircle(BEACON.copy(alpha = 0.35f * pulse), 5f * dp, tip)
         scope.drawCircle(BEACON.copy(alpha = 0.45f + 0.55f * pulse), 1.9f * dp, tip)
     }
-    beacons(METROPOLIS_LEFT, true)
-    beacons(METROPOLIS_RIGHT, false)
 }
 
-private fun ScenePen.drawBlock(base: Offset, block: Block, coast: Boolean, seed: Int) {
-    val half = block.w / 2
-    val h = block.h
-    when (block.roof) {
-        Roof.GABLE -> shape(poly(base, -half - 1.5f, -h, 0f, -h - 13f, half + 1.5f, -h), roofColor())
-        Roof.SPIRE -> {
-            scope.drawLine(light.ink, base + Offset(0f, -h * dp), base + Offset(0f, (-h - SPIRE_DP) * dp), 1.8f * dp, StrokeCap.Round)
-            box(base, -half * 0.5f, -h - 6f, half, 7f, block.color)
-        }
-        Roof.SLANT -> shape(poly(base, -half, -h, half, -h - 14f, half, -h), block.color)
-        Roof.STEP -> box(base, -half * 0.6f, -h - 9f, half * 1.2f, 10f, block.color)
-        Roof.TANK -> {
-            box(base, -5f, -h - 10f, 10f, 8f, STONE_SHADE)
-            box(base, -3f, -h - 3f, 6f, 3f, STONE_SHADE)
-        }
-        Roof.DOME -> {
-            scope.drawCircle(light.tint(TEAL), half * 0.62f * dp, base + Offset(0f, -h * dp))
-            scope.drawCircle(light.ink, half * 0.62f * dp, base + Offset(0f, -h * dp), style = outline)
-        }
-        Roof.FLAT -> Unit
-    }
-    box(base, -half, -h, block.w, h + 6f, block.color)
-    box(base, -half, -h, block.w * 0.24f, h + 6f, lerpInk(block.color), inked = false)
-    if (block.roof != Roof.GABLE && block.roof != Roof.SLANT) box(base, -half - 1.5f, -h - 1f, block.w + 3f, 4f, if (snowy) CREAM else block.color)
-    scope.drawRect(light.ink, base + Offset(-half * dp, -h * dp), Size(block.w * dp, (h + 6f) * dp), style = outline)
-    if (block.roof == Roof.SLANT && snowy) {
-        scope.drawLine(light.tint(CREAM), base + Offset(-half * dp, -h * dp), base + Offset(half * dp, (-h - 14f) * dp), 3f * dp, StrokeCap.Round)
-    }
-    drawIcicles(base, -half, half, if (block.roof == Roof.GABLE) -h + 0.5f else -h + 3.5f)
-
+/** [seed] fija el orden en que se apagan sus ventanas. */
+private fun ScenePen.drawBlock(block: Block, seed: Int) {
     val random = Random(seed)
-    if (block.glass) {
-        var y = -h + 8f
-        while (y < -7f) {
-            // Cada planta, en dos tramos: con luz unos sí y otros no.
-            val split = 0.35f + random.nextFloat() * 0.3f
-            val inner = block.w - 6f
-            window(base, -half + 3f, y, inner * split - 1f, 3.4f, lit(random.nextFloat()))
-            window(base, -half + 3f + inner * split, y, inner * (1 - split), 3.4f, lit(random.nextFloat()))
-            y += 6.6f
-        }
-        return
-    }
-    val columns = (block.w / 8f).toInt()
-    val step = block.w / columns
-    var y = -h + 8f
-    while (y < -9f) {
-        for (column in 0 until columns) {
-            val x = -half + step * (column + 0.5f)
-            // En la costa, galerías: ventanas anchas con el marco blanco.
-            if (coast) box(base, x - 3.2f, y - 1f, 6.4f, 8f, CREAM, inked = false)
-            window(base, x - 2.2f, y, 4.4f, 6f, lit(random.nextFloat()))
-        }
-        y += 11f
-    }
+    val lamps = block.art.windows.map { random.nextFloat() }
+    drawArt(block.art, baseOf(block), lamps, roof = if (block.tiled) houseRoof() else null, street = !block.rear)
 }
-
-/** La cara en sombra de un color. */
-private fun lerpInk(color: Color) = androidx.compose.ui.graphics.lerp(color, INK, 0.28f)
 
 // ── Pueblo ──────────────────────────────────────────────────────────────────
 
-private fun ScenePen.roofColor() = when {
-    snowy -> CREAM
-    spec.landscape.terrain == Terrain.MOUNTAIN -> SLATE
-    else -> ROOF
-}
+/** Color de los tejados: teja, y pizarra en la montaña. */
+private fun ScenePen.houseRoof() = if (spec.landscape.terrain == Terrain.MOUNTAIN) SLATE else ROOF
 
-/** Una casa: a qué distancia de su borde va el centro y cuánto mide, en dp. */
+/** Una casa: a qué distancia de su borde va el centro y cuánto mide de ancho, en dp. */
 private class House(
     val left: Boolean,
     val x: Float,
@@ -311,23 +263,51 @@ private class House(
     val wall: Color,
     /** Cuándo se apagan las dos ventanas de cada planta, de arriba abajo; ver [VILLAGE_LAMPS]. */
     vararg val lamps: Pair<Float, Float>,
+    /** Con el hastial de frente en vez del alero. */
+    gable: Boolean = false,
+    /** Sale aunque roce el texto. */
+    val always: Boolean = false,
+    /** En la fila de atrás. */
+    val rear: Boolean = false,
+    /** Cuánto baja su pie: las de delante, más. */
+    val sink: Float = if (rear) REAR_SINK else 4f,
 ) {
-    val h get() = 6f + lamps.size * FLOOR_DP
     val reach get() = x + w / 2
+    val drawing = HouseDrawing.entries.first { it.floors == lamps.size && it.gable == gable }
+}
+
+private enum class HouseDrawing(
+    val floors: Int,
+    val gable: Boolean,
+    /** Centro de la chimenea, en dp desde el de la casa. */
+    val chimney: Float,
+    /** Perezoso: crear los dibujos cuesta, y cada paisaje usa unos pocos. */
+    private val source: () -> SceneArt,
+) {
+    LOW(1, false, 5.6f, { CASA_1_A }),
+    LOW_GABLE(1, true, -7.6f, { CASA_1_B }),
+    MIDDLE(2, false, 5.9f, { CASA_2_A }),
+    MIDDLE_GABLE(2, true, -7.6f, { CASA_2_B }),
+    TALL(3, false, -5.6f, { CASA_3_A }),
+    TALL_GABLE(3, true, 7.6f, { CASA_3_B }),
+    ;
+
+    val art get() = source()
 }
 
 /** La del borde sale siempre: con la letra muy grande podía no caber ninguna. */
 private fun ScenePen.shows(house: House, houses: List<House>) =
-    fits(house.reach) || house.reach == houses.minOf { it.reach }
+    house.always || hasRoom(house.left, house.reach) || house.reach == houses.minOf { it.reach }
 
-private fun ScenePen.drawHouses(houses: List<House>) {
-    for (house in houses) {
-        if (!shows(house, houses)) continue
-        val base = ground(house.left, house.x)
-        drawHouse(base, house.w, house.h, house.wall, house.lamps.first())
-        house.lamps.drop(1).forEachIndexed { i, lamps ->
-            drawHouseWindows(base, house.w, house.h - (i + 1) * FLOOR_DP, lamps)
-        }
+private fun ScenePen.drawHouses(houses: List<House>, rear: Boolean = false) {
+    // De atrás adelante: las que se pisan van a distinta altura.
+    for (house in houses.sortedBy { it.sink }) {
+        if (house.rear != rear || !shows(house, houses)) continue
+        val lamps = house.lamps.flatMap { it.toList() }
+        drawArt(
+            house.drawing.art, ground(house.left, house.x, house.sink), lamps,
+            house.w / ART_HOUSE_DP, house.wall, houseRoof(), street = !rear,
+        )
     }
 }
 
@@ -335,21 +315,11 @@ private fun ScenePen.drawHouses(houses: List<House>) {
 private fun ScenePen.drawChimneySmoke(houses: List<House>, elapsed: Float) {
     houses.forEachIndexed { i, house ->
         if (life.smoke < i || !shows(house, houses)) return@forEachIndexed
-        val chimney = Offset((house.w * 0.175f + 2.75f) * dp, (-house.h - 18f) * dp)
-        drawSmoke(ground(house.left, house.x) + chimney, elapsed, i * 0.37f)
+        val drawing = house.drawing
+        // Un poco por encima de la chimenea, que es lo más alto de la casa.
+        val chimney = Offset(house.w / ART_HOUSE_DP * drawing.chimney, -drawing.art.groundY / ART_UNITS_PER_DP) * dp
+        drawSmoke(ground(house.left, house.x, house.sink) + chimney, elapsed, i * 0.37f)
     }
-}
-
-/** Cobertizo de tablas, a un agua y sin luz. */
-private fun ScenePen.drawShed(base: Offset) {
-    val body = poly(base, -8f, 5f, -8f, -13f, 7f, -9f, 7f, 5f)
-    fill(body, WOOD)
-    for (x in listOf(-4f, 5f)) {
-        scope.drawLine(light.ink.copy(alpha = 0.4f), base + Offset(x * dp, -9 * dp), base + Offset(x * dp, 3 * dp), 0.8f * dp)
-    }
-    box(base, -2.5f, -6f, 6f, 9f, DOOR, inked = false)
-    ink(body)
-    shape(poly(base, -10f, -16f, 9f, -11f, 9f, -8f, -10f, -13f), if (snowy) CREAM else SLATE)
 }
 
 /** Huerta: bancales de tierra con sus matas. */
@@ -362,73 +332,8 @@ private fun ScenePen.drawVegetablePatch(base: Offset) {
     }
 }
 
-/** Capilla baja, con una espadaña en vez de torre. */
-private fun ScenePen.drawChapel(base: Offset) {
-    box(base, -9f, -17f, 18f, 22f, CREAM)
-    box(base, -9f, -17f, 5f, 22f, lerpInk(CREAM), inked = false)
-    box(base, -3.5f, -36f, 7f, 14f, CREAM)
-    scope.drawCircle(light.ink, 1.7f * dp, base + Offset(0f, -31.5f * dp))
-    shape(poly(base, -11f, -16f, 0f, -28f, 11f, -16f), if (snowy) CREAM else SLATE)
-    drawIcicles(base, -10f, 10f, -15.5f)
-    scope.drawLine(light.ink, base + Offset(0f, -36 * dp), base + Offset(0f, -42 * dp), 1.5f * dp, StrokeCap.Round)
-    scope.drawLine(light.ink, base + Offset(-2f * dp, -40 * dp), base + Offset(2f * dp, -40 * dp), 1.5f * dp, StrokeCap.Round)
-    window(base, 3f, -12f, 3.6f, 6f, lit(0.45f))
-    box(base, -2.8f, -8f, 5.2f, 10f, DOOR)
-}
-
-/** Ayuntamiento: dos plantas con soportales y la torre del reloj. */
-private fun ScenePen.drawTownHall(base: Offset) {
-    box(base, -7f, -58f, 14f, 63f, STONE)
-    box(base, -7f, -58f, 4.5f, 63f, lerpInk(STONE), inked = false)
-    box(base, -8.5f, -60f, 17f, 4f, if (snowy) CREAM else STONE)
-    shape(poly(base, -6.5f, -60f, -4f, -68f, 4f, -68f, 6.5f, -60f), if (snowy) CREAM else TEAL)
-    scope.drawLine(light.ink, base + Offset(0f, -68 * dp), base + Offset(0f, -78 * dp), 1.4f * dp, StrokeCap.Round)
-    fill(poly(base, 0.5f, -78f, 8f, -75.5f, 0.5f, -73f), ROOF)
-    scope.drawCircle(light.ink, 4.6f * dp, base + Offset(0f, -49 * dp))
-    scope.drawCircle(if (light.lampsOn) LAMP else light.tint(CREAM), 3.4f * dp, base + Offset(0f, -49 * dp))
-    scope.drawLine(light.ink, base + Offset(0f, -49 * dp), base + Offset(0f, -51.6f * dp), 1f * dp, StrokeCap.Round)
-    scope.drawLine(light.ink, base + Offset(0f, -49 * dp), base + Offset(1.8f * dp, -49 * dp), 1f * dp, StrokeCap.Round)
-
-    box(base, -13f, -28f, 26f, 33f, CREAM)
-    box(base, -13f, -28f, 7f, 33f, lerpInk(CREAM), inked = false)
-    box(base, -14f, -30f, 28f, 4f, if (snowy) CREAM else STONE)
-    drawIcicles(base, -13f, 13f, -25.5f)
-    for ((i, x) in listOf(-10f, -2.5f, 5f).withIndex()) {
-        window(base, x, -21f, 5f, 7f, lit(TOWN_HALL_LAMPS[i]))
-        box(base, x, -8f, 5f, 11f, DOOR, inked = false)
-    }
-}
-
-private fun ScenePen.drawHouseWindows(base: Offset, w: Float, h: Float, lamps: Pair<Float, Float>) {
-    window(base, -w / 2 + 4f, -h + 5f, 6f, 6.5f, lit(lamps.first))
-    window(base, w / 2 - 10f, -h + 5f, 6f, 6.5f, lit(lamps.second))
-}
-
-/** [lamps]: cuándo se apaga cada ventana; ver [VILLAGE_LAMPS]. */
-private fun ScenePen.drawHouse(
-    base: Offset, w: Float, h: Float, wall: Color, lamps: Pair<Float, Float>,
-) {
-    val half = w / 2
-    val roof = roofColor()
-    box(base, half * 0.35f, -h - 16f, 5.5f, 12f, STONE)
-    box(base, -half, -h, w, h + 5f, wall)
-    box(base, -half, -h, w * 0.3f, h + 5f, lerpInk(wall), inked = false)
-    scope.drawRect(light.ink, base + Offset(-half * dp, -h * dp), Size(w * dp, (h + 5f) * dp), style = outline)
-    shape(poly(base, -half - 3.5f, -h + 1f, -half * 0.55f, -h - 12f, half * 0.55f, -h - 12f, half + 3.5f, -h + 1f), roof)
-    drawIcicles(base, -half - 3f, half + 3f, -h + 1.5f)
-    drawHouseWindows(base, w, h, lamps)
-    box(base, -2.6f, -9f, 5.2f, 11f, DOOR)
-}
-
 private fun ScenePen.drawChurch(base: Offset) {
-    box(base, -8f, -48f, 16f, 53f, CREAM)
-    box(base, -8f, -48f, 5f, 53f, lerpInk(CREAM), inked = false)
-    shape(poly(base, -10f, -48f, 0f, -66f, 10f, -48f), if (snowy) CREAM else SLATE)
-    drawIcicles(base, -9f, 9f, -47.5f)
-    scope.drawLine(light.ink, base + Offset(0f, -66 * dp), base + Offset(0f, -73 * dp), 1.6f * dp, StrokeCap.Round)
-    scope.drawLine(light.ink, base + Offset(-2.4f * dp, -70.5f * dp), base + Offset(2.4f * dp, -70.5f * dp), 1.6f * dp, StrokeCap.Round)
-    window(base, -2.8f, -42f, 5.6f, 9f, lit(0.3f))
-    scope.drawCircle(light.tint(LAMP), 2f * dp, base + Offset(0f, -36 * dp))
+    drawArt(IGLESIA, base, lamps = listOf(0.3f), inhabited = false)
 }
 
 private fun ScenePen.drawSmoke(base: Offset, elapsed: Float, phase: Float) {
@@ -475,27 +380,12 @@ private fun ScenePen.drawTent(base: Offset) {
     ink(front)
 }
 
-private val ScenePen.lighthouseBase get() = Offset(46 * dp, horizon - 72 * dp)
-
-private fun ScenePen.drawLighthouse() {
-    val base = lighthouseBase
-    box(base, -26f, -9f, 17f, 12f, CREAM)
-    shape(poly(base, -28f, -9f, -17.5f, -17f, -7f, -9f), ROOF)
-    window(base, -20f, -6f, 4.5f, 5f, lit(0.35f))
-
-    shape(poly(base, -8f, 4f, -5.5f, -36f, 5.5f, -36f, 8f, 4f), CREAM)
-    fill(poly(base, -7.4f, -5f, -6.7f, -15f, 6.7f, -15f, 7.4f, -5f), Color(0xFFD9604F))
-    fill(poly(base, -6.1f, -25f, -5.5f, -34f, 5.5f, -34f, 6.1f, -25f), Color(0xFFD9604F))
-    ink(poly(base, -8f, 4f, -5.5f, -36f, 5.5f, -36f, 8f, 4f))
-    box(base, -4.5f, -45f, 9f, 9f, if (light.lampsOn) LAMP else CREAM)
-    if (light.lampsOn) scope.drawRect(LAMP, base + Offset(-3.6f * dp, -44 * dp), Size(7.2f * dp, 7.2f * dp))
-    shape(poly(base, -7f, -36f, -7f, -38f, 7f, -38f, 7f, -36f), INK)
-    shape(poly(base, -6f, -45f, 0f, -53f, 6f, -45f), Color(0xFFD9604F))
-}
+/** El dibujo incluye la casa del farero, y la torre no cae en su centro. */
+private val ScenePen.lighthouseBase get() = Offset(LIGHTHOUSE_X * dp, horizon - 72 * dp)
 
 /** Haz del faro: barre despacio y se aparta del texto quedándose en lo alto. */
 private fun ScenePen.drawBeam(elapsed: Float) {
-    val lamp = lighthouseBase + Offset(0f, -40.5f * dp)
+    val lamp = lighthouseBase + Offset(8.4f * dp, -42f * dp)
     val strength = 0.5f + 0.5f * sin(cycleAngle(elapsed, 75))
     rotate(scope, 7f * sin(cycleAngle(elapsed, 40)), lamp) {
         for (side in listOf(-1f, 1f)) {
@@ -632,7 +522,7 @@ private fun ScenePen.drawWhitecaps(elapsed: Float) {
 
 private fun ScenePen.drawSailboat(elapsed: Float) {
     // Se queda a un lado: por el centro va el texto.
-    val x = 0.705f + 0.012f * sin(cycleAngle(elapsed, 8))
+    val x = SAILBOAT_X + SAILBOAT_SWAY * sin(cycleAngle(elapsed, 8))
     val base = at(x, SEA_TOP + 9f + 1.2f * sin(cycleAngle(elapsed, 110)))
     rotate(scope, if (spec.windy) windward * 9f + 6f * sin(cycleAngle(elapsed, 170)) else 3f * sin(cycleAngle(elapsed, 95)), base) {
         scope.drawLine(light.ink, base, base - Offset(0f, 25 * dp), 1.6f * dp)
@@ -646,45 +536,51 @@ private fun ScenePen.drawSailboat(elapsed: Float) {
 
 private val ROOF = Color(0xFFCF6B4A)
 private val SLATE = Color(0xFF66708C)
-private val DOOR = Color(0xFF7A4B3A)
 private val STONE = Color(0xFFE2C3A0)
 private val STONE_SHADE = Color(0xFF9A8290)
-private val TEAL = Color(0xFF4FA3A0)
 private val WALLS = listOf(Color(0xFFF6DDB5), Color(0xFFE9A98A), Color(0xFFF3E6CB), Color(0xFFF0C27A))
 
-private const val SPIRE_DP = 17f
 private val BEACON = Color(0xFFFF6B5E)
-private val CRANE = Color(0xFFF2B84B)
 private val FROST_LEAF = Color(0xFFC9DCD8)
 
-/** Distancia al borde, ancho y alto de cada torre del fondo. */
-private val SKYLINE = listOf(
-    Triple(6f, 16f, 104f), Triple(27f, 18f, 122f), Triple(50f, 15f, 96f),
-    Triple(73f, 17f, 116f), Triple(96f, 14f, 84f),
-)
-private val METROPOLIS_LEFT = listOf(
-    Block(39f, 22f, 108f, Color(0xFF5E9DB8), Roof.SPIRE, glass = true),
-    Block(13f, 27f, 86f, Color(0xFF8D86B0), Roof.STEP, glass = true),
-    Block(63f, 24f, 78f, Color(0xFFE9A07C), Roof.TANK),
-    Block(85f, 21f, 54f, Color(0xFF6FB3AC), Roof.SLANT, glass = true),
-)
-private val METROPOLIS_RIGHT = listOf(
-    Block(60f, 23f, 98f, Color(0xFF6CB0B4), Roof.SLANT, glass = true),
-    Block(35f, 23f, 112f, Color(0xFF7C8FC0), Roof.SPIRE, glass = true),
-    Block(11f, 25f, 80f, Color(0xFFF0BE72), Roof.FLAT),
-    Block(85f, 24f, 62f, Color(0xFFDF8A74), Roof.STEP),
+/** Lo que se hunden los edificios de atrás: más que la puerta más alta con su farol. */
+private const val REAR_SINK = 16f
+private const val FRONT_SINK = 8f
+
+/** Por dónde navega el velero y cuánto se mueve, en fracción de pantalla. */
+private const val SAILBOAT_X = 0.695f
+private const val SAILBOAT_SWAY = 0.006f
+
+// De fuera adentro se alternan uno de atrás, más alto, y uno de delante que lo pisa.
+private val METROPOLIS_BLOCKS = listOf(
+    Block(true, 10f, 22f, antenna = 125f, rear = true) { METRO_1 },
+    Block(true, 31f, 24f) { METRO_3 },
+    Block(true, 52f, 27f, rear = true) { METRO_2 },
+    Block(true, 72f, 21f) { METRO_4 },
+    Block(false, 10f, 23f, antenna = 129f, rear = true) { METRO_6 },
+    Block(false, 32f, 25f) { METRO_7 },
+    Block(false, 52f, 23f, rear = true) { METRO_5 },
+    Block(false, 72f, 24f) { METRO_8 },
+    // Hacia el centro, cada vez más bajo.
+    Block(true, 91f, 24f, tiled = true, rear = true) { CIUDAD_3 },
+    Block(true, 110f, 25f) { CIUDAD_4 },
+    Block(false, 94f, 25f, tiled = true, rear = true) { CIUDAD_7 },
+    Block(false, 113f, 24f) { CIUDAD_8 },
 )
 
-private val TOWN_LEFT = listOf(
-    Block(13f, 26f, 40f, WALLS[1], Roof.GABLE),
-    Block(40f, 25f, 48f, WALLS[0], Roof.GABLE),
-    Block(90f, 24f, 33f, WALLS[3], Roof.GABLE),
-)
-private val TOWN_RIGHT = listOf(
-    Block(15f, 27f, 44f, WALLS[3], Roof.GABLE),
-    Block(42f, 25f, 52f, WALLS[2], Roof.GABLE),
-    Block(66f, 23f, 41f, Color(0xFF8FBFB4), Roof.GABLE),
-    Block(87f, 20f, 31f, WALLS[1], Roof.GABLE),
+private val TOWN_BLOCKS = listOf(
+    Block(true, 13f, 26f, tiled = true) { TOWN_1 },
+    Block(true, 35f, 25f, tiled = true, rear = true) { TOWN_2 },
+    Block(true, 55f, 24f, tiled = true) { TOWN_3 },
+    Block(false, 14f, 27f, tiled = true) { TOWN_4 },
+    Block(false, 37f, 25f, tiled = true, rear = true) { TOWN_5 },
+    Block(false, 57f, 23f, tiled = true) { TOWN_6 },
+    Block(false, 75f, 20f, tiled = true, rear = true) { TOWN_7 },
+    // Hacia el centro, cada vez más bajo.
+    Block(true, 88f, 20f, tiled = true) { TOWN_7 },
+    Block(true, 106f, 23f, tiled = true, rear = true) { TOWN_6 },
+    Block(false, 93f, 24f, tiled = true) { TOWN_3 },
+    Block(false, 112f, 26f, tiled = true, rear = true) { TOWN_1 },
 )
 
 /**
@@ -694,71 +590,103 @@ private val TOWN_RIGHT = listOf(
  */
 internal val VILLAGE_LAMPS = listOf(0.30f to 0.72f, 0.05f to 0.55f, 0.88f to 0.18f, 0.40f to 0.62f)
 
-/** Alto de cada planta de una casa. */
-private const val FLOOR_DP = 11f
+/** Ancho con el que están dibujadas las casas ilustradas. */
+private const val ART_HOUSE_DP = 28f
+
+/** Con él la torre queda a 46 dp del borde. */
+private const val LIGHTHOUSE_X = 37.6f
 
 // En cada tamaño, las casas de más al borde llevan alguna ventana que aguanta
 // pasadas las once: en un móvil estrecho son las únicas que se ven.
+private val VILLAGE_HOUSES = listOf(
+    House(true, 24f, 30f, WALLS[0], VILLAGE_LAMPS[0]),
+    House(false, 36f, 33f, WALLS[3], VILLAGE_LAMPS[3], always = true),
+    House(true, 67f, 27f, WALLS[1], VILLAGE_LAMPS[1], gable = true, sink = FRONT_SINK),
+    House(false, 62f, 28f, WALLS[2], VILLAGE_LAMPS[2], gable = true, sink = FRONT_SINK + 2f),
+    // Hacia el centro, cada vez más bajo.
+    House(true, 89f, 27f, WALLS[2], 0.45f to 0.22f),
+    House(false, 84f, 27f, WALLS[0], 0.35f to 0.60f),
+)
 private val SMALL_HAMLET_HOUSES = listOf(House(true, 23f, 26f, WALLS[0], 0.28f to 0.70f))
 private val MEDIUM_HAMLET_HOUSES = listOf(
     House(false, 30f, 28f, WALLS[3], 0.68f to 0.25f),
-    House(true, 44f, 27f, WALLS[2], 0.38f to 0.80f),
+    House(true, 44f, 27f, WALLS[2], 0.38f to 0.80f, gable = true),
 )
 private val LARGE_HAMLET_HOUSES = listOf(
     House(true, 20f, 28f, WALLS[1], 0.32f to 0.74f),
-    House(false, 34f, 30f, WALLS[0], 0.05f to 0.58f),
+    House(false, 34f, 30f, WALLS[0], 0.05f to 0.58f, gable = true),
     House(false, 74f, 27f, WALLS[2], 0.66f to 0.22f),
 )
 private val MEDIUM_VILLAGE_HOUSES = listOf(
-    House(true, 19f, 29f, WALLS[3], 0.34f to 0.76f, 0.58f to 0.12f),
-    House(false, 44f, 28f, WALLS[2], 0.70f to 0.27f, 0.05f to 0.48f),
-    House(true, 72f, 27f, WALLS[1], 0.40f to 0.66f),
-    House(false, 16f, 27f, WALLS[1], 0.62f to 0.36f, 0.18f to 0.79f),
-    House(false, 71f, 26f, WALLS[0], 0.55f to 0.30f),
+    House(true, 18f, 29f, WALLS[3], 0.34f to 0.76f, 0.58f to 0.12f, sink = FRONT_SINK),
+    House(false, 36f, 28f, WALLS[2], 0.05f to 0.48f, 0.70f to 0.27f, gable = true, rear = true),
+    House(true, 59f, 27f, WALLS[1], 0.40f to 0.66f, gable = true, sink = FRONT_SINK),
+    House(false, 14f, 27f, WALLS[1], 0.62f to 0.36f, 0.18f to 0.79f, sink = FRONT_SINK),
+    House(false, 58f, 26f, WALLS[0], 0.55f to 0.30f, sink = FRONT_SINK),
+    // Hacia el centro, cada vez más bajo.
+    House(true, 80f, 26f, WALLS[2], 0.42f to 0.73f, 0.64f to 0.21f, rear = true),
+    House(true, 99f, 25f, WALLS[0], 0.31f to 0.57f, sink = FRONT_SINK),
+    House(false, 77f, 26f, WALLS[3], 0.23f to 0.69f, 0.51f to 0.38f, gable = true, rear = true),
+    House(false, 96f, 25f, WALLS[2], 0.65f to 0.32f, gable = true, sink = FRONT_SINK),
 )
 private val LARGE_VILLAGE_HOUSES = listOf(
-    House(true, 15f, 28f, WALLS[1], 0.33f to 0.78f, 0.60f to 0.15f, 0.72f to 0.44f),
-    House(false, 43f, 27f, WALLS[0], 0.20f to 0.68f, 0.52f to 0.36f, 0.05f to 0.75f),
-    House(true, 71f, 26f, WALLS[3], 0.64f to 0.28f, 0.47f to 0.80f),
-    House(false, 16f, 27f, WALLS[3], 0.74f to 0.24f, 0.41f to 0.57f),
-    House(false, 69f, 25f, WALLS[1], 0.30f to 0.65f, 0.77f to 0.50f),
-    House(true, 95f, 23f, WALLS[2], 0.56f to 0.35f),
+    House(true, 13f, 28f, WALLS[1], 0.33f to 0.78f, 0.15f to 0.60f, 0.72f to 0.44f, rear = true),
+    House(false, 36f, 27f, WALLS[0], 0.20f to 0.68f, 0.05f to 0.36f, 0.52f to 0.75f, gable = true, rear = true),
+    House(true, 58f, 26f, WALLS[3], 0.28f to 0.64f, 0.47f to 0.80f, gable = true, rear = true),
+    House(false, 14f, 27f, WALLS[3], 0.74f to 0.24f, 0.41f to 0.57f, sink = FRONT_SINK),
+    House(false, 58f, 25f, WALLS[1], 0.30f to 0.65f, 0.77f to 0.50f, sink = FRONT_SINK),
+    House(true, 78f, 23f, WALLS[2], 0.56f to 0.35f, gable = true, sink = FRONT_SINK),
+    // Hacia el centro, cada vez más bajo.
+    House(true, 97f, 26f, WALLS[1], 0.37f to 0.71f, 0.52f to 0.26f, rear = true),
+    House(true, 115f, 24f, WALLS[0], 0.61f to 0.29f, sink = FRONT_SINK),
+    House(false, 77f, 26f, WALLS[2], 0.44f to 0.19f, 0.67f to 0.33f, gable = true, rear = true),
+    House(false, 96f, 25f, WALLS[3], 0.25f to 0.59f, gable = true, sink = FRONT_SINK),
 )
-private val TOWN_HALL_LAMPS = listOf(0.62f, 0.31f, 0.46f)
 
-private val WOOD = Color(0xFFA9764F)
+/** Lo que luce toda la noche: el reloj del ayuntamiento y la linterna del faro. */
+internal const val ALWAYS_LIT = 0f
+
+/** Las tres ventanas, la esfera del reloj y sus dos agujas. */
+private val TOWN_HALL_LAMPS = listOf(0.62f, 0.31f, 0.46f, ALWAYS_LIT, ALWAYS_LIT, ALWAYS_LIT)
+
 private val SOIL = Color(0xFF9A6B4C)
 private val LEAF = Color(0xFF6D9B47)
 private val SPROUT = Color(0xFFE2933F)
 
-/** Los dos edificios con chimenea, uno por lado. */
-private val TOWN_CHIMNEYS = listOf(true to TOWN_LEFT[1], false to TOWN_RIGHT[1])
+/** Los dos edificios con chimenea, uno por lado, y a cuántos dp de su centro la llevan. */
+private val TOWN_CHIMNEYS = listOf(TOWN_BLOCKS[1] to 6.8f, TOWN_BLOCKS[4] to -5f)
 
 /** Bloques de pisos parejos y de azotea plana: lo que la separa de la grande es que no hay torres. */
-private val MEDIUM_CITY_LEFT = listOf(
-    Block(15f, 30f, 53f, Color(0xFFF3E6CB), Roof.FLAT),
-    Block(43f, 27f, 58f, Color(0xFFDF8A74), Roof.TANK),
-    Block(69f, 26f, 50f, Color(0xFF8FBFB4), Roof.FLAT),
-    Block(92f, 21f, 40f, Color(0xFFF0BE72), Roof.FLAT),
-)
-private val MEDIUM_CITY_RIGHT = listOf(
-    Block(15f, 30f, 57f, Color(0xFF8FB6C4), Roof.FLAT),
-    Block(43f, 27f, 52f, Color(0xFFF2D6A2), Roof.FLAT),
-    Block(69f, 26f, 58f, Color(0xFFE9A98A), Roof.TANK),
-    Block(92f, 21f, 43f, Color(0xFFF3E6CB), Roof.FLAT),
+private val MEDIUM_CITY_BLOCKS = listOf(
+    Block(true, 15f, 30f) { MEDIA_1 },
+    Block(true, 39f, 27f, rear = true) { MEDIA_2 },
+    Block(true, 61f, 26f) { MEDIA_3 },
+    Block(true, 80f, 21f, rear = true) { MEDIA_4 },
+    Block(false, 14f, 27f) { MEDIA_6 },
+    Block(false, 36f, 26f, rear = true) { MEDIA_7 },
+    Block(false, 58f, 30f) { MEDIA_5 },
+    Block(false, 79f, 21f, rear = true) { MEDIA_8 },
+    // Hacia el centro, cada vez más bajo.
+    Block(true, 100f, 24f) { CIUDAD_8 },
+    Block(true, 118f, 21f, rear = true) { MEDIA_8 },
+    Block(false, 94.5f, 25f) { CIUDAD_4 },
+    Block(false, 113f, 21f, rear = true) { MEDIA_4 },
 )
 
-private val CITY_LEFT = listOf(
-    Block(14f, 28f, 72f, Color(0xFFE9A07C), Roof.TANK),
-    Block(62f, 24f, 82f, Color(0xFF6FA8AE), Roof.FLAT),
-    Block(38f, 24f, 55f, Color(0xFFF2D6A2), Roof.GABLE),
-    Block(85f, 25f, 48f, Color(0xFFDF8A74), Roof.DOME),
-)
-private val CITY_RIGHT = listOf(
-    Block(62f, 24f, 84f, Color(0xFF8D86B0), Roof.TANK),
-    Block(13f, 28f, 66f, Color(0xFFF0BE72), Roof.FLAT),
-    Block(38f, 25f, 58f, Color(0xFFE9A98A), Roof.GABLE),
-    Block(85f, 24f, 45f, Color(0xFF7FB2A4), Roof.FLAT),
+private val CITY_BLOCKS = listOf(
+    Block(true, 12f, 28f, rear = true) { CIUDAD_1 },
+    Block(true, 34f, 24f, tiled = true) { CIUDAD_3 },
+    Block(true, 53f, 24f, rear = true) { CIUDAD_2 },
+    Block(true, 73f, 25f) { CIUDAD_4 },
+    Block(false, 10f, 24f, rear = true) { CIUDAD_5 },
+    Block(false, 32f, 28f) { CIUDAD_6 },
+    Block(false, 53f, 25f, tiled = true, rear = true) { CIUDAD_7 },
+    Block(false, 72f, 24f) { CIUDAD_8 },
+    // Hacia el centro, cada vez más bajo.
+    Block(true, 93f, 27f, rear = true) { MEDIA_2 },
+    Block(true, 112f, 26f) { MEDIA_3 },
+    Block(false, 93f, 26f, rear = true) { MEDIA_7 },
+    Block(false, 112f, 27f) { MEDIA_6 },
 )
 
 /** Ancho, alto y desvío de cada piedra, de abajo arriba. */

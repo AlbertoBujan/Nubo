@@ -19,6 +19,7 @@ import kotlin.random.Random
  */
 internal fun ScenePen.drawTerrain() {
     drawBackdrop()
+    drawRearBuildings()
     drawMeadows()
 }
 

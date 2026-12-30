@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="760" viewBox="0 0 340 760">
+  <!-- media-7: bloque con depósito de agua, 26 x 68 dp. 10 px = 1 dp. Suelo en y = 700. -->
+  <g id="pared">
+    <rect x="48" y="140" width="244" height="620" fill="#E9A98A"/>
+  </g>
+  <g id="sombra">
+    <path d="M48,146H292V164H116V760H48Z" fill="#22304A" fill-opacity="0.16"/>
+  </g>
+  <g id="tejado">
+    <rect x="28" y="118" width="284" height="28" fill="#4FA3A0"/>
+  </g>
+  <g id="detalles">
+    <rect x="88" y="44" width="64" height="42" fill="#A9764F"/>
+    <rect x="88" y="44" width="20" height="42" fill="#22304A" fill-opacity="0.2"/>
+    <path d="M94.0,58H146.0M94.0,72H146.0" fill="none" stroke="#22304A" stroke-opacity="0.24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M80.0,44L120.0,26L160.0,44Z" fill="#66708C"/>
+    <path d="M82,449q0,-13 12,-12q5,-7 9,-6q9,-1 9,6q12,-1 12,12Z" fill="#6D9B47"/>
+    <circle cx="93" cy="441" r="3.5" fill="#FFF1DC"/>
+    <circle cx="113" cy="441" r="3.5" fill="#CF6B4A"/>
+    <rect x="76" y="447" width="54" height="15" fill="#A9764F"/>
+    <path d="M149,449q0,-13 12,-12q5,-7 9,-6q9,-1 9,6q12,-1 12,12Z" fill="#6D9B47"/>
+    <circle cx="160" cy="441" r="3.5" fill="#FFF1DC"/>
+    <circle cx="180" cy="441" r="3.5" fill="#CF6B4A"/>
+    <rect x="143" y="447" width="54" height="15" fill="#A9764F"/>
+    <path d="M216,449q0,-13 12,-12q5,-7 9,-6q9,-1 9,6q12,-1 12,12Z" fill="#6D9B47"/>
+    <circle cx="227" cy="441" r="3.5" fill="#FFF1DC"/>
+    <circle cx="247" cy="441" r="3.5" fill="#CF6B4A"/>
+    <rect x="210" y="447" width="54" height="15" fill="#A9764F"/>
+    <rect x="48" y="580" width="244" height="12" fill="#E2C3A0"/>
+    <path d="M85,602H121L129,624H77Z" fill="#4FA3A0"/>
+    <path d="M93.8,602h8.8L97.8,624h-10.4Z" fill="#FFF1DC"/>
+    <path d="M111.4,602h8.8L118.6,624h-10.4Z" fill="#FFF1DC"/>
+    <rect x="147" y="606" width="46" height="94" fill="#7A4B3A"/>
+    <rect x="156" y="617" width="28" height="28.2" fill="#22304A" fill-opacity="0.22"/>
+    <rect x="156" y="653.2" width="28" height="35.8" fill="#22304A" fill-opacity="0.22"/>
+    <circle cx="186" cy="650.2" r="3.5" fill="#F0C27A"/>
+    <path d="M219,602H255L263,624H211Z" fill="#4FA3A0"/>
+    <path d="M227.8,602h8.8L231.8,624h-10.4Z" fill="#FFF1DC"/>
+    <path d="M245.4,602h8.8L252.6,624h-10.4Z" fill="#FFF1DC"/>
+  </g>
+  <g id="contorno" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="16">
+      <path d="M48,146V770M292,146V770"/>
+      <rect x="28" y="118" width="284" height="28"/>
+    </g>
+    <g stroke-width="12">
+      <rect x="88" y="44" width="64" height="42"/>
+      <path d="M80.0,44L120.0,26L160.0,44Z"/>
+      <path d="M147,700V606H193V700"/>
+    </g>
+    <g stroke-width="10">
+      <rect x="84" y="168" width="38" height="60"/>
+      <path d="M78,239H128"/>
+      <rect x="151" y="168" width="38" height="60"/>
+      <path d="M145,239H195"/>
+      <rect x="218" y="168" width="38" height="60"/>
+      <path d="M212,239H262"/>
+      <path d="M84,336V295a19,19 0 0 1 38,0V336Z"/>
+      <path d="M78,347H128"/>
+      <path d="M151,336V295a19,19 0 0 1 38,0V336Z"/>
+      <path d="M145,347H195"/>
+      <path d="M218,336V295a19,19 0 0 1 38,0V336Z"/>
+      <path d="M212,347H262"/>
+      <rect x="84" y="385" width="38" height="42"/>
+      <rect x="151" y="385" width="38" height="42"/>
+      <rect x="218" y="385" width="38" height="42"/>
+      <rect x="84" y="494" width="38" height="60"/>
+      <path d="M78,565H128"/>
+      <rect x="151" y="494" width="38" height="60"/>
+      <path d="M145,565H195"/>
+      <rect x="218" y="494" width="38" height="60"/>
+      <path d="M212,565H262"/>
+      <rect x="81" y="632" width="44" height="46"/>
+      <rect x="215" y="632" width="44" height="46"/>
+    </g>
+    <g stroke-width="8">
+      <path d="M100.0,110V86M140.0,110V86"/>
+      <path d="M48,580H292M48,592H292"/>
+      <path d="M85,602H121L129,624H77Z"/>
+      <path d="M219,602H255L263,624H211Z"/>
+    </g>
+    <g stroke-width="6">
+      <rect x="76" y="447" width="54" height="15"/>
+      <rect x="143" y="447" width="54" height="15"/>
+      <rect x="210" y="447" width="54" height="15"/>
+    </g>
+  </g>
+  <g id="ventanas" fill="#6E9FB5">
+    <rect id="ventana-1" x="88" y="172" width="30" height="52"/>
+    <rect id="ventana-2" x="155" y="172" width="30" height="52"/>
+    <rect id="ventana-3" x="222" y="172" width="30" height="52"/>
+    <path id="ventana-4" d="M88,332V295a15,15 0 0 1 30,0V332Z"/>
+    <path id="ventana-5" d="M155,332V295a15,15 0 0 1 30,0V332Z"/>
+    <path id="ventana-6" d="M222,332V295a15,15 0 0 1 30,0V332Z"/>
+    <rect id="ventana-7" x="88" y="389" width="30" height="34"/>
+    <rect id="ventana-8" x="155" y="389" width="30" height="34"/>
+    <rect id="ventana-9" x="222" y="389" width="30" height="34"/>
+    <rect id="ventana-10" x="88" y="498" width="30" height="52"/>
+    <rect id="ventana-11" x="155" y="498" width="30" height="52"/>
+    <rect id="ventana-12" x="222" y="498" width="30" height="52"/>
+    <rect id="ventana-13" x="85" y="636" width="36" height="38"/>
+    <rect id="ventana-14" x="219" y="636" width="36" height="38"/>
+  </g>
+  <g id="nieve" display="none" fill="#FFF1DC" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="24" y="106" width="292" height="40" rx="14" stroke-width="12"/>
+    <path d="M80.0,44L120.0,26L160.0,44Z" stroke-width="12"/>
+  </g>
+</svg>

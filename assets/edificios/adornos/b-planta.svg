@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="62" height="38" viewBox="0 0 62 38">
+  <!-- b-planta: jardinera con hojas, 42 x 28 px. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M17,31q-7,-8 0,-16q7,8 0,16ZM31,31q-7,-10 0,-21q7,11 0,21ZM45,31q-7,-8 0,-16q7,8 0,16Z" fill="#5B8C4A"/>
+    <path d="M24,31q-7,-9 0,-19q7,10 0,19ZM38,31q-7,-9 0,-19q7,10 0,19Z" fill="#7FAE58"/>
+    <rect x="13" y="29" width="36" height="9" fill="#CF6B4A"/>
+    <path d="M13,38V29H49V38" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

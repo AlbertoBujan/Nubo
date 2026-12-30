@@ -155,7 +155,11 @@ private fun SceneLayers(
                 }
                 SceneLayer(pen) { drawBackdrop() }
                 SceneLayer(pen) { drawFalling(fast.floatValue, FallLayer.FAR) }
-                SceneLayer(pen) { drawMeadows() }
+                // Los de atrás tapan lo que cae a lo lejos: si no, salpicaría en sus fachadas.
+                SceneLayer(pen) {
+                    drawRearBuildings()
+                    drawMeadows()
+                }
                 SceneLayer(pen) {
                     drawWind(fast.floatValue, front = false)
                     drawFalling(fast.floatValue, FallLayer.MIDDLE)

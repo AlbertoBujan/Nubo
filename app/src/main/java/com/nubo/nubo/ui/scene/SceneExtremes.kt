@@ -122,16 +122,11 @@ internal fun ScenePen.drawIcePatches() {
     }
 }
 
-/** Carámbanos que cuelgan de un alero, de [from] a [to] dp de [base]. */
-internal fun ScenePen.drawIcicles(base: Offset, from: Float, to: Float, y: Float) {
+/** Un carámbano, si la lluvia se hiela; el largo depende de su número. */
+internal fun ScenePen.drawIcicle(base: Offset, index: Int, x: Float, y: Float) {
     if (!spec.weather.isFreezing) return
-    val count = ((to - from) / 4.2f).toInt().coerceAtLeast(1)
-    val step = (to - from) / count
-    for (index in 0 until count) {
-        val x = from + step * (index + 0.5f)
-        val length = 3.5f + (index * 7 % 5) * 1.3f
-        fill(poly(base, x - 1.5f, y, x + 1.5f, y, x, y + length), ICICLE)
-    }
+    val length = 3.5f + (index * 7 % 5) * 1.3f
+    fill(poly(base, x - 1.5f, y, x + 1.5f, y, x, y + length), ICICLE)
 }
 
 /** Giro en grados de un árbol: se mece, y con viento fuerte además se dobla. */

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="70" viewBox="0 0 110 70">
+  <!-- escalon-piedra: 90 x 60. Dos peldaños; el borde superior toca la base de la puerta. -->
+  <g id="dibujo">
+    <path d="M16,42H94V70H16Z" fill="#E2C3A0"/>
+    <path d="M24,16H86V42H24Z" fill="#E2C3A0"/>
+    <path d="M24,16H86V26H24Z" fill="#FFF1DC"/>
+    <path d="M16,42H94V52H16Z" fill="#FFF1DC"/>
+    <path d="M16,42H38V70H16Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M24,16H42V42H24Z" fill="#22304A" fill-opacity="0.16"/>
+    <g fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="12">
+      <path d="M24,42V16H86V42"/>
+      <path d="M16,80V42H94V80"/>
+    </g>
+  </g>
+  <g id="nieve" display="none" fill="#FFF1DC" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+    <rect x="19" y="9" width="72" height="15" rx="7.5"/>
+    <rect x="11" y="35" width="88" height="13" rx="6.5"/>
+  </g>
+</svg>

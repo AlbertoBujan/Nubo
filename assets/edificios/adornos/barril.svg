@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="70" height="80" viewBox="0 0 70 80">
+  <!-- barril: 50 x 70. Barril de madera con aros. -->
+  <g id="dibujo">
+    <path d="M22,16H48Q57,50 48,84H22Q13,50 22,16Z" fill="#A9764F"/>
+    <path d="M22,16H30Q23,50 30,84H22Q13,50 22,16Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M35,22V80" fill="none" stroke="#22304A" stroke-opacity="0.3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19,32H51M19,66H51" fill="none" stroke="#66708C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22,16H48Q57,50 48,84M22,84Q13,50 22,16" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+  </g>
+  <g id="nieve" display="none" fill="#FFF1DC" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="17" y="9" width="36" height="13" rx="6.5" stroke-width="6"/>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="38" viewBox="0 0 76 38">
+  <!-- b-escritorio: persona sentada ante una pantalla, 56 x 28 px. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <g fill="#7A4B3A">
+      <circle cx="24" cy="17" r="7"/>
+      <path d="M11,38V34q0,-10 13,-10q13,0 13,10V38Z"/>
+    </g>
+    <rect x="46" y="13" width="17" height="14" fill="#F7F1E4"/>
+    <g fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="46" y="13" width="17" height="14"/>
+      <path d="M54.5,27V35M42,35H63"/>
+    </g>
+  </g>
+</svg>

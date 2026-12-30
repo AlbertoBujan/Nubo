@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="46" height="48" viewBox="0 0 46 48">
+  <!-- v-persona-2: busto con moño en silueta, 24 x 38 px. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <g fill="#7A4B3A">
+      <circle cx="23" cy="14.5" r="4.5"/>
+      <circle cx="23" cy="24" r="8"/>
+      <path d="M11,48V42q0,-11 12,-11q12,0 12,11V48Z"/>
+    </g>
+  </g>
+</svg>

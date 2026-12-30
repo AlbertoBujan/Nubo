@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="200" viewBox="0 0 60 200">
+  <!-- farola: 40 x 190. Farola de calle. El cristal va en luz, apagado. -->
+  <g id="dibujo">
+    <path d="M30,60V210" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+    <path d="M22,76H38" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+    <path d="M21,172H39V200H21Z" fill="#66708C"/>
+    <path d="M21,210V172H39V210" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+    <path d="M17,28H43L39,58H21Z" fill="#66708C"/>
+    <path d="M22,16H38L44,28H16Z" fill="#66708C"/>
+    <g fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
+    <path d="M17,28H43L39,58H21Z"/>
+    <path d="M22,16H38L44,28H16Z"/>
+    </g>
+  </g>
+  <g id="luz">
+    <path d="M22,33H38L35.5,53H24.5Z" fill="#FFF1DC"/>
+  </g>
+  <g id="nieve" display="none" fill="#FFF1DC" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="15" y="8" width="30" height="12" rx="6" stroke-width="6"/>
+    <rect x="14" y="163" width="32" height="12" rx="6" stroke-width="6"/>
+  </g>
+</svg>

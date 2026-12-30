@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="46" height="40" viewBox="0 0 46 40">
+  <!-- v-lampara: lámpara de mesa, 26 x 30; la pantalla es la luz px. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M13,26L17,13H29L33,26Z" fill="#E2C3A0"/>
+    <path d="M13,26L17,13H29L33,26ZM23,26V36M17,37H29" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="luz">
+    <path d="M16.5,23.5L19,15.5H27L29.5,23.5Z" fill="#F7F1E4"/>
+  </g>
+</svg>

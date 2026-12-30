@@ -213,6 +213,7 @@ data class CityWeather(
                 // Solo con nubes que se apartan del astro: si no, fundiría lo mismo.
                 lightOnRight = !(weather == SceneWeather.PARTLY || weather.isShower) ||
                     skyPosition.isLightOnRight(night = phase == SunPhase.NIGHT),
+                decor = locationId.hashCode(),
             )
     }
 

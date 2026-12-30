@@ -1,6 +1,5 @@
 package com.nubo.nubo.ui.scene
 
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -98,16 +97,6 @@ internal class ScenePen(
         if (inked) scope.drawRect(light.ink, topLeft, size, style = outline)
     }
 
-    /** Ventana: de cristal azulado, o amarilla y sin teñir si hay luz dentro. */
-    fun window(base: Offset, x: Float, y: Float, w: Float, h: Float, lit: Boolean) {
-        scope.drawRoundRect(
-            if (lit) LAMP else light.tint(GLASS),
-            base + Offset(x * dp, y * dp),
-            Size(w * dp, h * dp),
-            CornerRadius(0.8f * dp),
-        )
-    }
-
     /** Si la ventana está encendida: cada una se apaga a su hora, según [seed] de 0 a 1. */
     fun lit(seed: Float) = light.lampsOn && seed * 100 < life.lights
 
@@ -197,5 +186,4 @@ internal const val SCENE_CYCLE_SECONDS = 600f
 internal const val INK_DP = 1.6f
 
 internal val LAMP = Color(0xFFFFD98A)
-private val GLASS = Color(0xFF6E9FB5)
 internal val CREAM = Color(0xFFFFF1DC)

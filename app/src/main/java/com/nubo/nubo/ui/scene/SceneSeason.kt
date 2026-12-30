@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import com.nubo.nubo.domain.landscape.Settlement
 import com.nubo.nubo.domain.weather.SunPhase
 import kotlin.math.abs
 import kotlin.math.cos
@@ -89,8 +90,11 @@ internal fun ScenePen.drawParasols() {
     val used = mutableListOf<Pair<Boolean, Float>>()
     for ((index, spot) in spots.withIndex()) {
         val (left, wanted) = spot
+        // En los pueblos y ciudades mayores ahí ya hay un árbol.
+        if (left && spec.landscape.settlement >= Settlement.MEDIUM_VILLAGE) continue
         val reach = min(wanted, limited(wanted + PARASOL_DP) - PARASOL_DP)
-        if (reach < 90f || used.any { it.first == left && abs(it.second - reach) < 2 * PARASOL_DP - 1f }) continue
+        if (reach < 90f || reach - PARASOL_DP < builtReach(left)) continue
+        if (used.any { it.first == left && abs(it.second - reach) < 2 * PARASOL_DP - 1f }) continue
         used += left to reach
         val x = if (left) reach * dp else width - reach * dp
         val sand = Offset(x, groundAt(x) - 1f * dp)

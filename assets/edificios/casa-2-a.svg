@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="520" viewBox="0 0 390 520">
+  <!-- casa-2-a: 2 plantas, 28 x 44 dp. 10 px = 1 dp. Suelo en y = 460. -->
+  <g id="pared">
+    <rect x="63" y="180" width="264" height="340" fill="#F6DDB5"/>
+  </g>
+  <g id="sombra">
+    <path d="M63,186H327V206H137V520H63Z" fill="#22304A" fill-opacity="0.16"/>
+  </g>
+  <g id="tejado">
+    <path d="M28,186H362L298,86H92Z" fill="#CF6B4A"/>
+  </g>
+  <g id="detalles">
+    <!-- hiladas de teja: tinta translúcida, vale para teja y pizarra -->
+    <g fill="none" stroke="#22304A" stroke-opacity="0.24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M82,112 q12.6,11 25.2,0 q12.6,11 25.2,0 q12.6,11 25.2,0 q12.6,11 25.2,0 q12.6,11 25.2,0 q12.6,11 25.2,0 q12.6,11 25.2,0 q12.6,11 25.2,0 q12.6,11 25.2,0 "/>
+      <path d="M66,137 q12.9,11 25.8,0 q12.9,11 25.8,0 q12.9,11 25.8,0 q12.9,11 25.8,0 q12.9,11 25.8,0 q12.9,11 25.8,0 q12.9,11 25.8,0 q12.9,11 25.8,0 q12.9,11 25.8,0 q12.9,11 25.8,0 "/>
+      <path d="M50,162 q13.2,11 26.4,0 q13.2,11 26.4,0 q13.2,11 26.4,0 q13.2,11 26.4,0 q13.2,11 26.4,0 q13.2,11 26.4,0 q13.2,11 26.4,0 q13.2,11 26.4,0 q13.2,11 26.4,0 q13.2,11 26.4,0 q13.2,11 26.4,0 "/>
+    </g>
+    <!-- chimenea de piedra -->
+    <rect x="232" y="36" width="44" height="50" fill="#E2C3A0"/>
+    <rect x="232" y="36" width="15" height="50" fill="#9A8290"/>
+    <!-- contraventanas -->
+    <g fill="#A9764F">
+      <rect x="72" y="216" width="18" height="60"/><rect x="146" y="216" width="18" height="60"/>
+      <rect x="226" y="216" width="18" height="60"/><rect x="300" y="216" width="18" height="60"/>
+    </g>
+    <!-- jardineras -->
+    <g fill="#6D9B47">
+      <path d="M88,428q0,-16 14,-15q4,-9 16,-8q12,-1 16,8q14,-1 14,15Z"/>
+      <path d="M242,428q0,-16 14,-15q4,-9 16,-8q12,-1 16,8q14,-1 14,15Z"/>
+    </g>
+    <g fill="#FFF1DC"><circle cx="102" cy="418" r="4"/><circle cx="134" cy="417" r="4"/><circle cx="256" cy="417" r="4"/><circle cx="288" cy="418" r="4"/></g>
+    <g fill="#CF6B4A"><circle cx="118" cy="412" r="4"/><circle cx="272" cy="412" r="4"/></g>
+    <rect x="84" y="426" width="68" height="18" fill="#A9764F"/>
+    <rect x="238" y="426" width="68" height="18" fill="#A9764F"/>
+    <!-- puerta -->
+    <rect x="172" y="366" width="46" height="94" fill="#7A4B3A"/>
+    <rect x="181" y="377" width="28" height="28" fill="#22304A" fill-opacity="0.22"/>
+    <rect x="181" y="413" width="28" height="36" fill="#22304A" fill-opacity="0.22"/>
+    <circle cx="211" cy="410" r="3.5" fill="#F0C27A"/>
+    <!-- farol -->
+    <path d="M186,322H204L201,346H189Z" fill="#FFF1DC"/>
+  </g>
+  <g id="contorno" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="16">
+      <path d="M63,186V530M327,186V530"/>
+      <path d="M232,86V36M276,36V86M224,36H284"/>
+      <path d="M28,186H362L298,86H92Z"/>
+    </g>
+    <g stroke-width="12">
+      <rect x="96" y="216" width="44" height="60"/><rect x="250" y="216" width="44" height="60"/>
+      <rect x="96" y="342" width="44" height="60"/><rect x="250" y="342" width="44" height="60"/>
+      <path d="M172,460V366H218V460"/>
+      <path d="M84,288H152M238,288H306"/>
+    </g>
+    <g stroke-width="6">
+      <rect x="72" y="216" width="18" height="60"/><rect x="146" y="216" width="18" height="60"/>
+      <rect x="226" y="216" width="18" height="60"/><rect x="300" y="216" width="18" height="60"/>
+      <path d="M72,246H90M146,246H164M226,246H244M300,246H318"/>
+      <rect x="84" y="426" width="68" height="18"/><rect x="238" y="426" width="68" height="18"/>
+      <path d="M195,306V314M183,322L195,313L207,322Z"/>
+      <path d="M186,322H204L201,346H189Z"/>
+    </g>
+  </g>
+  <g id="ventanas" fill="#6E9FB5">
+    <rect id="ventana-1" x="100" y="220" width="36" height="52"/>
+    <rect id="ventana-2" x="254" y="220" width="36" height="52"/>
+    <rect id="ventana-3" x="100" y="346" width="36" height="52"/>
+    <rect id="ventana-4" x="254" y="346" width="36" height="52"/>
+  </g>
+  <g id="nieve" display="none" fill="#FFF1DC" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28,186H362L298,86H92Z" stroke-width="16"/>
+    <path d="M222,38q32,-24 64,0Z" stroke-width="8"/>
+  </g>
+</svg>

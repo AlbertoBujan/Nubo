@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="65" height="100" viewBox="0 0 65 100">
+  <!-- maceta-bola: 45 x 90. Boj redondo. -->
+  <g id="dibujo">
+    <path d="M32.5,49V68" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+    <circle cx="32.5" cy="32.5" r="16.5" fill="#5B8C4A"/>
+    <circle cx="27" cy="27" r="7" fill="#7FAE58"/>
+    <path d="M16,32.5a16.5,16.5 0 1 0 33,0a16.5,16.5 0 1 0 -33,0Z" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+    <path d="M17,68H48L43,100H22Z" fill="#CF6B4A"/>
+    <path d="M17,68H27L29,100H22Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M23.5,110L17,68H48L41.5,110" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+  </g>
+  <g id="nieve" display="none" fill="#FFF1DC" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17,29A16.5,16.5 0 0 1 48,29Q32.5,37 17,29Z" stroke-width="8"/>
+    <rect x="13" y="59" width="39" height="13" rx="6.5" stroke-width="6"/>
+  </g>
+</svg>

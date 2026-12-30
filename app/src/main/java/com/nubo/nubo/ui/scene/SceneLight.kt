@@ -141,6 +141,8 @@ data class SceneSpec(
     val life: SceneLife = SceneLife(),
     /** De qué lado se abren las nubes para dejar ver el sol o la luna. */
     val lightOnRight: Boolean = true,
+    /** Qué combinación de adornos llevan los edificios: cada ciudad tiene la suya. */
+    val decor: Int = 0,
 ) {
     /** Si hay algo que a 15 fotogramas por segundo iría a tirones. */
     val needsFastClock: Boolean

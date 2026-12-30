@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="46" height="50" viewBox="0 0 46 50">
+  <!-- v-planta: maceta con hojas, 26 x 40 px. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M21,41q-13,-3 -11,-21q13,5 11,21ZM25,41q13,-3 11,-21q-13,5 -11,21Z" fill="#5B8C4A"/>
+    <path d="M23,41q-11,-16 0,-31q11,15 0,31Z" fill="#7FAE58"/>
+    <path d="M14,39H32L30,50H16Z" fill="#CF6B4A"/>
+    <path d="M16,50L14,39H32L30,50" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

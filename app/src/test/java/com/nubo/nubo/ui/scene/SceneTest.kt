@@ -164,14 +164,14 @@ class SceneContrastTest {
 
     @Test
     fun `a las once ninguna poblacion se queda a oscuras`() {
-        for ((widthDp, textScale) in listOf(411 to 1f, 360 to 1f, 248 to 1f, 248 to 1.3f)) for (terrain in Terrain.entries)
+        for ((widthDp, textScale) in listOf(411 to 1f, 360 to 1f, 248 to 1f, 248 to 1.3f, 248 to 1.5f)) for (terrain in Terrain.entries)
             for (settlement in Settlement.entries - Settlement.WILD) for (hour in listOf(23f, 23.9f)) {
                 fun at(lights: Int) = render(
                     SceneSpec(Landscape(terrain, settlement), SunPhase.NIGHT, life = SceneLife(lights = lights)), widthDp, textScale,
                 )
-                // Una ventana entera mide unos 10 píxeles a esta escala.
+                // Una ventana de las casas dibujadas son 6 píxeles a esta escala.
                 val lit = changed(at(lightsAt(hour, settlement)), at(0))
-                assertTrue("$settlement, $terrain, $widthDp dp, letra $textScale, $hour h: $lit", lit >= 8)
+                assertTrue("$settlement, $terrain, $widthDp dp, letra $textScale, $hour h: $lit", lit >= 5)
             }
     }
 
@@ -184,6 +184,27 @@ class SceneContrastTest {
                 changed(render(spec, 411, 1f), render(spec, 411, 1f, buildings = false))
             }
             built.zipWithNext { smaller, bigger -> assertTrue("$terrain: $built", bigger > smaller * 1.05) }
+        }
+    }
+
+    @Test
+    fun `el pueblo pequeno conserva una casa a cada lado aunque no quepa mas`() {
+        val spec = SceneSpec(Landscape(Terrain.INLAND, Settlement.VILLAGE))
+        val built = render(spec, 248, 1.3f)
+        val empty = render(spec, 248, 1.3f, buildings = false)
+        val half = built.width / 2
+        for (from in listOf(0, half)) {
+            fun side(image: Bitmap) = Bitmap.createBitmap(image, from, 0, half, image.height)
+            assertTrue("lado que empieza en $from", changed(side(built), side(empty)) > 100)
+        }
+    }
+
+    @Test
+    fun `cada ciudad lleva siempre los mismos adornos, y otra ciudad, otros`() {
+        for (settlement in Settlement.entries - Settlement.WILD) {
+            fun city(decor: Int) = render(SceneSpec(Landscape(Terrain.INLAND, settlement), decor = decor), 411, 1f)
+            assertEquals("$settlement", 0, changed(city(5), city(5)))
+            assertTrue("$settlement", (6..9).any { changed(city(5), city(it)) > 0 })
         }
     }
 
@@ -361,7 +382,7 @@ class SceneContrastTest {
         elapsed: Float = 2f,
         buildings: Boolean = true,
     ): Bitmap {
-        val bitmap = Bitmap.createBitmap((widthDp * SCALE).toInt(), (320 * SCALE).toInt(), Bitmap.Config.ARGB_8888)
+        val bitmap = Bitmap.createBitmap((widthDp * SCALE).toInt(), (320 * maxOf(1f, textScale) * SCALE).toInt(), Bitmap.Config.ARGB_8888)
         val size = Size(bitmap.width.toFloat(), bitmap.height.toFloat())
         CanvasDrawScope().draw(Density(SCALE), LayoutDirection.Ltr, Canvas(bitmap.asImageBitmap()), size) {
             with(ScenePen(this, SceneLight(spec), size.width, size.height, 0f, HeaderText(textScale, textScale), sky = sky)) {
@@ -371,6 +392,7 @@ class SceneContrastTest {
                 drawFalling(elapsed, FallLayer.HORIZON)
                 drawBackdrop()
                 drawFalling(elapsed, FallLayer.FAR)
+                if (buildings) drawRearBuildings()
                 drawMeadows()
                 drawWind(elapsed, front = false)
                 drawFalling(elapsed, FallLayer.MIDDLE)

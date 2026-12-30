@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="60" viewBox="0 0 140 60">
+  <!-- arbusto-2: 120 x 50. Bajo y ancho. -->
+  <g id="dibujo">
+    <path d="M16,60V44A14,14 0 0 1 36,31A18,18 0 0 1 70,28A18,18 0 0 1 104,30A13,13 0 0 1 124,46V60Z" fill="#5B8C4A"/>
+    <circle cx="50" cy="33" r="9" fill="#7FAE58"/>
+    <circle cx="88" cy="35" r="8" fill="#7FAE58"/>
+    <circle cx="28" cy="47" r="6" fill="#7FAE58"/>
+    <circle cx="112" cy="48" r="5" fill="#7FAE58"/>
+    <path d="M16,70V44A14,14 0 0 1 36,31A18,18 0 0 1 70,28A18,18 0 0 1 104,30A13,13 0 0 1 124,46V70" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+  </g>
+  <g id="nieve" display="none" fill="#FFF1DC" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16,44A14,14 0 0 1 36,31A18,18 0 0 1 70,28A18,18 0 0 1 104,30A13,13 0 0 1 124,46q-9,8 -18,0q-9,8 -18,0q-9,8 -18,0q-9,8 -18,0q-9,8 -18,0q-9,8 -18,0Z" stroke-width="12"/>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="65" height="105" viewBox="0 0 65 105">
+  <!-- maceta-hojas: 45 x 95, de hojas largas. -->
+  <g id="dibujo">
+    <path d="M26,72Q11,52 17,26Q25,34 27,44Q27,28 32.5,16Q38,28 38,44Q40,34 48,26Q54,52 39,72Z" fill="#5B8C4A"/>
+    <path d="M32.5,68Q28,46 32.5,28Q37,46 32.5,68Z" fill="#7FAE58"/>
+    <path d="M26,68Q17,52 20,38Q26,52 26,68Z" fill="#7FAE58"/>
+    <path d="M39,68Q48,52 45,38Q39,52 39,68Z" fill="#7FAE58"/>
+    <path d="M26,72Q11,52 17,26Q25,34 27,44Q27,28 32.5,16Q38,28 38,44Q40,34 48,26Q54,52 39,72" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+    <path d="M17,72H48L43,105H22Z" fill="#CF6B4A"/>
+    <path d="M17,72H27L29,105H22Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M23.5,115L17,72H48L41.5,115" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+  </g>
+  <g id="nieve" display="none" fill="#FFF1DC" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+    <rect x="13" y="63" width="39" height="13" rx="6.5"/>
+  </g>
+</svg>

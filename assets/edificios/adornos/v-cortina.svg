@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="52" viewBox="0 0 48 52">
+  <!-- v-cortina: cortina recogida a los lados, 28 x 42 px. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <g fill="#CF6B4A">
+      <rect x="10" y="10" width="28" height="6"/>
+      <path d="M10,12H22q-1,14 -8,20q-2,9 0,20H10Z"/>
+      <path d="M38,12H26q1,14 8,20q2,9 0,20H38Z"/>
+    </g>
+  </g>
+</svg>

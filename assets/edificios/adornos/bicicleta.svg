@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="95" viewBox="0 0 150 95">
+  <!-- bicicleta: 130 x 85. Bicicleta de paseo. -->
+  <g id="dibujo">
+    <circle cx="38" cy="67" r="22" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+    <circle cx="112" cy="67" r="22" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+    <path d="M38,67L58,36L70,67ZM58,36H98L70,67M98,36L112,67" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="14"/>
+    <path d="M38,67L58,36L70,67ZM58,36H98L70,67M98,36L112,67" fill="none" stroke="#CF6B4A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M58,36L56,26M50,24H64M98,36L96,22H108" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+    <circle cx="38" cy="67" r="4" fill="#22304A"/>
+    <circle cx="112" cy="67" r="4" fill="#22304A"/>
+    <circle cx="70" cy="67" r="5" fill="#22304A"/>
+  </g>
+  <g id="nieve" display="none" fill="#FFF1DC" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="47" y="14" width="20" height="11" rx="5.5" stroke-width="6"/>
+    <rect x="93" y="12" width="18" height="11" rx="5.5" stroke-width="6"/>
+    <rect x="64" y="26" width="28" height="11" rx="5.5" stroke-width="6"/>
+  </g>
+</svg>

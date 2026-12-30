@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="70" height="80" viewBox="0 0 70 80">
+  <!-- maceta-flores: 50 x 70. Maceta baja con flores. -->
+  <g id="dibujo">
+    <path d="M18,48V38A10,10 0 0 1 28,26A12,12 0 0 1 47,22A9,9 0 0 1 54,38V48Z" fill="#7FAE58"/>
+    <circle cx="26" cy="36" r="5" fill="#F2A0B5"/>
+    <circle cx="38" cy="25" r="5" fill="#FFE08A"/>
+    <circle cx="48" cy="35" r="5" fill="#B79BDD"/>
+    <circle cx="37" cy="39" r="4.5" fill="#F7F1E4"/>
+    <path d="M18,48V38A10,10 0 0 1 28,26A12,12 0 0 1 47,22A9,9 0 0 1 54,38V48" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+    <path d="M16,48H54L49,80H21Z" fill="#CF6B4A"/>
+    <path d="M16,48H26L28,80H21Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M22.5,90L16,48H54L47.5,90" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+  </g>
+  <g id="nieve" display="none" fill="#FFF1DC" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M27,27A12,12 0 0 1 47,22q-4,7 -10,2q-4,7 -10,3Z" stroke-width="6"/>
+    <rect x="12" y="40" width="46" height="13" rx="6.5" stroke-width="6"/>
+  </g>
+</svg>

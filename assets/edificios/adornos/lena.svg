@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="70" viewBox="0 0 120 70">
+  <!-- lena: 100 x 60. Leña apilada, vista de testa. -->
+  <g id="dibujo">
+    <circle cx="30" cy="56" r="14" fill="#E2C3A0"/>
+    <circle cx="30" cy="56" r="5" fill="#A9764F"/>
+    <circle cx="30" cy="56" r="14" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+    <circle cx="60" cy="56" r="14" fill="#E2C3A0"/>
+    <circle cx="60" cy="56" r="5" fill="#A9764F"/>
+    <circle cx="60" cy="56" r="14" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+    <circle cx="90" cy="56" r="14" fill="#E2C3A0"/>
+    <circle cx="90" cy="56" r="5" fill="#A9764F"/>
+    <circle cx="90" cy="56" r="14" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+    <circle cx="45" cy="32" r="14" fill="#E2C3A0"/>
+    <circle cx="45" cy="32" r="5" fill="#A9764F"/>
+    <circle cx="45" cy="32" r="14" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+    <circle cx="75" cy="32" r="14" fill="#E2C3A0"/>
+    <circle cx="75" cy="32" r="5" fill="#A9764F"/>
+    <circle cx="75" cy="32" r="14" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+  </g>
+  <g id="nieve" display="none" fill="#FFF1DC" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30,32A15,15 0 0 1 60,26A15,15 0 0 1 90,32q-7.5,7 -15,0q-7.5,7 -15,0q-7.5,7 -15,0q-7.5,7 -15,0Z" stroke-width="6"/>
+  </g>
+</svg>

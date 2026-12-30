@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="46" height="40" viewBox="0 0 46 40">
+  <!-- v-libros: balda con libros, 26 x 30 px. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <rect x="11" y="10" width="6" height="24" fill="#CF6B4A"/>
+    <rect x="17" y="19" width="5" height="15" fill="#F7F1E4"/>
+    <rect x="22" y="14" width="6" height="20" fill="#7A4B3A"/>
+    <path d="M29,34H34.5L36,21L31,20Z" fill="#4FA3A0"/>
+    <path d="M13,37H33" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

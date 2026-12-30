@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="760" viewBox="0 0 250 760">
+  <!-- metro-4: torre de cristal con remate inclinado, 21 x 68 dp. 10 px = 1 dp. Suelo en y = 700. -->
+  <g id="pared">
+    <path d="M28.0,760V112L222.0,36V760Z" fill="#6FB3AC"/>
+  </g>
+  <g id="sombra">
+    <path d="M28.0,130L222.0,54V68L82.0,122.8V760H28.0Z" fill="#22304A" fill-opacity="0.16"/>
+  </g>
+  <g id="tejado">
+    <path d="M28.0,104L222.0,28V54L28.0,130Z" fill="#66708C"/>
+  </g>
+  <g id="detalles">
+    <rect x="67" y="590" width="116" height="16" fill="#66708C"/>
+    <rect x="97" y="620" width="56" height="80" fill="#7A4B3A"/>
+    <rect x="105" y="630" width="16" height="58" fill="#22304A" fill-opacity="0.22"/>
+    <rect x="129" y="630" width="16" height="58" fill="#22304A" fill-opacity="0.22"/>
+  </g>
+  <g id="contorno" fill="none" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="16">
+      <path d="M28.0,104L222.0,28V54L28.0,130Z"/>
+      <path d="M28.0,130V770M222.0,54V770"/>
+    </g>
+    <g stroke-width="12">
+      <path d="M97.0,700V620H153.0V700"/>
+    </g>
+    <g stroke-width="8">
+      <path d="M48,142.2L117,115.1L117,188L48,188Z"/>
+      <path d="M133,108.9L202,81.8L202,188L133,188Z"/>
+      <rect x="48" y="218" width="69" height="38"/>
+      <rect x="133" y="218" width="69" height="38"/>
+      <rect x="48" y="295" width="69" height="38"/>
+      <rect x="133" y="295" width="69" height="38"/>
+      <rect x="48" y="372" width="69" height="38"/>
+      <rect x="133" y="372" width="69" height="38"/>
+      <rect x="48" y="449" width="69" height="38"/>
+      <rect x="133" y="449" width="69" height="38"/>
+      <rect x="48" y="526" width="69" height="38"/>
+      <rect x="133" y="526" width="69" height="38"/>
+      <rect x="67" y="590" width="116" height="16"/>
+      <rect x="46" y="624" width="38" height="56"/>
+      <rect x="166" y="624" width="38" height="56"/>
+    </g>
+    <g stroke-width="6">
+      <path d="M125.0,620V700"/>
+    </g>
+  </g>
+  <g id="ventanas" fill="#6E9FB5">
+    <path id="ventana-1" d="M51,145.2L114,118.1L114,185L51,185Z"/>
+    <path id="ventana-2" d="M136,111.9L199,84.8L199,185L136,185Z"/>
+    <rect id="ventana-3" x="51" y="221" width="63" height="32"/>
+    <rect id="ventana-4" x="136" y="221" width="63" height="32"/>
+    <rect id="ventana-5" x="51" y="298" width="63" height="32"/>
+    <rect id="ventana-6" x="136" y="298" width="63" height="32"/>
+    <rect id="ventana-7" x="51" y="375" width="63" height="32"/>
+    <rect id="ventana-8" x="136" y="375" width="63" height="32"/>
+    <rect id="ventana-9" x="51" y="452" width="63" height="32"/>
+    <rect id="ventana-10" x="136" y="452" width="63" height="32"/>
+    <rect id="ventana-11" x="51" y="529" width="63" height="32"/>
+    <rect id="ventana-12" x="136" y="529" width="63" height="32"/>
+    <rect id="ventana-13" x="49" y="627" width="32" height="50"/>
+    <rect id="ventana-14" x="169" y="627" width="32" height="50"/>
+  </g>
+  <g id="nieve" display="none" fill="#FFF1DC" stroke="#22304A" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28.0,104L222.0,28V54L28.0,130Z" stroke-width="16"/>
+  </g>
+</svg>

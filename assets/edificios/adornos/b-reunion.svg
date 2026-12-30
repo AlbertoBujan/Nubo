@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="38" viewBox="0 0 76 38">
+  <!-- b-reunion: dos bustos en silueta, 56 x 28 px. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <g fill="#7A4B3A">
+      <circle cx="23" cy="19" r="6.5"/>
+      <path d="M10,38V36q0,-9 13,-9q13,0 13,9V38Z"/>
+      <circle cx="53" cy="16.5" r="6.5"/>
+      <path d="M40,38V34q0,-9 13,-9q13,0 13,9V38Z"/>
+    </g>
+  </g>
+</svg>

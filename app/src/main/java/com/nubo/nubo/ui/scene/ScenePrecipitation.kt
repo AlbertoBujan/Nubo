@@ -298,8 +298,8 @@ private fun ScenePen.fallFloor(layer: FallLayer, x: Float, depth: Float): Float 
             Terrain.MOUNTAIN -> -30f + depth * 24f
         } * dp
         FallLayer.MIDDLE -> groundAt(x) + (1f + depth * 4f) * dp
-        // Más arriba salpicaría en las fachadas.
-        FallLayer.NEAR -> groundAt(x) + (11f + depth * 13f) * dp
+        // Más arriba salpicaría en el pie de la fila de delante.
+        FallLayer.NEAR -> groundAt(x) + (17f + depth * 7f) * dp
     }
 }
 

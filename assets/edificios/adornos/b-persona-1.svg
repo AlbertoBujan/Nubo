@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="38" viewBox="0 0 56 38">
+  <!-- b-persona-1: busto en silueta para banda de cristal, 36 x 28 px. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <g fill="#7A4B3A">
+      <circle cx="28" cy="17" r="7"/>
+      <path d="M10,38V34q0,-11 18,-11q18,0 18,11V38Z"/>
+    </g>
+  </g>
+</svg>
