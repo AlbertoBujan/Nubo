@@ -1,0 +1,185 @@
+app/src/main/java/com/nubo/nubo/ui/scene/SceneArt.kt
+  s_9f31548753d157::t_8c0833c62abf35 1-114
+app/src/main/java/com/nubo/nubo/ui/scene/SceneDecor.kt
+  s_9f31548753d157::t_694f640f87468a 1-152
+app/src/main/java/com/nubo/nubo/ui/scene/SceneExtremes.kt
+  s_9f31548753d157::t_5dee8fdcee32f2 125-126,128-129
+app/src/main/java/com/nubo/nubo/ui/scene/SceneLight.kt
+  s_9f31548753d157::t_a88952d6de14e5 144-145
+app/src/main/java/com/nubo/nubo/ui/scene/SceneSkyline.kt
+  s_9f31548753d157::t_fedf4439cc2b88 1-106
+app/src/main/java/com/nubo/nubo/ui/weather/WeatherUiState.kt
+  s_9f31548753d157::t_45a5df78587978 216
+app/src/test/java/com/nubo/nubo/ui/scene/SceneArtTest.kt
+  s_9f31548753d157::t_d23ad81b537fd0 1-37
+assets/edificios/adornos/arbusto-1.svg
+  s_9f31548753d157::t_7da889eb9be719 1-13
+assets/edificios/adornos/arbusto-2.svg
+  s_9f31548753d157::t_ebd279f3569a46 1-14
+assets/edificios/adornos/arbusto-flores.svg
+  s_9f31548753d157::t_fc23634dc37865 1-17
+assets/edificios/adornos/b-escritorio.svg
+  s_9f31548753d157::t_1ee1f0e64d13f4 1-14
+assets/edificios/adornos/b-persona-1.svg
+  s_9f31548753d157::t_8c5497b925684d 1-9
+assets/edificios/adornos/b-persona-2.svg
+  s_9f31548753d157::t_2abc62f2eb26c9 1-10
+assets/edificios/adornos/b-planta.svg
+  s_9f31548753d157::t_8d62344713ea78 1-9
+assets/edificios/adornos/b-reunion.svg
+  s_9f31548753d157::t_45795a256ff8ba 1-11
+assets/edificios/adornos/banco.svg
+  s_9f31548753d157::t_73f87d07f759a9 1-17
+assets/edificios/adornos/barril.svg
+  s_9f31548753d157::t_dd390f8f177059 1-13
+assets/edificios/adornos/bicicleta.svg
+  s_9f31548753d157::t_25ff6e62d376b8 1-18
+assets/edificios/adornos/buzon.svg
+  s_9f31548753d157::t_c2456d845767e8 1-13
+assets/edificios/adornos/escalon-ancho.svg
+  s_9f31548753d157::t_4b6a34d29e80d1 1-15
+assets/edificios/adornos/escalon-madera.svg
+  s_9f31548753d157::t_78fb90ee85fef2 1-20
+assets/edificios/adornos/escalon-piedra.svg
+  s_9f31548753d157::t_dcc260e1ae7c99 1-19
+assets/edificios/adornos/farola.svg
+  s_9f31548753d157::t_f0389db854e58c 1-22
+assets/edificios/adornos/lena.svg
+  s_9f31548753d157::t_9a39cd4008e19f 1-23
+assets/edificios/adornos/maceta-bola.svg
+  s_9f31548753d157::t_03842eaac36b59 1-16
+assets/edificios/adornos/maceta-flores.svg
+  s_9f31548753d157::t_425ca1e67983ca 1-18
+assets/edificios/adornos/maceta-hojas.svg
+  s_9f31548753d157::t_97e03ab2276627 1-16
+assets/edificios/adornos/v-cortina.svg
+  s_9f31548753d157::t_e2112ea4dee51b 1-10
+assets/edificios/adornos/v-gato.svg
+  s_9f31548753d157::t_1db3d2093b21af 1-11
+assets/edificios/adornos/v-lampara.svg
+  s_9f31548753d157::t_2bda2a951ef97e 1-10
+assets/edificios/adornos/v-libros.svg
+  s_9f31548753d157::t_6af4b467b16c60 1-10
+assets/edificios/adornos/v-persona-1.svg
+  s_9f31548753d157::t_23e0edce385275 1-9
+assets/edificios/adornos/v-persona-2.svg
+  s_9f31548753d157::t_dae9e61e7c4c8e 1-10
+assets/edificios/adornos/v-planta.svg
+  s_9f31548753d157::t_b153afcff778a7 1-9
+assets/edificios/ayuntamiento.svg
+  s_9f31548753d157::t_fede353000b861 1-71
+assets/edificios/capilla.svg
+  s_9f31548753d157::t_79f4e63abf5be2 1-47
+assets/edificios/casa-1-a.svg
+  s_9f31548753d157::t_435b0e1ebfe72e 1-50
+assets/edificios/casa-1-b.svg
+  s_9f31548753d157::t_a5ce5caba39550 1-50
+assets/edificios/casa-2-a.svg
+  s_9f31548753d157::t_dee2ac3a71865b 1-75
+assets/edificios/casa-2-b.svg
+  s_9f31548753d157::t_175a6f09bbc585 1-64
+assets/edificios/casa-3-a.svg
+  s_9f31548753d157::t_dc337697b33929 1-68
+assets/edificios/casa-3-b.svg
+  s_9f31548753d157::t_92bb8ce39c5fba 1-68
+assets/edificios/ciudad-1.svg
+  s_9f31548753d157::t_eaf1ae4d989569 1-132
+assets/edificios/ciudad-2.svg
+  s_9f31548753d157::t_42342f90f7ae50 1-109
+assets/edificios/ciudad-3.svg
+  s_9f31548753d157::t_75e81d13ad5ab3 1-111
+assets/edificios/ciudad-4.svg
+  s_9f31548753d157::t_205cd6f2d46e43 1-73
+assets/edificios/ciudad-5.svg
+  s_9f31548753d157::t_a9b78108347ba3 1-122
+assets/edificios/ciudad-6.svg
+  s_9f31548753d157::t_22fc7c1d49c07f 1-105
+assets/edificios/ciudad-7.svg
+  s_9f31548753d157::t_6769ff0bd5647d 1-96
+assets/edificios/ciudad-8.svg
+  s_9f31548753d157::t_3803e61826d518 1-98
+assets/edificios/cobertizo.svg
+  s_9f31548753d157::t_1698b7fa9f000b 1-30
+assets/edificios/faro.svg
+  s_9f31548753d157::t_1a30daed20606c 1-49
+assets/edificios/iglesia.svg
+  s_9f31548753d157::t_3c808941d2da5f 1-63
+assets/edificios/media-1.svg
+  s_9f31548753d157::t_52427a12a7183d 1-82
+assets/edificios/media-2.svg
+  s_9f31548753d157::t_2cac07918e7c97 1-103
+assets/edificios/media-3.svg
+  s_9f31548753d157::t_c2b5a61cf6f05c 1-95
+assets/edificios/media-5.svg
+  s_9f31548753d157::t_5f759a31499084 1-105
+assets/edificios/media-6.svg
+  s_9f31548753d157::t_3b022d08011f5d 1-101
+assets/edificios/media-7.svg
+  s_9f31548753d157::t_d849c7f7b27aaf 1-108
+assets/edificios/metro-1.svg
+  s_9f31548753d157::t_72c1f4ebcd5a6e 1-100
+assets/edificios/metro-2.svg
+  s_9f31548753d157::t_fe5554a9f2a9d4 1-93
+assets/edificios/metro-3.svg
+  s_9f31548753d157::t_2abc67f53be724 1-118
+assets/edificios/metro-4.svg
+  s_9f31548753d157::t_53b7033867ed57 1-66
+assets/edificios/metro-5.svg
+  s_9f31548753d157::t_3f70d397a324b6 1-90
+assets/edificios/metro-6.svg
+  s_9f31548753d157::t_18f43375f91fb2 1-103
+assets/edificios/metro-7.svg
+  s_9f31548753d157::t_635b7e9e5b246d 1-123
+assets/edificios/metro-8.svg
+  s_9f31548753d157::t_360c372b9052d1 1-112
+assets/edificios/town-1.svg
+  s_9f31548753d157::t_553be2ba3cf364 1-69
+assets/edificios/town-2.svg
+  s_9f31548753d157::t_2d92e0797ee88c 1-70
+assets/edificios/town-3.svg
+  s_9f31548753d157::t_70a4bdfd7088ae 1-53
+assets/edificios/town-4.svg
+  s_9f31548753d157::t_c2aa0674e5f500 1-69
+assets/edificios/town-5.svg
+  s_9f31548753d157::t_89cd9ee1677226 1-64
+assets/edificios/town-6.svg
+  s_9f31548753d157::t_56903d8e71504e 1-57
+assets/edificios/town-7.svg
+  s_9f31548753d157::t_241fd23217a90e 1-49
+tools/svg-edificios.py
+  s_9f31548753d157::t_4dad4632caa403 1-255
+app/src/main/java/com/nubo/nubo/ui/scene/LandscapeScene.kt
+  s_9f31548753d157::t_9946e489252774 158-162
+app/src/main/java/com/nubo/nubo/ui/scene/SceneArtData.kt
+  s_9f31548753d157::t_146cfeec8a5acb 1-3577
+app/src/main/java/com/nubo/nubo/ui/scene/SceneDecorData.kt
+  s_9f31548753d157::t_b6333aad246f7c 1-463
+app/src/main/java/com/nubo/nubo/ui/scene/ScenePrecipitation.kt
+  s_9f31548753d157::t_6888eccb2638d8 301-302
+app/src/main/java/com/nubo/nubo/ui/scene/SceneSeason.kt
+  s_9f31548753d157::t_d8849c9d4df27b 9,93-94,96-97
+app/src/main/java/com/nubo/nubo/ui/scene/SceneSettlement.kt
+  s_9f31548753d157::t_9eb2843422daf6 13,17,23,30,33-34,37,39-42,44,52-75,89-91,93-94,97-98,101,103,123-124,128-129,132-133,162-198,203,205,208-215,218,221-223,225-227,231-233,237-239,246-247,249-250,255-256,258,266-273,276-295,300-310,318-321,336,383-384,388,525,546-568,571-583,593-597,601-609,613,617,621-630,633-643,646-651,656-657,660-673,676-689
+app/src/main/java/com/nubo/nubo/ui/scene/SceneTerrain.kt
+  s_9f31548753d157::t_c11821d863cccd 22
+assets/edificios/media-4.svg
+  s_9f31548753d157::t_bad8bfbd735fc3 1-73
+assets/edificios/media-8.svg
+  s_9f31548753d157::t_de4d55633f9e1b 1-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4db02977086ccb153f22ed137f0acacc86511810",
+  "prompts": {},
+  "sessions": {
+    "s_9f31548753d157": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "67fb17ff-831c-4052-9b04-674a701009d9",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
