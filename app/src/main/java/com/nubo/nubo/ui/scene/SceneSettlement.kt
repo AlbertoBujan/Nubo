@@ -34,29 +34,29 @@ internal fun ScenePen.drawBuildings() {
         }
         Settlement.VILLAGE -> {
             if (fits(70f)) drawChurch(ground(true, 60f))
-            drawHouse(ground(true, 24f), 30f, 19f, WALLS[0], coast, VILLAGE_LAMPS[0])
-            if (fits(110f)) drawHouse(ground(true, 93f), 27f, 16f, WALLS[1], coast, VILLAGE_LAMPS[1])
-            if (fits(93f)) drawHouse(ground(false, 76f), 28f, 17f, WALLS[2], coast, VILLAGE_LAMPS[2])
-            drawHouse(ground(false, 36f), 33f, 20f, WALLS[3], coast, VILLAGE_LAMPS[3])
+            drawHouse(ground(true, 24f), 30f, 19f, WALLS[0], VILLAGE_LAMPS[0])
+            if (fits(110f)) drawHouse(ground(true, 93f), 27f, 16f, WALLS[1], VILLAGE_LAMPS[1])
+            if (fits(93f)) drawHouse(ground(false, 76f), 28f, 17f, WALLS[2], VILLAGE_LAMPS[2])
+            drawHouse(ground(false, 36f), 33f, 20f, WALLS[3], VILLAGE_LAMPS[3])
         }
         Settlement.SMALL_HAMLET -> {
-            drawHouses(SMALL_HAMLET_HOUSES, coast)
+            drawHouses(SMALL_HAMLET_HOUSES)
             drawShed(ground(true, 50f))
         }
         Settlement.MEDIUM_HAMLET -> {
             drawVegetablePatch(ground(true, 14f))
-            drawHouses(MEDIUM_HAMLET_HOUSES, coast)
+            drawHouses(MEDIUM_HAMLET_HOUSES)
         }
         Settlement.LARGE_HAMLET -> {
             drawChapel(ground(true, 47f))
-            drawHouses(LARGE_HAMLET_HOUSES, coast)
+            drawHouses(LARGE_HAMLET_HOUSES)
         }
         Settlement.MEDIUM_VILLAGE -> {
             drawChurch(ground(true, 46f))
-            drawHouses(MEDIUM_VILLAGE_HOUSES, coast)
+            drawHouses(MEDIUM_VILLAGE_HOUSES)
         }
         Settlement.LARGE_VILLAGE -> {
-            drawHouses(LARGE_VILLAGE_HOUSES, coast)
+            drawHouses(LARGE_VILLAGE_HOUSES)
             drawTownHall(ground(true, 44f))
         }
         Settlement.MEDIUM_CITY -> drawBlocks(MEDIUM_CITY_LEFT, MEDIUM_CITY_RIGHT, coast)
@@ -320,11 +320,11 @@ private class House(
 private fun ScenePen.shows(house: House, houses: List<House>) =
     fits(house.reach) || house.reach == houses.minOf { it.reach }
 
-private fun ScenePen.drawHouses(houses: List<House>, coast: Boolean) {
+private fun ScenePen.drawHouses(houses: List<House>) {
     for (house in houses) {
         if (!shows(house, houses)) continue
         val base = ground(house.left, house.x)
-        drawHouse(base, house.w, house.h, house.wall, coast, house.lamps.first())
+        drawHouse(base, house.w, house.h, house.wall, house.lamps.first())
         house.lamps.drop(1).forEachIndexed { i, lamps ->
             drawHouseWindows(base, house.w, house.h - (i + 1) * FLOOR_DP, lamps)
         }
@@ -406,14 +406,13 @@ private fun ScenePen.drawHouseWindows(base: Offset, w: Float, h: Float, lamps: P
 
 /** [lamps]: cuándo se apaga cada ventana; ver [VILLAGE_LAMPS]. */
 private fun ScenePen.drawHouse(
-    base: Offset, w: Float, h: Float, wall: Color, coast: Boolean, lamps: Pair<Float, Float>,
+    base: Offset, w: Float, h: Float, wall: Color, lamps: Pair<Float, Float>,
 ) {
     val half = w / 2
     val roof = roofColor()
     box(base, half * 0.35f, -h - 16f, 5.5f, 12f, STONE)
     box(base, -half, -h, w, h + 5f, wall)
     box(base, -half, -h, w * 0.3f, h + 5f, lerpInk(wall), inked = false)
-    if (coast) box(base, -half, -4f, w, 9f, TEAL, inked = false)
     scope.drawRect(light.ink, base + Offset(-half * dp, -h * dp), Size(w * dp, (h + 5f) * dp), style = outline)
     shape(poly(base, -half - 3.5f, -h + 1f, -half * 0.55f, -h - 12f, half * 0.55f, -h - 12f, half + 3.5f, -h + 1f), roof)
     drawIcicles(base, -half - 3f, half + 3f, -h + 1.5f)
