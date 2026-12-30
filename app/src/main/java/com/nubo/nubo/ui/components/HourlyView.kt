@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.sp
 import com.nubo.nubo.domain.model.HourlyForecast
 import com.nubo.nubo.domain.model.TemperatureSpread
 import com.nubo.nubo.domain.model.WeatherAlert
+import com.nubo.nubo.domain.weather.RainOutlook
 import com.nubo.nubo.domain.weather.WeatherCode
 import com.nubo.nubo.domain.weather.hourAlerts
 import java.time.LocalDate
@@ -157,6 +158,8 @@ fun HourlyView(
     now: java.time.Instant,
     today: LocalDate,
     modifier: Modifier = Modifier,
+    /** Cuándo empieza o para de llover; va junto al título. */
+    rain: RainOutlook? = null,
     /**
      * Dato que se estrena, o nulo si no hay nada que estrenar.
      *
@@ -205,11 +208,14 @@ fun HourlyView(
     // Luna sí van dentro, pero no son encabezados: son la etiqueta de una
     // tarjetita, y de hecho ni siquiera usan este componente.
     Column(modifier.fillMaxWidth()) {
-        SectionTitle(
-            icon = Glyph.CLOCK,
-            text = stringResource(R.string.next_hours),
-            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
-        )
+        // Con la interfaz o la letra grandes no caben juntos: el aviso baja de línea.
+        FlowRow(
+            Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            SectionTitle(Glyph.CLOCK, stringResource(R.string.next_hours))
+            if (rain != null) RainNotice(rain, Modifier.align(Alignment.CenterVertically))
+        }
 
         NuboCard(
             modifier = Modifier.fillMaxWidth(),
@@ -1131,6 +1137,37 @@ fun WindArrow(tipDegrees: Float, color: Color, modifier: Modifier = Modifier) {
         drawPath(path, ink, style = Stroke(2.2.dp.toPx(), join = StrokeJoin.Round))
         drawPath(path, color)
     }
+}
+
+@Composable
+private fun RainNotice(rain: RainOutlook, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        NuboIcon(if (rain.snow) Glyph.SNOWFLAKE else Glyph.DROP, null, Modifier.size(16.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(rain.label(), color = Color.White, fontSize = 13.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun RainOutlook.label(): String {
+    val what = stringResource(if (snow) R.string.outlook_snow else R.string.outlook_rain)
+    return when (this) {
+        is RainOutlook.StartsIn ->
+            if (minutes == 0) stringResource(R.string.rain_starts_now, what)
+            else stringResource(R.string.rain_starts_in, what, aboutMinutes(minutes))
+        is RainOutlook.StopsIn -> stringResource(R.string.rain_stops_in, aboutMinutes(minutes))
+        is RainOutlook.StartsAt -> stringResource(R.string.rain_starts_at, what, HOUR.format(at))
+        is RainOutlook.StartsBefore -> stringResource(R.string.rain_starts_before, what, HOUR.format(at))
+        is RainOutlook.StopsAt -> stringResource(R.string.rain_stops_at, HOUR.format(at))
+    }
+}
+
+@Composable
+private fun aboutMinutes(minutes: Int): String = when {
+    minutes < 60 -> stringResource(R.string.about_minutes, minutes)
+    minutes < 90 -> stringResource(R.string.about_one_hour)
+    minutes < 120 -> stringResource(R.string.about_hour_and_half)
+    else -> stringResource(R.string.about_two_hours)
 }
 
 @Composable

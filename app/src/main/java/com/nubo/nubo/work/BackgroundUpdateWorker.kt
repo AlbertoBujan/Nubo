@@ -73,6 +73,7 @@ class BackgroundUpdateWorker @JvmOverloads constructor(
             updatedAt = Instant.now(),
             airQualityJson = forecast.airQualityRawJson,
             spreadJson = forecast.spreadRawJson,
+            rainJson = forecast.rainRawJson,
             alertsPending = true,
         )
 

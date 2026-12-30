@@ -148,6 +148,7 @@ class WeatherViewModel(
                 alertsFailed = cached?.alertsFailed == true,
                 airQuality = cached?.airQuality.orEmpty(),
                 spread = cached?.spread.orEmpty(),
+                rain = cached?.rain.orEmpty(),
                 sunTimes = cached?.sunTimes,
                 landscape = storage.loadLandscape(location.locationId),
                 latitude = location.lat,
@@ -225,6 +226,7 @@ class WeatherViewModel(
                     hourly = saved.hourly,
                     airQuality = saved.airQuality.ifEmpty { city.airQuality },
                     spread = saved.spread.ifEmpty { city.spread },
+                    rain = saved.rain,
                     lastUpdated = saved.lastUpdated,
                 )
             }
@@ -432,6 +434,8 @@ class WeatherViewModel(
                 // un dato de hace una hora dice más que un hueco.
                 airQuality = forecast.airQuality.ifEmpty { it.airQuality },
                 spread = forecast.spread.ifEmpty { it.spread },
+                // La anterior no se conserva: sin ella valen las horas, que son nuevas.
+                rain = forecast.rain,
                 lastUpdated = updatedAt,
                 alertsPending = true,
                 timeZone = forecast.timeZone ?: it.timeZone,
@@ -448,6 +452,7 @@ class WeatherViewModel(
             updatedAt = updatedAt,
             airQualityJson = forecast.airQualityRawJson,
             spreadJson = forecast.spreadRawJson,
+            rainJson = forecast.rainRawJson,
             alertsPending = _uiState.value.cities[locationId]?.alertsPending == true,
             alertsFailed = _uiState.value.cities[locationId]?.alertsFailed == true,
         )

@@ -24,6 +24,7 @@ import com.nubo.nubo.domain.model.DailyForecast
 import com.nubo.nubo.domain.model.DailySpread
 import com.nubo.nubo.domain.model.HourlyForecast
 import com.nubo.nubo.domain.model.DistanceUnit
+import com.nubo.nubo.domain.model.RainStep
 import com.nubo.nubo.domain.model.SavedLocation
 import com.nubo.nubo.domain.model.PrecipitationUnit
 import com.nubo.nubo.domain.model.SpeedUnit
@@ -51,6 +52,7 @@ data class CachedWeather(
     val lastUpdated: Instant,
     val airQuality: List<AirQualityForecast> = emptyList(),
     val spread: List<DailySpread> = emptyList(),
+    val rain: List<RainStep> = emptyList(),
     /** Se guardó la previsión, pero no se llegó a saber nada de los avisos. */
     val alertsPending: Boolean = false,
     val alertsFailed: Boolean = false,
@@ -223,6 +225,9 @@ class WeatherStorage(
                 spread = decoded.optJSONObject("spread")
                     ?.let { DailySpread.fromOpenMeteoJson(it) }
                     .orEmpty(),
+                rain = decoded.optJSONObject("rain")
+                    ?.let { RainStep.fromOpenMeteoJson(it) }
+                    .orEmpty(),
                 alertsPending = decoded.optBoolean("alertsPending"),
                 alertsFailed = decoded.optBoolean("alertsFailed"),
             )
@@ -235,7 +240,8 @@ class WeatherStorage(
 
     /**
      * Guarda la previsión. Con [alerts], [airQualityJson] o [spreadJson] a `null`
-     * se conserva lo que hubiera de cada uno. Si la ciudad ya no está guardada no hace nada.
+     * se conserva lo que hubiera de cada uno; con [rainJson] no, porque de una tanda
+     * a otra la lluvia cambia y para entonces valen más las horas nuevas. Si la ciudad ya no está guardada no hace nada.
      */
     suspend fun saveWeather(
         locationId: String,
@@ -245,6 +251,7 @@ class WeatherStorage(
         updatedAt: Instant,
         airQualityJson: JSONObject? = null,
         spreadJson: JSONObject? = null,
+        rainJson: JSONObject? = null,
         alertsPending: Boolean = false,
         alertsFailed: Boolean = false,
     ) {
@@ -259,6 +266,7 @@ class WeatherStorage(
                     }
                 } ?: JSONObject.NULL,
             )
+            put("rain", rainJson ?: JSONObject.NULL)
             put("lastUpdated", updatedAt.toString())
             put("alertsPending", alertsPending)
             put("alertsFailed", alertsFailed)

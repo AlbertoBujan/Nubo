@@ -903,6 +903,7 @@ private fun CityContent(
 
         HourlyView(
             forecasts = city.hourly,
+            rain = city.rainOutlook,
             alerts = alerts,
             now = city.now,
             today = city.nowThere.toLocalDate(),

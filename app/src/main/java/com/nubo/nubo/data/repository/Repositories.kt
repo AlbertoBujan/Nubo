@@ -18,12 +18,14 @@ import com.nubo.nubo.domain.model.DailyForecast
 import com.nubo.nubo.domain.model.DailySpread
 import com.nubo.nubo.domain.model.ErrorReason
 import com.nubo.nubo.domain.model.HourlyForecast
+import com.nubo.nubo.domain.model.RainStep
 import com.nubo.nubo.domain.model.SavedLocation
 import com.nubo.nubo.domain.model.WeatherAlert
 import com.nubo.nubo.domain.model.hasAlertSource
 import com.nubo.nubo.domain.model.zoneOf
 import java.time.LocalDate
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
@@ -47,6 +49,10 @@ data class WeatherForecastResult(
     val spread: List<DailySpread> = emptyList(),
     /** JSON crudo del ensemble, para la caché. `null` si falló o vino sin datos. */
     val spreadRawJson: JSONObject? = null,
+    /** Lluvia por cuartos de hora; vacía si falló o si allí no hay dato. */
+    val rain: List<RainStep> = emptyList(),
+    /** JSON crudo de esa lluvia, para la caché. `null` si no la hay. */
+    val rainRawJson: JSONObject? = null,
 )
 
 class WeatherRepositoryException(val reason: ErrorReason) : Exception(reason.name)
@@ -162,7 +168,7 @@ class WeatherRepositoryImpl(
                 throw WeatherRepositoryException(ErrorReason.NO_COORDINATES)
             }
 
-            // Las tres peticiones salen a la vez: encadenarlas duplicaría el
+            // Las cuatro peticiones salen a la vez: encadenarlas duplicaría el
             // tiempo de refresco de cada ciudad por datos secundarios.
             val forecastJob = async { withTimeoutOrNull(limitMillis) { api.fetchForecast(lat, lon) } }
             val airJob = async {
@@ -176,13 +182,21 @@ class WeatherRepositoryImpl(
                 }
             }
 
+            val rainJob = async {
+                withTimeoutOrNull(limitMillis) {
+                    orNull { api.fetchRain(lat, lon) }
+                }
+            }
+
             val rawJson = forecastJob.await() ?: throw OpenMeteoException(ErrorReason.NETWORK)
             // La calidad del aire es prescindible: si su endpoint cae, la
             // predicción sigue llegando y la casilla queda vacía.
             val airJson = airJob.await()
-            // Con la previsión ya en la mano, el ensemble solo tiene un margen corto.
-            val spreadJson = withTimeoutOrNull(SPREAD_GRACE_MILLIS) { spreadJob.await() }
-            spreadJob.cancel()
+            // Con la previsión ya en la mano, estos dos solo tienen un margen corto,
+            // y es el mismo para ambos.
+            val (spreadJson, rainJson) = listOf(spreadJob, rainJob).map { job ->
+                async { withTimeoutOrNull(EXTRAS_GRACE_MILLIS) { job.await() }.also { job.cancel() } }
+            }.awaitAll()
 
             // La zona horaria de la respuesta manda sobre la del buscador: es
             // la que corresponde a las marcas de tiempo que vienen en este JSON.
@@ -202,6 +216,7 @@ class WeatherRepositoryImpl(
             val airQuality = airJson?.let { AirQualityForecast.fromOpenMeteoJson(it) }.orEmpty()
 
             val spread = spreadJson?.let { DailySpread.fromOpenMeteoJson(it) }.orEmpty()
+            val rain = rainJson?.let { RainStep.fromOpenMeteoJson(it) }.orEmpty()
 
             WeatherForecastResult(
                 daily = daily,
@@ -212,6 +227,8 @@ class WeatherRepositoryImpl(
                 airQualityRawJson = airJson?.takeIf { airQuality.isNotEmpty() },
                 spread = spread,
                 spreadRawJson = spreadJson?.takeIf { spread.isNotEmpty() },
+                rain = rain,
+                rainRawJson = rainJson?.takeIf { rain.isNotEmpty() },
             )
         }
 
@@ -219,8 +236,8 @@ class WeatherRepositoryImpl(
         /** Tope para la previsión de una ciudad, con todos sus reintentos. */
         const val FORECAST_LIMIT_MILLIS = 30_000L
 
-        /** Lo que puede esperar al ensemble una previsión ya descargada. */
-        const val SPREAD_GRACE_MILLIS = 1_500L
+        /** Lo que puede esperar al ensemble y a la lluvia una previsión ya descargada. */
+        const val EXTRAS_GRACE_MILLIS = 1_500L
     }
 }
 

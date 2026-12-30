@@ -31,6 +31,7 @@ class PartialForecastTest {
 
     private var forecast = "{}"
     private var air = "{}"
+    private var rain = MockResponse().setBody("{}")
     private lateinit var server: MockWebServer
     private lateinit var http: HttpClient
 
@@ -38,8 +39,11 @@ class PartialForecastTest {
     fun arrancaServidor() {
         server = MockWebServer()
         server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest) = MockResponse()
-                .setBody(if ("air-quality" in request.requestUrl!!.encodedPath) air else forecast)
+            override fun dispatch(request: RecordedRequest) = when {
+                request.requestUrl!!.queryParameter("minutely_15") != null -> rain
+                "air-quality" in request.requestUrl!!.encodedPath -> MockResponse().setBody(air)
+                else -> MockResponse().setBody(forecast)
+            }
         }
         server.start()
         http = server.catchAllClient()
@@ -98,6 +102,28 @@ class PartialForecastTest {
 
         air = """{"hourly":{"time":["2099-01-01T00:00"],"european_aqi":[20]}}"""
         assertNotNull(ask().airQualityRawJson)
+    }
+
+    @Test
+    fun `fuera de la zona del modelo de lluvia la prevision llega igual`() {
+        forecast = """{$HOURLY,$DAILY}"""
+        listOf(
+            MockResponse().setResponseCode(400)
+                .setBody("""{"reason":"No data is available for this location","error":true}"""),
+            MockResponse()
+                .setBody("""{"minutely_15":{"time":["2099-01-01T00:15"],"precipitation":[null]}}"""),
+        ).forEach {
+            rain = it
+            val result = ask()
+            assertEquals(1, result.hourly.size)
+            assertEquals(emptyList<Any>(), result.rain)
+            assertNull(result.rainRawJson)
+        }
+
+        rain = MockResponse()
+            .setBody("""{"minutely_15":{"time":["2099-01-01T00:15"],"precipitation":[0.2]}}""")
+        assertEquals(0.2, ask().rain.single().precipitation, 0.0)
+        assertNotNull(ask().rainRawJson)
     }
 
     private companion object {

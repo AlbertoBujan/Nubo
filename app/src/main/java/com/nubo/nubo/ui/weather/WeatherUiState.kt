@@ -8,10 +8,13 @@ import com.nubo.nubo.domain.model.CityError
 import com.nubo.nubo.domain.model.DailyForecast
 import com.nubo.nubo.domain.model.DailySpread
 import com.nubo.nubo.domain.model.HourlyForecast
+import com.nubo.nubo.domain.model.RainStep
 import com.nubo.nubo.domain.model.SavedLocation
 import com.nubo.nubo.domain.model.zoneOf
 import com.nubo.nubo.domain.model.WeatherAlert
+import com.nubo.nubo.domain.weather.RainOutlook
 import com.nubo.nubo.domain.weather.WeatherCode
+import com.nubo.nubo.domain.weather.WeatherCodeGroup
 import com.nubo.nubo.domain.weather.WeatherDescription
 import com.nubo.nubo.domain.landscape.Landscape
 import com.nubo.nubo.domain.landscape.LandscapeChoice
@@ -26,6 +29,7 @@ import com.nubo.nubo.ui.scene.SkyPosition
 import com.nubo.nubo.ui.scene.isWindy
 import com.nubo.nubo.ui.scene.windSlant
 import com.nubo.nubo.domain.weather.AlertKey
+import com.nubo.nubo.domain.weather.rainOutlook
 import com.nubo.nubo.domain.weather.sunPhaseAt
 import kotlinx.coroutines.Deferred
 import java.time.Duration
@@ -70,6 +74,8 @@ data class CityWeather(
     val airQuality: List<AirQualityForecast> = emptyList(),
     /** Lo incierto que es cada día. Vacía si el ensemble falló o la caché es anterior a él. */
     val spread: List<DailySpread> = emptyList(),
+    /** Lluvia por cuartos de hora. Vacía donde no hay dato real. */
+    val rain: List<RainStep> = emptyList(),
     val sunTimes: SunTimes? = null,
     /** Paisaje del fondo: el detectado y el elegido a mano. */
     val landscape: LandscapeChoice = LandscapeChoice(),
@@ -145,6 +151,15 @@ data class CityWeather(
     /** Fenómeno de la hora en curso; su texto lo resuelve la interfaz. */
     val skyDescription: WeatherDescription
         get() = WeatherCode.fromCode(skyCode).description
+
+    /** Cuándo empieza o para de llover, si es pronto. */
+    val rainOutlook: RainOutlook?
+        get() = rainOutlook(
+            steps = rain,
+            hourly = hourly,
+            now = now,
+            wetNow = WeatherCodeGroup.fromCode(skyCode).let { it.hasRain || it.hasSnow },
+        )
 
     /**
      * Fase solar **de este sitio**, con su propio reloj.

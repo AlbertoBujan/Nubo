@@ -97,6 +97,8 @@ class HttpClient(
         url: String,
         headers: Map<String, String> = emptyMap(),
         timeoutSeconds: Long = 10,
+        /** Un solo intento, que si falla no deja el servidor en pausa para los demás. */
+        optional: Boolean = false,
     ): HttpResult = withContext(Dispatchers.IO) {
         var backoff = initialBackoffMillis
         var lastError: IOException? = null
@@ -109,7 +111,8 @@ class HttpClient(
 
         val host = url.toHttpUrlOrNull()?.host.orEmpty()
 
-        for (attempt in 0..maxRetries) {
+        val retries = if (optional) 0 else maxRetries
+        for (attempt in 0..retries) {
             pausedAnswer(host)?.let { return@withContext it }
             var wait = backoff
             try {
@@ -119,7 +122,7 @@ class HttpClient(
                     .build()
 
                 val result = call.newCall(request).await()
-                if (result.code !in RETRYABLE) return@withContext result
+                if (optional || result.code !in RETRYABLE) return@withContext result
 
                 result.retryAfterMillis?.let {
                     if (it > MAX_RETRY_AFTER_MILLIS) {
@@ -129,10 +132,10 @@ class HttpClient(
                     }
                     wait = maxOf(wait, it)
                 }
-                if (attempt == maxRetries) return@withContext result
+                if (attempt == retries) return@withContext result
             } catch (e: IOException) {
                 lastError = e
-                if (attempt == maxRetries) throw e
+                if (attempt == retries) throw e
             }
 
             pause(wait)

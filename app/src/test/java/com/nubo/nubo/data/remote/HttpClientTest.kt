@@ -80,6 +80,17 @@ class HttpClientTest {
     }
 
     @Test
+    fun `una llamada prescindible ni insiste ni frena a las demas`() = runBlocking {
+        answer(503, retryAfter = "60")
+        answer(200)
+        val client = client()
+
+        assertEquals(503, client.get(server.url("/").toString(), optional = true).code)
+        assertEquals(1, server.requestCount)
+        assertEquals(200, get(client).code)
+    }
+
+    @Test
     fun `sin Retry-After la espera se dobla`() {
         repeat(3) { answer(429) }
         answer(200)

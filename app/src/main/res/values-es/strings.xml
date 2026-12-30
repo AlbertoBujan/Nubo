@@ -28,6 +28,18 @@
 
     <!-- Tarjetas -->
     <string name="next_hours">Próximas horas</string>
+    <string name="outlook_rain">Lluvia</string>
+    <string name="outlook_snow">Nieve</string>
+    <string name="rain_starts_now">%1$s en breve</string>
+    <string name="rain_starts_in">%1$s en %2$s</string>
+    <string name="rain_stops_in">Para en %1$s</string>
+    <string name="rain_starts_at">%1$s desde las %2$s</string>
+    <string name="rain_starts_before">%1$s antes de las %2$s</string>
+    <string name="rain_stops_at">Para sobre las %1$s</string>
+    <string name="about_minutes">unos %1$d min</string>
+    <string name="about_one_hour">una hora</string>
+    <string name="about_hour_and_half">hora y media</string>
+    <string name="about_two_hours">dos horas</string>
     <string name="next_days">Próximos días</string>
     <string name="sun">Sol</string>
     <string name="expand">Desplegar</string>
