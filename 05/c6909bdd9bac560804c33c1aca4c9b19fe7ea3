@@ -1,0 +1,31 @@
+app/src/main/java/com/nubo/nubo/ui/scene/LandscapeScene.kt
+  s_d63acec9b2757d::t_22ae824babbd1c 22,129-134,139,144-154,156-161,164-166,168-173,175-178,185-195
+app/src/main/java/com/nubo/nubo/ui/scene/SceneExtremes.kt
+  s_d63acec9b2757d::t_35e0121d89ab22 16-21,33,42,45,50,59,61-62,65
+app/src/main/java/com/nubo/nubo/ui/scene/ScenePrecipitation.kt
+  s_d63acec9b2757d::t_76e66ea2eb585e 6,8,10-11,13,18-29,31-32,34-37,40-73,75-102,107,110,120-156,158-172,176-196,198-211,214-256,258-263,266-271,275,278-303,306-310,313,315-356,360-380
+app/src/main/java/com/nubo/nubo/ui/scene/SceneSeason.kt
+  s_d63acec9b2757d::t_c706de0d892367 134
+app/src/main/java/com/nubo/nubo/ui/scene/SceneSky.kt
+  s_d63acec9b2757d::t_0a450bbfc2b3d2 18,20,23,59-60,66,202,204,240,254-283,285,397-399
+app/src/main/java/com/nubo/nubo/ui/scene/SceneTerrain.kt
+  s_d63acec9b2757d::t_7b26dfe6827ab4 21-26,34,182-190,287-290
+app/src/test/java/com/nubo/nubo/ui/scene/SceneTest.kt
+  s_d63acec9b2757d::t_616cdabedf01b7 22,46-47,49-52,137-139,239-355,370-376,383-384
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "05c6909bdd9bac560804c33c1aca4c9b19fe7ea3",
+  "prompts": {},
+  "sessions": {
+    "s_d63acec9b2757d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c892f651-c021-4d14-b7b5-8bf8ed1b0fc5",
+        "model": "unknown"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
