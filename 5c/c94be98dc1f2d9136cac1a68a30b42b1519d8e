@@ -1,0 +1,53 @@
+app/src/main/java/com/nubo/nubo/data/local/WeatherStorage.kt
+  s_538cfdcc3d50ff::t_0a6a37e8b1e38f 27,55,228-230,243-244,254,269
+app/src/main/java/com/nubo/nubo/data/remote/HttpClient.kt
+  s_538cfdcc3d50ff::t_5599eed04aa064 100-101,114-115,125,135,138
+app/src/main/java/com/nubo/nubo/data/remote/OpenMeteoApi.kt
+  s_538cfdcc3d50ff::t_26474cf3b5696a 59-85,90-95
+app/src/main/java/com/nubo/nubo/data/repository/Repositories.kt
+  s_538cfdcc3d50ff::t_88fa7047e2b0c4 21,28,52-55,171,185-190,195-199,219,230-231,239-240
+app/src/main/java/com/nubo/nubo/domain/model/RainStep.kt
+  s_538cfdcc3d50ff::t_054c5991ca2426 1-39
+app/src/main/java/com/nubo/nubo/domain/weather/RainOutlook.kt
+  s_538cfdcc3d50ff::t_7832c3b612b6e9 1-103
+app/src/main/java/com/nubo/nubo/ui/components/HourlyView.kt
+  s_538cfdcc3d50ff::t_b89a0e18226b8e 78,161-162,211-218,1142-1172
+app/src/main/java/com/nubo/nubo/ui/weather/WeatherScreen.kt
+  s_538cfdcc3d50ff::t_dea86aaa59a435 906
+app/src/main/java/com/nubo/nubo/ui/weather/WeatherUiState.kt
+  s_538cfdcc3d50ff::t_b3c0d35998aeec 11,15,17,32,77-78,155-163
+app/src/main/java/com/nubo/nubo/ui/weather/WeatherViewModel.kt
+  s_538cfdcc3d50ff::t_0205aae32318ba 151,229,437-438,455
+app/src/main/java/com/nubo/nubo/work/BackgroundUpdateWorker.kt
+  s_538cfdcc3d50ff::t_b804a20d5f9996 76
+app/src/main/res/values-es/strings.xml
+  s_538cfdcc3d50ff::t_537a68957850a3 31-42
+app/src/main/res/values/strings.xml
+  s_538cfdcc3d50ff::t_44100f4ffc02ab 40-51
+app/src/test/java/com/nubo/nubo/data/repository/PartialForecastTest.kt
+  s_538cfdcc3d50ff::t_a1578398a01a12 34,42-46,107-128
+app/src/test/java/com/nubo/nubo/domain/model/RainStepTest.kt
+  s_538cfdcc3d50ff::t_152bb2abb57629 1-44
+app/src/test/java/com/nubo/nubo/domain/weather/RainOutlookTest.kt
+  s_538cfdcc3d50ff::t_fe924d55d3e41c 1-150
+app/src/test/java/com/nubo/nubo/ui/components/RainNoticeTest.kt
+  s_538cfdcc3d50ff::t_03fbb4b2f0b3a2 1-91
+app/src/test/java/com/nubo/nubo/data/remote/HttpClientTest.kt
+  s_538cfdcc3d50ff::t_34ccda5fb44caf 82-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "5cc94be98dc1f2d9136cac1a68a30b42b1519d8e",
+  "prompts": {},
+  "sessions": {
+    "s_538cfdcc3d50ff": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10fa443d-5750-4991-ae1b-5e52b95a4fe7",
+        "model": "unknown"
+      },
+      "human_author": "AlbertoBujan <birtebs@gmail.com>"
+    }
+  }
+}
