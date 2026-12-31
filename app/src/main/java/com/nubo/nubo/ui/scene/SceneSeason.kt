@@ -85,6 +85,22 @@ private fun ScenePen.drawUmbrella(top: Offset, radius: Float, color: Color, pole
 /** Sombrillas y toallas, los días de playa. */
 internal fun ScenePen.drawParasols() {
     if (!life.beach) return
+    for ((index, x) in parasolSpots()) {
+        val sand = sandAt(x)
+        // La toalla sigue la pendiente: recta pisaba la línea de la hierba.
+        scope.drawLine(
+            light.tint(TOWELS[index]), sandAt(x - TOWEL_LEFT_DP * dp), sandAt(x + TOWEL_RIGHT_DP * dp),
+            TOWEL_THICK_DP * dp, StrokeCap.Round,
+        )
+        drawUmbrella(sand + Offset(0f, -11f * dp), PARASOL_DP, PARASOLS[index], pole = 11f)
+    }
+}
+
+/** En mitad de la arena, entre la línea de la orilla y la de la hierba. */
+internal fun ScenePen.sandAt(x: Float) = Offset(x, (ridgeAt(SHORE, x) + groundAt(x)) / 2)
+
+/** Qué sombrillas salen, y dónde en píxeles. */
+internal fun ScenePen.parasolSpots(): List<Pair<Int, Float>> = buildList {
     // En móviles estrechos se arriman a la orilla, y las que se montarían no salen.
     val spots = listOf(true to 126f, false to 134f, false to 118f)
     val used = mutableListOf<Pair<Boolean, Float>>()
@@ -96,10 +112,7 @@ internal fun ScenePen.drawParasols() {
         if (reach < 90f || reach - PARASOL_DP < builtReach(left)) continue
         if (used.any { it.first == left && abs(it.second - reach) < 2 * PARASOL_DP - 1f }) continue
         used += left to reach
-        val x = if (left) reach * dp else width - reach * dp
-        val sand = Offset(x, groundAt(x) - 1f * dp)
-        scope.drawLine(light.tint(TOWELS[index]), sand + Offset(-7f * dp, 0.5f * dp), sand + Offset(5f * dp, 0.5f * dp), 2.4f * dp, StrokeCap.Round)
-        drawUmbrella(sand + Offset(0f, -11f * dp), PARASOL_DP, PARASOLS[index], pole = 11f)
+        add(index to if (left) reach * dp else width - reach * dp)
     }
 }
 
@@ -110,7 +123,8 @@ internal fun ScenePen.drawGlitter(elapsed: Float) {
     if (spec.weather.overcast || spec.weather.isFog) return
     val spot = lightSpot ?: return
     val night = spec.phase == SunPhase.NIGHT
-    if (spec.phase == SunPhase.DAY || spot.alpha < 0.9f || (night && spec.moon == SceneMoon.NEW)) return
+    if (isBehindFarShore(centerOf(spot))) return
+    if (spec.phase == SunPhase.DAY || (night && spec.moon == SceneMoon.NEW)) return
     val color = if (night) CREAM.copy(alpha = 0.5f) else Color(0xFFFFC27C).copy(alpha = 0.75f)
     // Entre las dos orillas: el reflejo no puede caer en tierra.
     val x = (spot.x * width).coerceIn((limited(122f) + 12f) * dp, width - (limited(112f) + 12f) * dp)
@@ -122,9 +136,15 @@ internal fun ScenePen.drawGlitter(elapsed: Float) {
     }
 }
 
+/** Centro del pesquero, en dp: fuera de la orilla y de los muelles. */
+internal fun ScenePen.fishingX() = maxOf(limited(122f) + 17f, leftQuayEnd() + FISHING_HALF_DP + 1f)
+
+/** Lo que mide el casco a cada lado. */
+internal const val FISHING_HALF_DP = 11f
+
 /** Pesquero con su farol, faenando antes de que amanezca. */
 internal fun ScenePen.drawFishingBoat(elapsed: Float) {
-    val base = Offset((limited(122f) + 17f) * dp, horizon + (SEA_TOP + 10f + 1.1f * sin(cycleAngle(elapsed, 100))) * dp)
+    val base = Offset(fishingX() * dp, horizon + (SEA_TOP + 10f + 1.1f * sin(cycleAngle(elapsed, 100))) * dp)
     scope.drawCircle(LAMP.copy(alpha = 0.22f), 9f * dp, base + Offset(2f * dp, -11f * dp))
     scope.drawLine(light.ink, base + Offset(2f * dp, -3f * dp), base + Offset(2f * dp, -12f * dp), 1.3f * dp)
     box(base, -6f, -8f, 6f, 6f, CREAM)
@@ -177,11 +197,15 @@ private const val BURST_SECONDS = 2.5f
 
 /** Radio de una sombrilla. */
 private const val PARASOL_DP = 8f
+internal const val TOWEL_LEFT_DP = 7f
+internal const val TOWEL_RIGHT_DP = 5f
+internal const val TOWEL_THICK_DP = 2.4f
 
 private val FLOWERS = listOf(Color(0xFFF2A0B5), Color(0xFFFFE08A), Color(0xFFF7F1E4), Color(0xFFB79BDD))
 private val FALLEN = listOf(Color(0xFFD9833F), Color(0xFFB9572F), Color(0xFFE8B355))
 private val PARASOLS = listOf(Color(0xFFE8776A), Color(0xFF6FB3D0), Color(0xFFF0C267))
-private val TOWELS = listOf(Color(0xFF6FB3D0), Color(0xFFF0C267), Color(0xFFE8776A))
+/** Ninguna amarilla: no se distinguiría de la arena. */
+private val TOWELS = listOf(Color(0xFF6FB3D0), Color(0xFFE8776A), Color(0xFF4FA39A))
 private val FIREWORKS = listOf(Color(0xFFFF6B5E), Color(0xFFFFD15C), Color(0xFF6FD08C), Color(0xFF6FB8FF), Color(0xFFE79BE0))
 
 /** Ramas: de dónde a dónde, en fracción de la altura del árbol. */

@@ -150,6 +150,7 @@ internal val CASA_1_A by lazy {
         doorX = 195f,
         doorWidth = 46f,
         lowPlanters = true,
+        chimney = Offset(251f, 0f),
         wall = listOf(
             ArtShape("M63,172h264v238h-264Z", Color(0xFFF6DDB5)),
         ),
@@ -209,6 +210,7 @@ internal val CASA_1_B by lazy {
         doorX = 195f,
         doorWidth = 52f,
         lowPlanters = true,
+        chimney = Offset(119f, 0f),
         wall = listOf(
             ArtShape("M195,68L327,172.3L327,410L63,410L63,172.3Z", Color(0xFFF6DDB5)),
         ),
@@ -268,6 +270,7 @@ internal val CASA_2_A by lazy {
         doorX = 195f,
         doorWidth = 46f,
         lowPlanters = true,
+        chimney = Offset(254f, 0f),
         wall = listOf(
             ArtShape("M63,180h264v340h-264Z", Color(0xFFF6DDB5)),
         ),
@@ -344,6 +347,7 @@ internal val CASA_2_B by lazy {
         doorX = 195f,
         doorWidth = 52f,
         lowPlanters = true,
+        chimney = Offset(119f, 0f),
         wall = listOf(
             ArtShape("M195,68L327,172.3L327,520L63,520L63,172.3Z", Color(0xFFF6DDB5)),
         ),
@@ -417,6 +421,7 @@ internal val CASA_3_A by lazy {
         doorX = 195f,
         doorWidth = 46f,
         lowPlanters = false,
+        chimney = Offset(139f, 0f),
         wall = listOf(
             ArtShape("M63,172h264v458h-264Z", Color(0xFFF6DDB5)),
         ),
@@ -494,6 +499,7 @@ internal val CASA_3_B by lazy {
         doorX = 195f,
         doorWidth = 52f,
         lowPlanters = true,
+        chimney = Offset(271f, 0f),
         wall = listOf(
             ArtShape("M195,68L327,172.3L327,630L63,630L63,172.3Z", Color(0xFFF6DDB5)),
         ),
@@ -2289,6 +2295,7 @@ internal val METRO_1 by lazy {
         doorX = 130f,
         doorWidth = 56f,
         lowPlanters = false,
+        antenna = Offset(130f, 20f),
         wall = listOf(
             ArtShape("M28,254h204v1076h-204Z", Color(0xFF5E9DB8)),
         ),
@@ -2756,6 +2763,7 @@ internal val METRO_6 by lazy {
         doorX = 135f,
         doorWidth = 56f,
         lowPlanters = false,
+        antenna = Offset(135f, 20f),
         wall = listOf(
             ArtShape("M28,288h214v1082h-214Z", Color(0xFF7C8FC0)),
         ),
@@ -3168,6 +3176,7 @@ internal val TOWN_2 by lazy {
         doorX = 224f,
         doorWidth = 46f,
         lowPlanters = false,
+        chimney = Offset(233f, 0f),
         wall = listOf(
             ArtShape("M165,68L282,140.6L282,720L48,720L48,140.6Z", Color(0xFFF6DDB5)),
         ),
@@ -3387,6 +3396,7 @@ internal val TOWN_5 by lazy {
         doorX = 106f,
         doorWidth = 46f,
         lowPlanters = false,
+        chimney = Offset(115f, 0f),
         wall = listOf(
             ArtShape("M48,164h234v596h-234Z", Color(0xFFF3E6CB)),
         ),

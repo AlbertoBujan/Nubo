@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="140" viewBox="0 0 260 140">
+  <!-- mar-casetas: 240 x 130. Tres casetas de playa a rayas. -->
+  <g id="dibujo">
+    <path d="M24 56h60v84h-60Z" fill="#4FA3A0"/>
+    <path d="M100 56h60v84h-60Z" fill="#CF6B4A"/>
+    <path d="M176 56h60v84h-60Z" fill="#7C8FC0"/>
+    <path d="M34 56h10v84h-10ZM64 56h10v84h-10ZM110 56h10v84h-10ZM140 56h10v84h-10ZM186 56h10v84h-10ZM216 56h10v84h-10Z" fill="#22304A" fill-opacity="0.2"/>
+    <path d="M45 88h18v52h-18ZM121 88h18v52h-18ZM197 88h18v52h-18Z" fill="#4A5370"/>
+    <path d="M24 148V56H84V148M45 146V88H63V146M100 148V56H160V148M121 146V88H139V146M176 148V56H236V148M197 146V88H215V146" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M17 56L91 56L54 18Z" fill="#D9604F"/>
+    <path d="M93 56L167 56L130 18Z" fill="#4A5370"/>
+    <path d="M169 56L243 56L206 18Z" fill="#D9604F"/>
+    <path d="M17 56L91 56L54 18ZM93 56L167 56L130 18ZM169 56L243 56L206 18Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M52 17L56 17L74 34L64 38L54 32L44 38L34 34Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M128 17L132 17L150 34L140 38L130 32L120 38L110 34Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M204 17L208 17L226 34L216 38L206 32L196 38L186 34Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

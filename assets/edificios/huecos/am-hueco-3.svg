@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="205" viewBox="0 0 200 205">
+  <!-- am-hueco-3: 180 x 205. Cerca de tablones del oeste, con cactus y barril. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M76 65V25a14 14 0 0 1 28 0V65Z" fill="#7FAE58"/>
+    <path d="M76 69V25a14 14 0 0 1 28 0V69" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M76 49h-14v-16M104 55h16v-22" fill="none" stroke="#22304A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M76 49h-14v-16M104 55h16v-22" fill="none" stroke="#7FAE58" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M90 23L90 61" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M16 205L16 65L34.7 65L34.7 55L53.3 55L53.3 69L72 69L72 59L90.7 59L90.7 67L109.3 67L109.3 53L128 53L128 63L146.7 63L146.7 71L165.3 71L165.3 57L184 57L184 205Z" fill="#A9764F"/>
+    <path d="M16 205L16 65L34.7 65L34.7 55L53.3 55L53.3 205Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M34.7 69L34.7 202" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M53.3 73L53.3 202" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M72 73L72 202" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M90.7 71L90.7 202" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M109.3 71L109.3 202" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M128 67L128 202" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M146.7 75L146.7 202" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M165.3 75L165.3 202" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M16 93h168v12h-168Z" fill="#7A4B3A"/>
+    <path d="M16 93h168v12h-168Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 157h168v12h-168Z" fill="#7A4B3A"/>
+    <path d="M16 157h168v12h-168Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 65L34.7 65L34.7 55L53.3 55L53.3 69L72 69L72 59L90.7 59L90.7 67L109.3 67L109.3 53L128 53L128 63L146.7 63L146.7 71L165.3 71L165.3 57L184 57M16 65V215M184 57V215" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M134 205q-8 -32 0 -64h40q8 32 0 64Z" fill="#C98A4B"/>
+    <path d="M134 211q-8 -38 0 -70h40q8 32 0 70" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M131 161L177 161M131 185L177 185" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M74 27a14 14 0 0 1 32 0q-8 8 -16 0q-8 8 -16 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M137 133h34a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-34a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M112.3 45h12.7a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-12.7a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M37.7 47h12.7a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-12.7a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

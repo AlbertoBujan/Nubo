@@ -259,27 +259,4 @@
     <string name="size_medium">Grande</string>
     <string name="size_large">Más grande</string>
     <string name="size_huge">Máximo</string>
-
-    <!-- Paisaje del fondo -->
-    <string name="appearance">Aspecto</string>
-    <string name="landscape_of">Paisaje de %1$s</string>
-    <string name="landscape_auto_is">Automático · %1$s</string>
-    <string name="landscape_auto">Automático</string>
-    <string name="landscape_auto_hint">Según lo que se sabe del sitio: si hay mar, su altitud y sus habitantes.</string>
-    <string name="landscape_title">Paisaje</string>
-    <string name="landscape_name">%1$s · %2$s</string>
-    <string name="terrain_coast">Costa</string>
-    <string name="terrain_mountain">Montaña</string>
-    <string name="terrain_inland">Interior</string>
-    <string name="settlement_small_hamlet">Parroquia pequeña</string>
-    <string name="settlement_medium_hamlet">Parroquia mediana</string>
-    <string name="settlement_large_hamlet">Parroquia grande</string>
-    <string name="settlement_village">Pueblo pequeño</string>
-    <string name="settlement_medium_village">Pueblo mediano</string>
-    <string name="settlement_large_village">Pueblo grande</string>
-    <string name="settlement_town">Ciudad pequeña</string>
-    <string name="settlement_medium_city">Ciudad mediana</string>
-    <string name="settlement_city">Ciudad grande</string>
-    <string name="settlement_metropolis">Megalópolis</string>
-    <string name="settlement_wild">Aislado</string>
 </resources>

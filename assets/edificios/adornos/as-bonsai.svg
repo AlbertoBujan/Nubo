@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="96" viewBox="0 0 104 96">
+  <!-- as-bonsai: 84 x 86. Bonsái en bandeja. -->
+  <g id="dibujo">
+    <path d="M52 78Q40 62 56 50Q66 42 58 34" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 78Q40 62 56 50Q66 42 58 34" fill="none" stroke="#A9764F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M18 50a12 12 0 0 1 6 -20a14 14 0 0 1 26 -2a11 11 0 0 1 4 22Z" fill="#5B8C4A"/>
+    <path d="M18 50a12 12 0 0 1 6 -20a14 14 0 0 1 26 -2a11 11 0 0 1 4 22Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M48 36a11 11 0 0 1 8 -18a14 14 0 0 1 26 2a11 11 0 0 1 2 20H52Z" fill="#7FAE58"/>
+    <path d="M48 36a11 11 0 0 1 8 -18a14 14 0 0 1 26 2a11 11 0 0 1 2 20H52Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M29 40a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#7FAE58"/>
+    <path d="M65 28a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#5B8C4A"/>
+    <path d="M22 78H82L76 96H28Z" fill="#7C8FC0"/>
+    <path d="M22 78H40L42 96H28Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M27 104L22 78H82L77 104" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M50 20a14 14 0 0 1 26 0q-6.5 7 -13 0q-6.5 7 -13 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M26 68h52a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-52a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

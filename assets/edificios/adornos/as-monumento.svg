@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="230" viewBox="0 0 280 230">
+  <!-- as-monumento: 260 x 220. Torii rojo oscuro con dos linternas de piedra, que van en luz. -->
+  <g id="dibujo">
+    <path d="M31 194h10v28h-10ZM26 174h20v20h-20ZM239 194h10v28h-10ZM234 174h20v20h-20Z" fill="#A39A8E"/>
+    <path d="M31 194h10v28h-10ZM26 174h20v20h-20ZM239 194h10v28h-10ZM234 174h20v20h-20Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 222h24v8h-24ZM232 222h24v8h-24ZM20 174L52 174L42 160L30 160ZM228 174L260 174L250 160L238 160Z" fill="#8A8178"/>
+    <path d="M24 222h24v8h-24ZM232 222h24v8h-24ZM20 174L52 174L42 160L30 160ZM228 174L260 174L250 160L238 160Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 80h176v14h-176Z" fill="#A8473D"/>
+    <path d="M52 80h176v14h-176Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M66 230L84 230L80 50L70 50ZM196 230L214 230L210 50L200 50Z" fill="#A8473D"/>
+    <path d="M65 238L66 230L70 50M85 238L84 230L80 50M195 238L196 230L200 50M215 238L214 230L210 50" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M62 216h26v14h-26ZM192 216h26v14h-26Z" fill="#4A5370"/>
+    <path d="M62 236V216H88V236M192 236V216H218V236" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M131 52h18v28h-18Z" fill="#4A5370"/>
+    <path d="M131 52h18v28h-18Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M40 52H240L244 36Q140 46 36 36Z" fill="#A8473D"/>
+    <path d="M40 52H240L244 36Q140 46 36 36Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M30 36Q140 46 250 36L260 20Q140 32 20 20Z" fill="#4A5370"/>
+    <path d="M30 36Q140 46 250 36L260 20Q140 32 20 20Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="luz">
+    <path d="M33 179h6a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2ZM241 179h6a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2Z" fill="#FFE08A"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M24 18Q140 30 256 18q-19 12 -38 6q-20 10 -39 4q-19 8 -39 0q-19 8 -39 -4q-19 6 -39 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M25 152h22a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-22a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M233 152h22a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-22a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

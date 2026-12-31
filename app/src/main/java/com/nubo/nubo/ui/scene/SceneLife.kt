@@ -49,7 +49,7 @@ private const val FIREWORKS_MINUTES = 20
  */
 data class SceneLife(
     /** Ventanas encendidas, de 0 a 100. */
-    val lights: Int = 70,
+    val lights: Int = 50,
     /** Humo de las chimeneas, de 0 a 3. */
     val smoke: Int = 0,
     /** Sombrillas en la playa. */
@@ -96,21 +96,26 @@ data class SceneLife(
 internal fun needsLamps(phase: SunPhase, weather: SceneWeather): Boolean =
     phase != SunPhase.DAY || weather.gloom >= 0.45f
 
-/** Porcentaje de ventanas encendidas a esa hora. Una metrópolis nunca duerme del todo. */
+/**
+ * Porcentaje de ventanas encendidas a esa hora. Una metrópolis nunca duerme del todo.
+ *
+ * Ni a la hora de cenar pasa de la mitad: con el 82 % parecían todas encendidas.
+ */
 internal fun lightsAt(hour: Float, place: Settlement): Int {
     val share = when {
-        hour < 0.5f -> 42
-        hour < 2f -> 20
+        hour < 0.5f -> 26
+        hour < 2f -> 14
         hour < 5f -> 6
-        hour < 6f -> 14
-        hour < 7f -> 36
-        hour < 9f -> 62
-        hour < 17f -> 50
-        hour < 22.5f -> 82
-        hour < 23.5f -> 62
-        else -> 50
+        hour < 6f -> 10
+        hour < 7f -> 24
+        hour < 9f -> 38
+        hour < 17f -> 32
+        hour < 19f -> 42
+        hour < 22.5f -> 50
+        hour < 23.5f -> 38
+        else -> 32
     }
-    return if (place == Settlement.METROPOLIS) maxOf(share, 24) else share
+    return if (place == Settlement.METROPOLIS) maxOf(share, 16) else share
 }
 
 /** Sin temperatura conocida solo cuentan las comidas. */
@@ -141,36 +146,24 @@ data class SkyPosition(
 }
 
 /** Sitio de un astro: [x] en fracción de ancho, [y] en dp bajo la barra de estado. */
-internal data class SkySpot(val x: Float, val y: Float, val alpha: Float)
+internal data class SkySpot(val x: Float, val y: Float)
 
 /**
  * Sitio aproximado de un astro según lo que lleve recorrido.
  *
- * Sube por la izquierda y baja por la derecha. El arco de verdad pasaría a mediodía
- * por detrás del nombre y la temperatura, que son blancos: por eso el centro se
- * cruza deprisa, por arriba y casi transparente.
+ * Sube por la izquierda y baja por la derecha. El arco de verdad pasaría a mediodía por
+ * detrás del nombre y la temperatura, que son blancos: por eso no cruza, y a mitad del
+ * recorrido cambia de lado. Antes cruzaba casi transparente y parecía un fallo. El cambio
+ * se funde porque va también en la escena; ver [SceneSpec.lightOnRight].
  */
 internal fun skySpot(progress: Float, mirrored: Boolean = false): SkySpot {
     val p = progress.coerceIn(-0.1f, 1.1f)
-    val near = if (p <= 0.5f) p else 1f - p
-    val climb = near / SIDE_SHARE
-    val spot = if (climb <= 1f) {
-        val rise = if (climb < 0f) climb * 1.5f else kotlin.math.sin(climb * TWO_PI / 4)
-        SkySpot(x = 0.27f - 0.045f * rise, y = 198f - 66f * rise, alpha = 1f)
-    } else {
-        val t = (near - SIDE_SHARE) / (0.5f - SIDE_SHARE)
-        SkySpot(
-            x = 0.225f + 0.275f * t,
-            y = 132f - 78f * kotlin.math.sin(t * TWO_PI / 4),
-            alpha = (1f - 3f * t).coerceAtLeast(0.12f),
-        )
-    }
+    val climb = (if (p <= 0.5f) p else 1f - p) / 0.5f
+    val rise = if (climb < 0f) climb * 1.5f else kotlin.math.sin(climb * TWO_PI / 4)
+    val x = 0.27f - 0.045f * rise
     val rightSide = (p > 0.5f) != mirrored
-    return if (rightSide) spot.copy(x = 1f - spot.x) else spot
+    return SkySpot(x = if (rightSide) 1f - x else x, y = 198f - 66f * rise)
 }
-
-/** Parte del recorrido que se pasa a cada lado; el resto es el cruce. */
-private const val SIDE_SHARE = 0.46f
 
 /** Un paso por el cielo, de la salida a la puesta. */
 data class SkyPass(val rise: LocalDateTime, val set: LocalDateTime) {

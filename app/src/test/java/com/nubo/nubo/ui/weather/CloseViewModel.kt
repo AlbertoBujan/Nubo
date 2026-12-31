@@ -3,7 +3,7 @@ package com.nubo.nubo.ui.weather
 import android.os.Looper
 import androidx.lifecycle.viewModelScope
 import com.nubo.nubo.data.local.WeatherStorage
-import com.nubo.nubo.domain.landscape.LandscapeChoice
+import com.nubo.nubo.domain.landscape.CityLandscape
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -22,7 +22,7 @@ internal fun WeatherViewModel.closeAndDrain(storage: WeatherStorage) {
     viewModelScope.cancel()
     val last = CoroutineScope(Dispatchers.IO).async {
         storage.removeWeather("ninguna")
-        storage.saveLandscape("ninguna", LandscapeChoice())
+        storage.saveLandscape("ninguna", CityLandscape())
     }
     val deadline = System.nanoTime() + 10_000_000_000
     while (!last.isCompleted) {

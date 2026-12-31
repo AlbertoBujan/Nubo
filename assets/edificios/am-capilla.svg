@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="480" viewBox="0 0 300 480">
+  <!-- am-capilla: Misión pequeña de adobe con espadaña de curvas y campana. 18 x 40 dp. 10 px = 1 dp. -->
+  <g id="pared">
+    <path d="M68 480V170Q68 130 100 128Q100 80 122 76Q124 36 150 36Q176 36 178 76Q200 80 200 128Q232 130 232 170V480Z" fill="#D9A066"/>
+  </g>
+  <g id="sombra">
+    <path d="M68 480V170Q68 130 100 128Q100 80 122 76Q124 36 150 36V56Q138 58 136 96Q116 98 116 148V480Z" fill="#22304A" fill-opacity="0.16"/>
+  </g>
+  <g id="tejado">
+    <path d="M122 76Q124 36 150 36Q176 36 178 76q-14 8 -28 0q-14 8 -28 0Z" fill="#D9A066"/>
+  </g>
+  <g id="detalles">
+    <path d="M132 136V98a18 18 0 0 1 36 0V136Z" fill="#22304A" fill-opacity="0.4"/>
+    <path d="M139 128L161 128L157 98L143 98Z" fill="#F0C27A"/>
+    <path d="M97 177h6a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z" fill="#7A4B3A"/>
+    <path d="M197 177h6a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z" fill="#7A4B3A"/>
+    <path d="M112 420V341a38 38 0 0 1 76 0V420Z" fill="#F3E6CB"/>
+    <path d="M125 420V341a25 25 0 0 1 50 0V420Z" fill="#7A4B3A"/>
+    <path d="M150 322V420" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M137.5 376.3a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z" fill="#F0C27A"/>
+    <path d="M155.5 376.3a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z" fill="#F0C27A"/>
+  </g>
+  <g id="contorno">
+    <path d="M68 490V170Q68 130 100 128Q100 80 122 76Q124 36 150 36Q176 36 178 76Q200 80 200 128Q232 130 232 170V490" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M132 136V98a18 18 0 0 1 36 0V136Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M139 128L161 128L157 98L143 98Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 184L64 184M236 184L250 184" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M97 177h6a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M197 177h6a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M131 209a19 19 0 1 0 38 0a19 19 0 1 0 -38 0Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M112 420V341a38 38 0 0 1 76 0V420" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M125 420V341a25 25 0 0 1 50 0V420" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="ventanas">
+    <path id="ventana-1" d="M135 209a15 15 0 1 0 30 0a15 15 0 1 0 -30 0Z" fill="#6E9FB5"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M122 76Q124 36 150 36Q176 36 178 76q-14 8 -28 0q-14 8 -28 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

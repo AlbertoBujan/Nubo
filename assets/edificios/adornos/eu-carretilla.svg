@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="84" viewBox="0 0 144 84">
+  <!-- eu-carretilla: 124 x 74. Carretilla con flores. -->
+  <g id="dibujo">
+    <path d="M20 68a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M30 68a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" fill="#22304A"/>
+    <path d="M34 68L58 54M102 54L128 40M94 58L102 92" fill="none" stroke="#22304A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 38q4 -22 22 -18q8 -12 22 -2q16 -6 22 8q12 2 8 12Z" fill="#7FAE58"/>
+    <path d="M32 38q4 -22 22 -18q8 -12 22 -2q16 -6 22 8q12 2 8 12Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M41 28a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#F2A0B5"/>
+    <path d="M59 22a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#FFE08A"/>
+    <path d="M77 26a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#FFF1DC"/>
+    <path d="M91 32a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#F2A0B5"/>
+    <path d="M53 34a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#FFF1DC"/>
+    <path d="M73 36a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#FFE08A"/>
+    <path d="M22 38H112L98 62H48Z" fill="#A9764F"/>
+    <path d="M22 38H44L60 62H48Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M22 38H112L98 62H48Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M36 32q4 -18 20 -14q8 -12 22 -2q14 -6 20 8q-10 8 -20 2q-10 8 -21 2q-10 8 -21 4Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -66,7 +66,6 @@ fun AppDrawer(
     state: WeatherUiState,
     uiScale: UiScale,
     onUiScaleChange: (UiScale) -> Unit,
-    onChooseLandscape: () -> Unit,
     units: Units,
     onUnitsChange: (Units) -> Unit,
     interval: BackgroundInterval,
@@ -170,8 +169,6 @@ fun AppDrawer(
                         SettingsPanel(
                             uiScale = uiScale,
                             onUiScaleChange = onUiScaleChange,
-                            landscapeCity = state.currentCity,
-                            onChooseLandscape = onChooseLandscape,
                             units = units,
                             onUnitsChange = onUnitsChange,
                             interval = interval,

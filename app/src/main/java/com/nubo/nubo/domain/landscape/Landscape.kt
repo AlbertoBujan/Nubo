@@ -46,10 +46,9 @@ data class Landscape(val terrain: Terrain, val settlement: Settlement) {
     }
 }
 
-/** El paisaje detectado y el elegido a mano, que manda si lo hay. */
-data class LandscapeChoice(
+/** Lo que se ha averiguado del paisaje de una ciudad. */
+data class CityLandscape(
     val detected: Landscape? = null,
-    val manual: Landscape? = null,
     /**
      * Si lo detectado es de cuando había menos tamaños de población.
      *
@@ -59,7 +58,7 @@ data class LandscapeChoice(
 ) {
     val needsDetection: Boolean get() = detected == null || outdated
 
-    val shown: Landscape get() = manual ?: detected ?: Landscape.DEFAULT
+    val shown: Landscape get() = detected ?: Landscape.DEFAULT
 }
 
 /** Lo detectado se guarda con su versión, para saber de qué reglas salió. */

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="480" viewBox="0 0 320 480">
+  <!-- oc-capilla: Pabellón pequeño de postes con tejado alto de palma. 18 x 40 dp. 10 px = 1 dp. -->
+  <g id="pared">
+    <path d="M78 290H242V480H78Z" fill="#A9764F"/>
+  </g>
+  <g id="sombra">
+    <path d="M78 290H242V310H127V480H78Z" fill="#22304A" fill-opacity="0.16"/>
+  </g>
+  <g id="tejado">
+    <path d="M20 296Q39.6 92.8 160 42Q280.4 92.8 300 296Z" fill="#E3B95B"/>
+  </g>
+  <g id="detalles">
+    <path d="M130.6 105.5Q81.6 194.4 62 288" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.28"/>
+    <path d="M145.3 105.5Q120.8 194.4 111 288" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.28"/>
+    <path d="M160 105.5Q160 194.4 160 288" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.28"/>
+    <path d="M174.7 105.5Q199.2 194.4 209 288" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.28"/>
+    <path d="M189.4 105.5Q238.4 194.4 258 288" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.28"/>
+    <path d="M36 280L284 280" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M78 290h164v104h-164Z" fill="#E2C3A0"/>
+    <path d="M75 290h14v130h-14Z" fill="#A9764F"/>
+    <path d="M231 290h14v130h-14Z" fill="#A9764F"/>
+    <path d="M78 394h164v86h-164Z" fill="#A9764F"/>
+    <path d="M78 394L242 394" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M136 420V322H184V420Z" fill="#7A4B3A"/>
+    <path d="M160 328L160 416" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+  </g>
+  <g id="contorno">
+    <path d="M78 290V490M242 290V490" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 296Q39.6 92.8 160 42Q280.4 92.8 300 296Z" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M160 42L160 24" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M75 420L75 290M89 420L89 290" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M231 420L231 290M245 420L245 290" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M140 206a20 20 0 1 0 40 0a20 20 0 1 0 -40 0Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M136 420V322H184V420" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="ventanas">
+    <path id="ventana-1" d="M144 206a16 16 0 1 0 32 0a16 16 0 1 0 -32 0Z" fill="#6E9FB5"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M20 296Q39.6 92.8 160 42Q280.4 92.8 300 296Z" fill="#FFF1DC" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

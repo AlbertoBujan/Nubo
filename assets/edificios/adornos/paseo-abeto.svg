@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="230" viewBox="0 0 150 230">
+  <!-- paseo-abeto: 130 x 220. Abeto. -->
+  <g id="dibujo">
+    <path d="M75 230V196" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M75 230V196" fill="none" stroke="#A9764F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19 200L131 200L93 130L57 130Z" fill="#5B8C4A"/>
+    <path d="M19 200L65 200L71 130L57 130Z" fill="#4F7F4C"/>
+    <path d="M19 200L131 200L93 130L57 130Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M31 146L119 146L87 78L63 78Z" fill="#5B8C4A"/>
+    <path d="M31 146L67 146L72 78L63 78Z" fill="#4F7F4C"/>
+    <path d="M31 146L119 146L87 78L63 78Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M43 94L107 94L75 18Z" fill="#5B8C4A"/>
+    <path d="M43 94L69 94L75 18Z" fill="#4F7F4C"/>
+    <path d="M43 94L107 94L75 18Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M66 40L75 18L84 40q-4.5 6 -9 0q-4.5 6 -9 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M55 96L63 78H87L95 96q-10 8 -20 0q-10 8 -20 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M47 148L57 130H93L103 148q-14 9 -28 0q-14 9 -28 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="205" viewBox="0 0 200 205">
+  <!-- oc-hueco-3: 180 x 205. Cobertizo de tablas con tejado de palma y tablas de surf apoyadas. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M16 205V65H184V205Z" fill="#E2C3A0"/>
+    <path d="M16 205V65h47V205Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M16 215V65H184V215" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M34 71L34 201" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M56 71L56 201" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M78 71L78 201" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M100 71L100 201" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M122 71L122 201" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M144 71L144 201" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M166 71L166 201" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M34 93h40v34h-40Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M104 205Q100 128.2 116 77Q132 128.2 128 205Z" fill="#FFE08A"/>
+    <path d="M113 205V83h6V205Z" fill="#FFF1DC"/>
+    <path d="M104 211Q100 128.2 116 77Q132 128.2 128 211" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M134 205Q130 135.4 146 89Q162 135.4 158 205Z" fill="#4FA3A0"/>
+    <path d="M143 205V95h6V205Z" fill="#FFF1DC"/>
+    <path d="M134 211Q130 135.4 146 89Q162 135.4 158 211" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M14 69L76 9L124 9L186 69L175.2 81L164.5 69L153.8 81L143 69L132.2 81L121.5 69L110.8 81L100 69L89.2 81L78.5 69L67.8 81L57 69L46.2 81L35.5 69L24.8 81Z" fill="#E3B95B"/>
+    <path d="M14 69L76 9L124 9L186 69L175.2 81L164.5 69L153.8 81L143 69L132.2 81L121.5 69L110.8 81L100 69L89.2 81L78.5 69L67.8 81L57 69L46.2 81L35.5 69L24.8 81Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M60 25L42 59M100 19L100 61M140 25L158 59M82 21L72 61M118 21L128 61" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+  </g>
+  <g id="luz">
+    <path d="M38 97h32v26h-32Z" fill="#6E9FB5"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M30 55L76 9L124 9L170 55L140 45L100 53L60 45Z" fill="#FFF1DC" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

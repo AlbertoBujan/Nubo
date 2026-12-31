@@ -4,6 +4,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.nubo.nubo.domain.astro.MoonPhase
 import com.nubo.nubo.domain.landscape.Landscape
+import com.nubo.nubo.domain.landscape.Region
+import com.nubo.nubo.domain.landscape.Terrain
 import com.nubo.nubo.domain.weather.SunPhase
 import com.nubo.nubo.domain.weather.WeatherCodeGroup
 
@@ -139,10 +141,18 @@ data class SceneSpec(
      */
     val windToLeft: Boolean = false,
     val life: SceneLife = SceneLife(),
-    /** De qué lado se abren las nubes para dejar ver el sol o la luna. */
+    /** Hay un aviso costero en vigor: mar revuelto y nadie navegando. */
+    val roughSea: Boolean = false,
+    /**
+     * De qué lado están el sol o la luna, y por tanto el claro de las nubes.
+     *
+     * A mediodía cambian de lado: va aquí, y no solo en [SkyPosition], para que se funda.
+     */
     val lightOnRight: Boolean = true,
     /** Qué combinación de adornos llevan los edificios: cada ciudad tiene la suya. */
     val decor: Int = 0,
+    /** Decide el estilo de los edificios. */
+    val region: Region = Region.EUROPE,
 ) {
     /** Si hay algo que a 15 fotogramas por segundo iría a tirones. */
     val needsFastClock: Boolean
@@ -159,6 +169,13 @@ data class SceneSpec(
  * y al tiempo que haga. Con una paleta por combinación serían más de 50 por paisaje.
  */
 class SceneLight(val spec: SceneSpec) {
+    /** Los edificios que le han tocado. Aquí y no en el lápiz, que se crea en cada fotograma. */
+    internal val town by lazy { SceneTown(spec) }
+    /** Lo que hay en el centro, tierra adentro; nulo en la costa y en los sitios aislados. */
+    internal val promenade by lazy { if (spec.landscape.terrain == Terrain.COAST) null else promenadeOf(spec) }
+    internal val coast by lazy { coastOf(spec) }
+    internal val sierra by lazy { sierraOf(spec) }
+
     private val gloom = spec.weather.gloom
     private val dusty = spec.air == SceneAir.DUST
     private val haze = if (dusty) DUST_HAZE else spec.weather.haze
@@ -193,8 +210,8 @@ class SceneLight(val spec: SceneSpec) {
 
     private val ambient = when (spec.phase) {
         SunPhase.DAY -> Triple(1f, 1f, 1f)
-        SunPhase.SUNRISE -> Triple(0.92f, 0.78f, 0.88f)
-        SunPhase.SUNSET -> Triple(0.98f, 0.74f, 0.70f)
+        SunPhase.SUNRISE -> Triple(0.96f, 0.77f, 0.82f)
+        SunPhase.SUNSET -> Triple(1f, 0.71f, 0.64f)
         SunPhase.NIGHT -> Triple(0.32f, 0.40f, 0.64f)
     }
 
@@ -230,10 +247,10 @@ class SceneLight(val spec: SceneSpec) {
         // El texto de la cabecera es blanco: ninguno puede ser claro donde va.
         val DAY_SKY = sky(0xFF2580AB, 0xFF2F8DB0, 0xFF489CAB)
         val DAY_GREY = sky(0xFF3B6C87, 0xFF477B92, 0xFF5E929F)
-        val SUNRISE_SKY = sky(0xFF45518F, 0xFF87639E, 0xFFDE8E84)
-        val SUNRISE_GREY = sky(0xFF4A5078, 0xFF6C6488, 0xFFA27C8B)
-        val SUNSET_SKY = sky(0xFF4A3E7E, 0xFFA2527C, 0xFFE98A58)
-        val SUNSET_GREY = sky(0xFF463F68, 0xFF735577, 0xFFAB7470)
+        val SUNRISE_SKY = sky(0xFF4B4787, 0xFFA3567F, 0xFFEA775C)
+        val SUNRISE_GREY = sky(0xFF4D4A72, 0xFF7C5878, 0xFFB07070)
+        val SUNSET_SKY = sky(0xFF56326E, 0xFFB9425C, 0xFFF0663A)
+        val SUNSET_GREY = sky(0xFF4C3960, 0xFF864A62, 0xFFB96358)
         val NIGHT_SKY = sky(0xFF131B3C, 0xFF1D2D5A, 0xFF335080)
         const val DUST_HAZE = 0.22f
         val DUST_SKY = sky(0xFF8C7352, 0xFF97794F, 0xFFA8824F)

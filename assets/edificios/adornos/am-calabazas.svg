@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="72" viewBox="0 0 120 72">
+  <!-- am-calabazas: 100 x 62. Dos calabazas. -->
+  <g id="dibujo">
+    <path d="M58 72Q50 38 78 38Q106 38 98 72Z" fill="#E8873A"/>
+    <path d="M58 72Q50 38 72 38Q64 55 70 72Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M78 41V69M68 46Q64 55 68 69M88 46Q92 55 88 69" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M59 80L58 72Q50 38 78 38Q106 38 98 72L97 80" fill="none" stroke="#22304A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M78 38q2 -8 8 -10" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M78 38q2 -8 8 -10" fill="none" stroke="#5B8C4A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M18 72Q10 26 42 26Q74 26 66 72Z" fill="#E8873A"/>
+    <path d="M18 72Q10 26 34.8 26Q25.2 49 32.4 72Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M42 29V69M30 34Q25.2 49 30 69M54 34Q58.8 49 54 69" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M19 80L18 72Q10 26 42 26Q74 26 66 72L65 80" fill="none" stroke="#22304A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M42 26q2 -8 8 -10" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M42 26q2 -8 8 -10" fill="none" stroke="#5B8C4A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M64 46Q70 34 78 36Q86 34 92 46q-7 7 -14 0q-7 7 -14 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M25.2 34Q32.4 22 42 24Q51.6 22 58.8 34q-8.4 7 -16.8 0q-8.4 7 -16.8 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

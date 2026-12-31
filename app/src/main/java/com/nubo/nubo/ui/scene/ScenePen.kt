@@ -101,12 +101,15 @@ internal class ScenePen(
     fun lit(seed: Float) = light.lampsOn && seed * 100 < life.lights
 
     /** Altura del primer prado en [x] píxeles: donde se apoyan las cosas. */
-    fun groundAt(x: Float): Float {
-        val along = (x / width).coerceIn(0f, 1f) * (ground.size - 1)
-        val from = along.toInt().coerceAtMost(ground.size - 2)
+    fun groundAt(x: Float): Float = ridgeAt(ground, x)
+
+    /** Altura en [x] píxeles del perfil que dibuja [ridge]. */
+    fun ridgeAt(offsets: List<Float>, x: Float): Float {
+        val along = (x / width).coerceIn(0f, 1f) * (offsets.size - 1)
+        val from = along.toInt().coerceAtMost(offsets.size - 2)
         val t = along - from
         val eased = t * t * (3 - 2 * t)
-        return horizon + (ground[from] + (ground[from + 1] - ground[from]) * eased) * dp
+        return horizon + (offsets[from] + (offsets[from + 1] - offsets[from]) * eased) * dp
     }
 
     /** Punto del suelo a [dpFromEdge] de un borde: así los grupos no se separan. */
@@ -123,6 +126,17 @@ internal class ScenePen(
             val x0 = width * (i - 1) / (ys.size - 1)
             val x1 = width * i / (ys.size - 1)
             cubicTo((x0 + x1) / 2, ys[i - 1], (x0 + x1) / 2, ys[i], x1, ys[i])
+        }
+    }
+
+    /** Como [ridge], pero sin un rellano en cada punto: para lomas lejanas, donde parecían mesetas. */
+    fun slope(offsets: List<Float>) = Path().apply {
+        val step = width / (offsets.size - 1)
+        val ys = offsets.map { horizon + it * dp }
+        moveTo(0f, ys[0])
+        for (i in 1 until ys.size - 1) {
+            val last = i == ys.size - 2
+            quadraticTo(i * step, ys[i], if (last) width else (i + 0.5f) * step, if (last) ys[i + 1] else (ys[i] + ys[i + 1]) / 2)
         }
     }
 

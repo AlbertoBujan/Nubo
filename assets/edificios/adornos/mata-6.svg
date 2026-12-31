@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230" height="80" viewBox="0 0 230 80">
+  <!-- mata-6: 210 x 70. Seto bajo irregular. -->
+  <g id="dibujo">
+    <path d="M16 71V62A16 16 0 0 1 40 48.1A26 26 0 0 1 90.3 38.6A22 22 0 0 1 117.5 35.3A26 26 0 0 1 167.3 38A22 22 0 0 1 201.9 58.2A10 10 0 0 1 214 68V71L205 73L200 80L195 73Q183.5 80 172 71L165 73L160 80L155 73Q146 80 137 71Q125.5 76 114 71L93 73L88 80L83 73Q74 76 65 71Q53.5 80 42 71L45 73L40 80L35 73Q26 80 17 71Z" fill="#6D9B47"/>
+    <path d="M48 70a18 18 0 0 0 36 0q-18 -12.6 -36 0Z" fill="#4F7F4C"/>
+    <path d="M122 68a20 20 0 0 0 40 0q-20 -14 -40 0Z" fill="#4F7F4C"/>
+    <path d="M172 72a12 12 0 0 0 24 0q-12 -8.4 -24 0Z" fill="#4F7F4C"/>
+    <path d="M96 72a10 10 0 0 0 20 0q-10 -7 -20 0Z" fill="#4F7F4C"/>
+    <path d="M25.4 59.6A7 7 0 0 1 31.8 55" fill="none" stroke="#8DB866" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 42.2A17 17 0 0 1 65.4 31" fill="none" stroke="#8DB866" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M93.8 49.6A13 13 0 0 1 105.5 41" fill="none" stroke="#8DB866" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M126 38.2A17 17 0 0 1 141.4 27" fill="none" stroke="#8DB866" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M167.8 51.6A13 13 0 0 1 179.5 43" fill="none" stroke="#8DB866" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 71V62A16 16 0 0 1 40 48.1A26 26 0 0 1 90.3 38.6A22 22 0 0 1 117.5 35.3A26 26 0 0 1 167.3 38A22 22 0 0 1 201.9 58.2A10 10 0 0 1 214 68V71" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M42.4 37A26 26 0 0 1 89.6 37q-11.8 8 -23.6 0q-11.8 8 -23.6 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M118.4 33A26 26 0 0 1 165.6 33q-11.8 8 -23.6 0q-11.8 8 -23.6 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M160.1 46.7A22 22 0 0 1 199.9 46.7q-10 8 -19.9 0q-10 8 -19.9 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

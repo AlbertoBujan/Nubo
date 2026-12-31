@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="260" viewBox="0 0 240 260">
+  <!-- mo-monumento: 220 x 250. Templete con cúpula y arcos apuntados. -->
+  <g id="dibujo">
+    <path d="M31 148h12v84h-12ZM87 148h12v84h-12ZM141 148h12v84h-12ZM197 148h12v84h-12Z" fill="#C2AE96"/>
+    <path d="M31 148h12v84h-12ZM87 148h12v84h-12ZM141 148h12v84h-12ZM197 148h12v84h-12Z" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 98H212V150H194Q192 126 173.5 112Q155 126 153 150H141Q139 126 120 112Q101 126 99 150H87Q85 126 66.5 112Q48 126 46 150H28Z" fill="#C2AE96"/>
+    <path d="M34 100h172v8h-172Z" fill="#3F6FB5"/>
+    <path d="M28 98H212V150H194Q192 126 173.5 112Q155 126 153 150H141Q139 126 120 112Q101 126 99 150H87Q85 126 66.5 112Q48 126 46 150H28Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 88h192a4 4 0 0 1 4 4v4a4 4 0 0 1 -4 4h-192a4 4 0 0 1 -4 -4v-4a4 4 0 0 1 4 -4Z" fill="#8A8178"/>
+    <path d="M24 88h192a4 4 0 0 1 4 4v4a4 4 0 0 1 -4 4h-192a4 4 0 0 1 -4 -4v-4a4 4 0 0 1 4 -4Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M70 72h100v18h-100Z" fill="#C2AE96"/>
+    <path d="M70 72h100v18h-100Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M70 72Q60 38 120 26Q180 38 170 72Z" fill="#4FA3A0"/>
+    <path d="M70 72Q60 38 120 26Q180 38 170 72Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M120 26V18" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 230h184v14h-184Z" fill="#A39A8E"/>
+    <path d="M16 244h208v16h-208Z" fill="#8A8178"/>
+    <path d="M16 268V244H28V230H212V244H224V268M28 244H212" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M86 48Q100 30 120 26Q140 30 154 48q-11 8 -23 2q-11 6 -22 0q-11 6 -23 -2Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 78h32a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-32a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M180 78h32a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-32a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

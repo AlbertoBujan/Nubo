@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="70" viewBox="0 0 110 70">
+  <!-- mata-1: 90 x 60. Mata pequeña de dos bultos y medio. -->
+  <g id="dibujo">
+    <path d="M16 61V52A18 18 0 0 1 38.6 34.6A24 24 0 0 1 85.6 44.1A10 10 0 0 1 94 54V61L92.4 63L87.4 70L82.4 63L69.9 63L64.9 70L59.9 63Q45.9 66 31.9 61L34.8 63L29.8 70L24.8 63Q20.4 66 16 61Z" fill="#6D9B47"/>
+    <path d="M46 58a16 16 0 0 0 32 0q-16 -11.2 -32 0Z" fill="#4F7F4C"/>
+    <path d="M23 62a9 9 0 0 0 18 0q-9 -6.3 -18 0Z" fill="#4F7F4C"/>
+    <path d="M25.5 48.9A9 9 0 0 1 33.7 43" fill="none" stroke="#8DB866" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M47.9 34.9A15 15 0 0 1 61.5 25" fill="none" stroke="#8DB866" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 61V52A18 18 0 0 1 38.6 34.6A24 24 0 0 1 85.6 44.1A10 10 0 0 1 94 54V61" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M40.2 29.9A24 24 0 0 1 83.8 29.9q-10.9 8 -21.8 0q-10.9 8 -21.8 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

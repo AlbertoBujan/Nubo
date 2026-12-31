@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="220" viewBox="0 0 160 220">
+  <!-- af-hueco-3: 140 x 220. Cercado de cañas con granero redondo de tejado de paja. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M46 70h68v40h-68Z" fill="#D9A066"/>
+    <path d="M46 70h68v40h-68Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 74L80 16L132 74Z" fill="#E3B95B"/>
+    <path d="M28 74L80 16L132 74Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 60L62 44M80 60L80 34M110 60L98 44" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M16 220L16 98L22.4 88L28.8 98L35.2 88L41.6 98L48 88L54.4 98L60.8 88L67.2 98L73.6 88L80 98L86.4 88L92.8 98L99.2 88L105.6 98L112 88L118.4 98L124.8 88L131.2 98L137.6 88L144 98L144 220Z" fill="#E3B95B"/>
+    <path d="M28.8 102L28.8 217" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M41.6 102L41.6 217" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M54.4 102L54.4 217" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M67.2 102L67.2 217" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M80 102L80 217" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M92.8 102L92.8 217" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M105.6 102L105.6 217" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M118.4 102L118.4 217" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M131.2 102L131.2 217" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M16 98L22.4 88L28.8 98L35.2 88L41.6 98L48 88L54.4 98L60.8 88L67.2 98L73.6 88L80 98L86.4 88L92.8 98L99.2 88L105.6 98L112 88L118.4 98L124.8 88L131.2 98L137.6 88L144 98M16 98V230M144 98V230" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 116h128v10h-128Z" fill="#7A4B3A"/>
+    <path d="M16 116h128v10h-128Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 176h128v10h-128Z" fill="#7A4B3A"/>
+    <path d="M16 176h128v10h-128Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M100 220q-8 -18 -2 -34h34q6 16 -2 34Z" fill="#C98A4B"/>
+    <path d="M100 226q-8 -24 -2 -40h34q6 16 -2 40" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M100 198L130 198M101 209L129 209" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M28 74L80 16L132 74L106 70L80 76L54 70Z" fill="#FFF1DC" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

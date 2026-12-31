@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="100" viewBox="0 0 360 100">
+  <!-- campo-pasarela: 340 x 90. Pasarela de madera sobre un arroyo, de lado; el hueco de debajo queda vacío. -->
+  <g id="dibujo">
+    <path d="M40 67V39M110 61V33M180 59V31M250 61V33M320 67V39" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 42Q180 20 340 42" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 42Q180 20 340 42" fill="none" stroke="#8A6A4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 100L16 74L52 70L60 100ZM344 100L344 74L308 70L300 100Z" fill="#8A8178"/>
+    <path d="M16 108V74M60 108V100L52 70M344 108V74M300 108V100L308 70" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 70Q180 48 344 70V82Q180 60 16 82Z" fill="#A9764F"/>
+    <path d="M16 70Q180 48 344 70V82Q180 60 16 82Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 68.9v9M76 66.4v9M102 64.5v9M128 63.1v9M154 62.3v9M180 62v9M206 62.3v9M232 63.1v9M258 64.5v9M284 66.4v9M310 68.9v9" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M100 38Q180 26 260 38q-13 8 -27 2q-13 6 -26 0q-13 6 -27 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

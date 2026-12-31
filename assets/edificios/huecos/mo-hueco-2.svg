@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="190" viewBox="0 0 160 190">
+  <!-- mo-hueco-2: 140 x 190. Muro encalado con puerta de arco apuntado y buganvilla. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M16 190V40H144V190Z" fill="#F7F1E4"/>
+    <path d="M16 190V40h36V190Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M16 200V40H144V200" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 154h128v36h-128Z" fill="#EFE3CC"/>
+    <path d="M16 154L144 154" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M46 190V102.8Q46 72.2 80 62Q114 72.2 114 102.8V190Z" fill="#4FA3A0"/>
+    <path d="M46 200V102.8Q46 72.2 80 62Q114 72.2 114 102.8V200" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M56 190V106.8Q56 85.2 80 78Q104 85.2 104 106.8V190Z" fill="#3F6FB5"/>
+    <path d="M56 200V106.8Q56 85.2 80 78Q104 85.2 104 106.8V200" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M80 82L80 188" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M69.5 140a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z" fill="#F0C27A"/>
+    <path d="M83.5 140a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z" fill="#F0C27A"/>
+    <path d="M144 40V140q-12 2 -12 -14q-14 -2 -8 -18q-12 -8 -4 -22q-14 -8 -6 -24q-16 -4 -12 -20q-16 2 -20 -12q-14 6 -22 -6q-12 8 -20 -4V40Z" fill="#5B8C4A"/>
+    <path d="M144 140q-12 2 -12 -14q-14 -2 -8 -18q-12 -8 -4 -22q-14 -8 -6 -24q-16 -4 -12 -20q-16 2 -20 -12q-14 6 -22 -6q-12 8 -20 -4" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M124 50a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#D9608F"/>
+    <path d="M110 62a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#F2A0B5"/>
+    <path d="M94 48a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#D9608F"/>
+    <path d="M128 80a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#D9608F"/>
+    <path d="M118 94a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#F2A0B5"/>
+    <path d="M76 44a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#D9608F"/>
+    <path d="M130 118a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#D9608F"/>
+    <path d="M104 78a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#F2A0B5"/>
+    <path d="M20 22h120a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h-120a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z" fill="#EFE3CC"/>
+    <path d="M20 22h120a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h-120a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M18 12h124a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-124a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

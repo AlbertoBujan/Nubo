@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="210" viewBox="0 0 200 210">
+  <!-- paseo-platano: 180 x 200. Plátano de sombra de copa ancha y tronco moteado. -->
+  <g id="dibujo">
+    <path d="M100 210V114M100 140L66 106M100 132L132 102" fill="none" stroke="#22304A" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M100 210V114M100 140L66 106M100 132L132 102" fill="none" stroke="#B9A88A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M98.5 188a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z" fill="#9A8290"/>
+    <path d="M96.5 162a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z" fill="#9A8290"/>
+    <path d="M22 114A30 30 0 0 1 38 64A40 40 0 0 1 104 24A40 40 0 0 1 164 64A30 30 0 0 1 176 114Q140 132 100 120Q60 132 22 114Z" fill="#5B8C4A"/>
+    <path d="M22 114Q60 132 100 120Q140 132 176 114Q140 98 100 106Q60 98 22 114Z" fill="#4F7F4C"/>
+    <path d="M59 62a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z" fill="#7FAE58"/>
+    <path d="M120 70a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z" fill="#7FAE58"/>
+    <path d="M40 92a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z" fill="#7FAE58"/>
+    <path d="M22 114A30 30 0 0 1 38 64A40 40 0 0 1 104 24A40 40 0 0 1 164 64A30 30 0 0 1 176 114Q140 132 100 120Q60 132 22 114Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M40 60A40 40 0 0 1 104 24A40 40 0 0 1 162 60q-15 10 -30 0q-15 10 -31 0q-15 10 -30 0q-15 10 -31 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

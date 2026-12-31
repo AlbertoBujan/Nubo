@@ -1,7 +1,7 @@
 package com.nubo.nubo.data.local
 
 import com.nubo.nubo.domain.landscape.Landscape
-import com.nubo.nubo.domain.landscape.LandscapeChoice
+import com.nubo.nubo.domain.landscape.CityLandscape
 import com.nubo.nubo.domain.model.SavedLocation
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -29,7 +29,7 @@ class CoarsePositionsTest {
     fun `todo lo de la ciudad pasa a su identificador nuevo`() = runBlocking {
         val old = "geo:43.3671,-8.4199"
         val new = "geo:43.37,-8.42"
-        val forest = LandscapeChoice(manual = Landscape.DEFAULT)
+        val forest = CityLandscape(detected = Landscape.DEFAULT)
         storage.saveLocations(listOf(geo("om:1", "Madrid"), geo(old, "A Coruña"), SavedLocation("15032", "Curtis")))
         storage.saveAlertZone(old, "711501")
         storage.saveLandscape(old, forest)

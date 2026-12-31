@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="185" viewBox="0 0 160 185">
+  <!-- am-hueco-2: 140 x 185. Local bajo de ladrillo con escaparate y toldo verde. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M16 185V25H144V185Z" fill="#B5604A"/>
+    <path d="M16 185V25h36V185Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M16 195V25H144V195" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 39L136 39" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M24 53L136 53" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M24 67L136 67" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M24 81L136 81" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M32 41L32 51" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M56 41L56 51" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M80 41L80 51" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M104 41L104 51" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M128 41L128 51" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M44 55L44 65" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M68 55L68 65" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M92 55L92 65" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M116 55L116 65" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M32 69L32 79" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M56 69L56 79" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M80 69L80 79" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M104 69L104 79" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M128 69L128 79" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M16 155h128v30h-128Z" fill="#66708C"/>
+    <path d="M34 93h92v62h-92Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M80 93L80 155" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M30 69L130 69L142 95L18 95Z" fill="#4FA3A0"/>
+    <path d="M63 69L97 69L101 95L59 95Z" fill="#FFF1DC"/>
+    <path d="M30 69L130 69L142 95L18 95Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M14 9h132v18h-132Z" fill="#E2C3A0"/>
+    <path d="M14 9h132v18h-132Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="luz">
+    <path d="M38 97h84v54h-84Z" fill="#6E9FB5"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M18 -1h124a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-124a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M37 61h86a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-86a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

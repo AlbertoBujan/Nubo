@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="190" height="85" viewBox="0 0 190 85">
+  <!-- campo-ovejas: 170 x 75. Dos ovejas pastando. -->
+  <g id="dibujo">
+    <path d="M33 69V85M43 69V85M61 69V85M69 69V85M115 69V85M125 69V85M143 69V85M151 69V85" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19 63a12 12 0 0 1 6 -20a14 14 0 0 1 24 -6a14 14 0 0 1 24 6a12 12 0 0 1 4 20q-28 10 -58 0ZM101 63a12 12 0 0 1 6 -20a14 14 0 0 1 24 -6a14 14 0 0 1 24 6a12 12 0 0 1 4 20q-28 10 -58 0Z" fill="#A8A4A0"/>
+    <path d="M19 63a12 12 0 0 1 6 -20a14 14 0 0 1 24 -6a14 14 0 0 1 24 6a12 12 0 0 1 4 20q-28 10 -58 0ZM101 63a12 12 0 0 1 6 -20a14 14 0 0 1 24 -6a14 14 0 0 1 24 6a12 12 0 0 1 4 20q-28 10 -58 0Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 55a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM54 51a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM114 55a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM136 51a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#8F8B88"/>
+    <path d="M73 59q12 -6 18 6q2 12 -8 14q-10 -2 -10 -20ZM155 59q12 -6 18 6q2 12 -8 14q-10 -2 -10 -20Z" fill="#4A5370"/>
+    <path d="M73 59q12 -6 18 6q2 12 -8 14q-10 -2 -10 -20ZM155 59q12 -6 18 6q2 12 -8 14q-10 -2 -10 -20Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M29 41a14 14 0 0 1 20 -4a14 14 0 0 1 20 4q-10 7 -20 0q-10 7 -20 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M111 41a14 14 0 0 1 20 -4a14 14 0 0 1 20 4q-10 7 -20 0q-10 7 -20 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

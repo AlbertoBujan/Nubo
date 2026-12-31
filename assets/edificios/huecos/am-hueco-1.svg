@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="180" viewBox="0 0 200 180">
+  <!-- am-hueco-1: 180 x 180. Valla blanca delante de un seto, con buzón de bandera roja. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M16 180V30A24 24 0 0 1 58 30A24 24 0 0 1 100 30A24 24 0 0 1 142 30A24 24 0 0 1 184 30V180Z" fill="#7FAE58"/>
+    <path d="M16 190V30A24 24 0 0 1 58 30A24 24 0 0 1 100 30A24 24 0 0 1 142 30A24 24 0 0 1 184 30V190" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M40 58a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z" fill="#5B8C4A"/>
+    <path d="M99 46a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" fill="#5B8C4A"/>
+    <path d="M142 60a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z" fill="#5B8C4A"/>
+    <path d="M16 180L16 92L26.5 82L37 92L47.5 82L58 92L68.5 82L79 92L89.5 82L100 92L110.5 82L121 92L131.5 82L142 92L152.5 82L163 92L173.5 82L184 92L184 180Z" fill="#FFF1DC"/>
+    <path d="M37 96L37 177" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M58 96L58 177" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M79 96L79 177" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M100 96L100 177" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M121 96L121 177" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M142 96L142 177" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M163 96L163 177" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M20 116L180 116" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M16 92L26.5 82L37 92L47.5 82L58 92L68.5 82L79 92L89.5 82L100 92L110.5 82L121 92L131.5 82L142 92L152.5 82L163 92L173.5 82L184 92M16 92V190M184 92V190" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M140 80L140 110" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M118 76V58a12 12 0 0 1 12 -12h24a12 12 0 0 1 12 12V76Z" fill="#66708C"/>
+    <path d="M118 76V58a12 12 0 0 1 12 -12h24a12 12 0 0 1 12 12V76Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 76V58a8 8 0 0 1 8 -8" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M166 64L166 40" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M166 34h14v10h-14Z" fill="#D9604F"/>
+    <path d="M166 34h14v10h-14Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M16 30A24 24 0 0 1 58 30A24 24 0 0 1 100 30A24 24 0 0 1 142 30A24 24 0 0 1 184 30q-10.5 9 -21 0q-10.5 9 -21 0q-10.5 9 -21 0q-10.5 9 -21 0q-10.5 9 -21 0q-10.5 9 -21 0q-10.5 9 -21 0q-10.5 9 -21 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M116 56a12 12 0 0 1 12 -12h28a12 12 0 0 1 12 12q-13 8 -26 0q-13 8 -26 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

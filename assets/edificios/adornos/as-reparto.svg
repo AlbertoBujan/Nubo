@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="102" viewBox="0 0 156 102">
+  <!-- as-reparto: 136 x 92. Bicicleta de reparto con caja. -->
+  <g id="dibujo">
+    <path d="M16 80a20 20 0 1 0 40 0a20 20 0 1 0 -40 0Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M100 80a20 20 0 1 0 40 0a20 20 0 1 0 -40 0Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 80L54 50L70 80ZM54 50H100L70 80M100 50L120 80" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 80L54 50L70 80ZM54 50H100L70 80M100 50L120 80" fill="none" stroke="#4FA3A0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M54 50L52 40M44 38H60M100 50L98 34H110" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 80a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" fill="#22304A"/>
+    <path d="M116 80a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" fill="#22304A"/>
+    <path d="M65 80a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#22304A"/>
+    <path d="M18 18h32a4 4 0 0 1 4 4v22a4 4 0 0 1 -4 4h-32a4 4 0 0 1 -4 -4v-22a4 4 0 0 1 4 -4Z" fill="#D9604F"/>
+    <path d="M18 18h32a4 4 0 0 1 4 4v22a4 4 0 0 1 -4 4h-32a4 4 0 0 1 -4 -4v-22a4 4 0 0 1 4 -4Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M23 26h22a3 3 0 0 1 3 3v0a3 3 0 0 1 -3 3h-22a3 3 0 0 1 -3 -3v0a3 3 0 0 1 3 -3Z" fill="#FFF1DC"/>
+    <path d="M34 48V58" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M18 8h32a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-32a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M47 30h10a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-10a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

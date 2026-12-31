@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="74" viewBox="0 0 96 74">
+  <!-- af-cesto: 76 x 64. Cesto trenzado con fruta. -->
+  <g id="dibujo">
+    <path d="M24 38q2 -20 16 -18q6 -10 16 0q14 -2 16 18Z" fill="#FFE08A"/>
+    <path d="M24 38q2 -20 16 -18q6 -10 16 0q14 -2 16 18Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M30 30a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z" fill="#D9604F"/>
+    <path d="M53 32a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z" fill="#7FAE58"/>
+    <path d="M16 38H80Q78 66 70 74H26Q18 66 16 38Z" fill="#E3B95B"/>
+    <path d="M16 38H34Q36 66 40 74H26Q18 66 16 38Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M20 50H76M22 62H74M32 40L38 72M48 40V72M64 40L58 72" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M25 84L26 74Q18 66 16 38H80Q78 66 70 74L71 84" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M24 34q2 -18 16 -16q6 -10 16 0q14 -2 16 16q-8 7 -16 0q-8 7 -16 0q-8 7 -16 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

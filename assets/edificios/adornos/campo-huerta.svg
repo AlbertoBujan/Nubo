@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120">
+  <!-- campo-huerta: 220 x 110. Tres surcos con verduras y un espantapájaros. -->
+  <g id="dibujo">
+    <path d="M202 120V26M178 50H224" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M186 44L218 44L214 76L190 76Z" fill="#D9604F"/>
+    <path d="M186 44L218 44L214 76L190 76Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M193 34a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" fill="#C9A24A"/>
+    <path d="M193 34a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M188 26L216 26L210 16L194 16Z" fill="#4A5370"/>
+    <path d="M188 26L216 26L210 16L194 16Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27 102a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM55 102a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM87 102a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM115 102a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM147 102a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM175 102a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" fill="#5B8C4A"/>
+    <path d="M27 102a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM55 102a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM87 102a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM115 102a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM147 102a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM175 102a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 101a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM60 101a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM92 101a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM120 101a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM152 101a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM180 101a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" fill="#7FAE58"/>
+    <path d="M18 120q32 -26 64 0ZM78 120q32 -26 64 0ZM138 120q32 -26 64 0Z" fill="#7A4B3A"/>
+    <path d="M18 124q32 -30 64 0M78 124q32 -30 64 0M138 124q32 -30 64 0" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M191 8h22a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-22a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

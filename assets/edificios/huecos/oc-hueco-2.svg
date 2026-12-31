@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="210" viewBox="0 0 160 210">
+  <!-- oc-hueco-2: 140 x 210. Cerca de chapa ondulada con depósito de agua de lluvia. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M46 70L46 90M110 70L110 90" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 64V20q0 -12 42 -12q42 0 42 12V64Z" fill="#8FB6C4"/>
+    <path d="M36 64V20q0 -12 42 -12q42 0 42 12V64Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 16L50 60" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M64 16L64 60" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M78 16L78 60" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M92 16L92 60" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M106 16L106 60" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M36 64V20q0 -8 16 -10V64Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M16 210V74H144V210Z" fill="#8FBFB4"/>
+    <path d="M16 210V74h36V210Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M16 220V74H144V220" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 82L28 206" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M41 82L41 206" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M54 82L54 206" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M67 82L67 206" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M80 82L80 206" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M93 82L93 206" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M106 82L106 206" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M119 82L119 206" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M132 82L132 206" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.26"/>
+    <path d="M18 64h124a4 4 0 0 1 4 4v4a4 4 0 0 1 -4 4h-124a4 4 0 0 1 -4 -4v-4a4 4 0 0 1 4 -4Z" fill="#66708C"/>
+    <path d="M18 64h124a4 4 0 0 1 4 4v4a4 4 0 0 1 -4 4h-124a4 4 0 0 1 -4 -4v-4a4 4 0 0 1 4 -4Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 210q-6 -36 16 -40q22 4 16 40Z" fill="#5B8C4A"/>
+    <path d="M24 216q-6 -42 16 -46q22 4 16 46" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27 188a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#D9604F"/>
+    <path d="M39 180a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#D9604F"/>
+    <path d="M45 196a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#FFE08A"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M36 20q0 -12 42 -12q42 0 42 12q-10 8 -21 0q-10 8 -21 0q-10 8 -21 0q-10 8 -21 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M17 56h126a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-126a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

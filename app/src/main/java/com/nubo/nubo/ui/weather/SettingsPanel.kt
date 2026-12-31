@@ -56,9 +56,6 @@ import kotlin.math.roundToInt
 fun SettingsPanel(
     uiScale: UiScale,
     onUiScaleChange: (UiScale) -> Unit,
-    /** Ciudad cuyo paisaje se elige; nula si no hay ninguna guardada. */
-    landscapeCity: CityWeather?,
-    onChooseLandscape: () -> Unit,
     units: Units,
     onUnitsChange: (Units) -> Unit,
     interval: BackgroundInterval,
@@ -125,27 +122,6 @@ fun SettingsPanel(
         Spacer(Modifier.height(12.dp))
         HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
         Spacer(Modifier.height(12.dp))
-
-        // Sin ciudades no hay paisaje que elegir.
-        if (landscapeCity != null) {
-            SectionLabel(stringResource(R.string.appearance))
-            SettingsRow(
-                icon = Glyph.LANDSCAPE,
-                label = stringResource(R.string.landscape_of, landscapeCity.name),
-                onClick = onChooseLandscape,
-                subtitle = landscapeCity.landscape.let { choice ->
-                    if (choice.manual == null) {
-                        stringResource(R.string.landscape_auto_is, choice.shown.label())
-                    } else {
-                        choice.shown.label()
-                    }
-                },
-            )
-
-            Spacer(Modifier.height(12.dp))
-            HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
-            Spacer(Modifier.height(12.dp))
-        }
 
         SectionLabel(stringResource(R.string.units))
 

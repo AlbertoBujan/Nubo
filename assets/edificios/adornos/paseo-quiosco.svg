@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="240" viewBox="0 0 280 240">
+  <!-- paseo-quiosco: 260 x 230. Quiosco de música octogonal. -->
+  <g id="dibujo">
+    <path d="M42 204V106M90 204V106M140 204V106M190 204V106M238 204V106" fill="none" stroke="#22304A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M39 170h202a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-202a3 3 0 0 1 -3 -3v-2a3 3 0 0 1 3 -3Z" fill="#4A5370"/>
+    <path d="M39 170h202a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-202a3 3 0 0 1 -3 -3v-2a3 3 0 0 1 3 -3Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M54 178V202M66 178V202M78 178V202M102 178V202M114 178V202M126 178V202M138 178V202M150 178V202M162 178V202M174 178V202M198 178V202M210 178V202M222 178V202" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.5"/>
+    <path d="M28 204h224v36h-224Z" fill="#A39A8E"/>
+    <path d="M28 204h68v36h-68Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M28 222H252" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M28 248V204H252V248" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 106L264 106L202 52L78 52Z" fill="#4FA3A0"/>
+    <path d="M16 106L96 106L118 52L78 52Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M96 106L118 52M184 106L162 52" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M16 106L264 106L202 52L78 52Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 98h240a4 4 0 0 1 4 4v4a4 4 0 0 1 -4 4h-240a4 4 0 0 1 -4 -4v-4a4 4 0 0 1 4 -4Z" fill="#D9604F"/>
+    <path d="M20 98h240a4 4 0 0 1 4 4v4a4 4 0 0 1 -4 4h-240a4 4 0 0 1 -4 -4v-4a4 4 0 0 1 4 -4Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M110 52Q110 26 140 24Q170 26 170 52Z" fill="#4FA3A0"/>
+    <path d="M110 52Q110 26 140 24Q170 26 170 52Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M140 24V18" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M82 50L198 50L216 66L178 72L140 64L102 72L64 66Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M120 36Q126 26 140 24Q154 26 160 36q-10 7 -20 0q-10 7 -20 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

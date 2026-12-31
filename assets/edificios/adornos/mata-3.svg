@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="90" viewBox="0 0 200 90">
+  <!-- mata-3: 180 x 80. Dos bolas desiguales, la grande a la izquierda. -->
+  <g id="dibujo">
+    <path d="M22 81V50A34 34 0 0 1 89.7 54.3A16 16 0 0 1 112.1 60.3A26 26 0 0 1 163.8 65.2A12 12 0 0 1 184 74V81Q175 86 166 81L169.8 83L164.8 90L159.8 83Q145.8 86 131.8 81L124.8 83L119.8 90L114.8 83Q103.3 86 91.8 81Q77.8 90 63.8 81L54.6 83L49.6 90L44.6 83Q33.3 90 22 81Z" fill="#6D9B47"/>
+    <path d="M30 76a24 24 0 0 0 48 0q-24 -16.8 -48 0Z" fill="#4F7F4C"/>
+    <path d="M122 80a18 18 0 0 0 36 0q-18 -12.6 -36 0Z" fill="#4F7F4C"/>
+    <path d="M89 82a9 9 0 0 0 18 0q-9 -6.3 -18 0Z" fill="#4F7F4C"/>
+    <path d="M32.5 41.4A25 25 0 0 1 55.1 25" fill="none" stroke="#8DB866" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M91.4 65.6A7 7 0 0 1 97.8 61" fill="none" stroke="#8DB866" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M122 56.2A17 17 0 0 1 137.4 45" fill="none" stroke="#8DB866" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 81V50A34 34 0 0 1 89.7 54.3A16 16 0 0 1 112.1 60.3A26 26 0 0 1 163.8 65.2A12 12 0 0 1 184 74V81" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M25.2 35.6A34 34 0 0 1 86.8 35.6q-15.4 8 -30.8 0q-15.4 8 -30.8 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M114.4 51A26 26 0 0 1 161.6 51q-11.8 8 -23.6 0q-11.8 8 -23.6 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

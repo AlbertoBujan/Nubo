@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="90" viewBox="0 0 240 90">
+  <!-- paseo-seto: 220 x 80. Seto recortado bajo. -->
+  <g id="dibujo">
+    <path d="M16 90V34Q16 20 30 20H86Q100 10 114 20H160Q174 12 188 20H210Q224 20 224 34V90Z" fill="#4F7F4C"/>
+    <path d="M35 32h40a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-40a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5ZM135 34h50a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-50a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5ZM81 58h60a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-60a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5ZM175 60h30a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-30a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#5B8C4A"/>
+    <path d="M16 90V34Q16 20 30 20H50V90Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M16 98V34Q16 20 30 20H86Q100 10 114 20H160Q174 12 188 20H210Q224 20 224 34V98" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M24 24Q24 20 30 20H86Q100 10 114 20H160Q174 12 188 20H210Q216 20 216 26q-16 9 -32 0q-16 9 -32 0q-16 9 -32 0q-16 9 -32 0q-16 9 -32 0q-16 9 -32 -2Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

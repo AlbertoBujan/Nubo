@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="240" viewBox="0 0 156 240">
+  <!-- paseo-palma-real: 136 x 230. Palmera alta y recta. -->
+  <g id="dibujo">
+    <path d="M78 240V64" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M78 240V64" fill="none" stroke="#A8A08C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M78 94V64" fill="none" stroke="#7FAE58" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M74 200h8M74 160h8M74 122h8" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M78 64Q34 34 20 90M78 64Q74 40 66 18M78 64Q100 28 126 50M78 64Q58 28 32 48M78 64Q84 40 92 18M78 64Q124 34 136 92" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M78 64Q34 34 20 90M78 64Q74 40 66 18M78 64Q100 28 126 50" fill="none" stroke="#4F7F4C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M78 64Q58 28 32 48M78 64Q84 40 92 18M78 64Q124 34 136 92" fill="none" stroke="#5B8C4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M64 54q14 -14 28 0q-7 7 -14 0q-7 7 -14 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

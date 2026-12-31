@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="42" viewBox="0 0 48 42">
+  <!-- v-perro: v-perro: perro sentado en silueta, 28 x 32 px. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M15 42V30q0 -6 4 -8V18q0 -8 8 -8q4 0 6 3l5 3v5h-6v9q5 3 5 10V42Z" fill="#7A4B3A"/>
+    <path d="M18 18l-4 -8l7 2Z" fill="#7A4B3A"/>
+    <path d="M14 39q-4 -2 -3 -9" fill="none" stroke="#7A4B3A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

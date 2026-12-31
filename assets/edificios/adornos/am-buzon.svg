@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="100" viewBox="0 0 76 100">
+  <!-- am-buzon: 56 x 90. Buzón azul de calle sobre patas. -->
+  <g id="dibujo">
+    <path d="M22 80V110M54 80V110" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 82V38a22 22 0 0 1 44 0V82Z" fill="#7C8FC0"/>
+    <path d="M16 82V38a22 22 0 0 1 12 -18V82Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M16 82V38a22 22 0 0 1 44 0V82Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 36h20a4 4 0 0 1 4 4v4a4 4 0 0 1 -4 4h-20a4 4 0 0 1 -4 -4v-4a4 4 0 0 1 4 -4Z" fill="#FFF1DC"/>
+    <path d="M28 36h20a4 4 0 0 1 4 4v4a4 4 0 0 1 -4 4h-20a4 4 0 0 1 -4 -4v-4a4 4 0 0 1 4 -4Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 60H56" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M16 36a22 22 0 0 1 44 0q-11 9 -22 0q-11 9 -22 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

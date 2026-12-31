@@ -70,6 +70,10 @@ data class WeatherAlert(
     fun isActiveAt(now: LocalDateTime): Boolean =
         expires == null || !expires.isBefore(now)
 
+    /** Si ya ha empezado y aún no ha caducado: uno para mañana está activo, pero no en vigor. */
+    fun isInForceAt(now: LocalDateTime): Boolean =
+        isActiveAt(now) && (onset == null || !onset.isAfter(now))
+
     /** Comprueba si el aviso solapa con el intervalo dado. */
     fun overlaps(from: LocalDateTime, to: LocalDateTime): Boolean {
         if (onset == null && expires == null) return false

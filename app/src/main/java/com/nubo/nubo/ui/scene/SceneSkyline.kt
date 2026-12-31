@@ -11,20 +11,25 @@ import kotlin.random.Random
 /**
  * Las torres lejanas de las ciudades grandes, en dos planos lisos y sin tinta.
  *
- * Cruzan la pantalla por detrás del texto: por eso son oscuras y bajan hacia el centro.
+ * Cruzan la pantalla por detrás del texto: por eso son oscuras y bajan al acercarse a él.
+ * Cada ciudad tiene las suyas, con el centro alto a un lado: iguales por los dos lados
+ * parecían un valle dibujado con regla.
  */
 internal fun ScenePen.drawSkyline() {
     val rise = when (spec.landscape.settlement) {
         Settlement.METROPOLIS -> 1f
         Settlement.CITY -> 0.78f
+        Settlement.MEDIUM_CITY -> 0.6f
         else -> return
     }
-    drawTowers(FAR_LEFT, FAR_RIGHT, light.tint(FAR_TOWERS, 1f), rise, seed = 0)
-    drawTowers(NEAR_LEFT, NEAR_RIGHT, light.tint(NEAR_TOWERS, 0.7f), rise, seed = 50)
+    val leftTaller = spec.randomFor(3).nextBoolean()
+    drawTowers(skyline(width / dp, FAR_PLANE, leftTaller, spec.randomFor(6)), light.tint(FAR_TOWERS, 1f), rise, seed = 0)
+    drawTowers(skyline(width / dp, NEAR_PLANE, leftTaller, spec.randomFor(7)), light.tint(NEAR_TOWERS, 0.7f), rise, seed = 50)
 }
 
-/** Una torre del fondo, en dp. */
-private class Tower(
+/** Una torre del fondo, en dp: [x] es su borde izquierdo. */
+internal class Tower(
+    val x: Float,
     val w: Float,
     val h: Float,
     val antenna: Float = 0f,
@@ -32,38 +37,53 @@ private class Tower(
     val stepped: Boolean = false,
 )
 
-/** Coloca las torres del centro hacia los bordes, y repite la lista si la pantalla es muy ancha. */
-private fun ScenePen.drawTowers(left: List<Tower>, right: List<Tower>, color: Color, rise: Float, seed: Int) {
-    // Un solo trazado: con un rectángulo por torre se verían las juntas.
-    val towers = Path()
-    val bodies = mutableListOf<Rect>()
-    for ((side, list) in listOf(-1 to left, 1 to right)) {
-        var from = 0f
-        var next = 0
-        while (from * dp < width / 2) {
-            val tower = list[next++ % list.size]
-            val toEdge = width / 2 / dp - from
-            val near = width / 2 + side * from * dp
-            val far = near + side * tower.w * dp
-            from += tower.w
-            // En la costa solo a los lados: en medio está el mar.
-            if (spec.landscape.terrain == Terrain.COAST && (toEdge > COAST_REACH || !fits(toEdge))) continue
+/** Alturas de un plano de torres, en dp: lo más bajo y lo que alcanza en el lado alto y en el bajo. */
+internal class TowerPlane(val low: Float, val tall: Float, val short: Float)
 
-            val top = horizon - tower.h * rise * dp
-            val body = Rect(minOf(near, far), top, maxOf(near, far), horizon + BURIED_DP * dp)
-            bodies += body
-            towers.addRect(if (tower.stepped) body.copy(top = top + STEP_DP * dp) else body)
-            if (tower.stepped) {
-                val inset = body.width * 0.22f
-                towers.addRect(Rect(body.left + inset, top, body.right - inset, body.bottom))
-            }
-            if (tower.antenna > 0f) {
-                val x = body.center.x
-                towers.addRect(Rect(x - 0.6f * dp, top - tower.antenna * dp, x + 0.6f * dp, body.bottom))
-            }
+/** Reparte torres a lo ancho. El punto más bajo cae cerca del texto, pero nunca en el centro justo. */
+internal fun skyline(widthDp: Float, plane: TowerPlane, leftTaller: Boolean, random: Random): List<Tower> = buildList {
+    val aside = 0.07f + 0.10f * random.nextFloat()
+    val valley = if (leftTaller) 0.5f + aside else 0.5f - aside
+    var x = -random.nextFloat() * 12f
+    while (x < widthDp) {
+        val w = 9f + 17f * random.nextFloat()
+        val at = ((x + w / 2) / widthDp).coerceIn(0f, 1f)
+        val left = at < valley
+        val away = if (left) (valley - at) / valley else (at - valley) / (1f - valley)
+        val top = if (left == leftTaller) plane.tall else plane.short
+        // A saltos y no en rampa: cada una mide lo suyo.
+        val h = (plane.low + (top - plane.low) * away) * (0.72f + 0.46f * random.nextFloat())
+        val crown = random.nextFloat()
+        add(Tower(x, w, h, antenna = if (crown < 0.12f) 16f else 0f, stepped = crown > 0.8f && w > 15f))
+        x += w
+    }
+}
+
+private fun ScenePen.drawTowers(towers: List<Tower>, color: Color, rise: Float, seed: Int) {
+    // Un solo trazado: con un rectángulo por torre se verían las juntas.
+    val outline = Path()
+    val bodies = mutableListOf<Rect>()
+    for (tower in towers) {
+        val left = tower.x * dp
+        val right = left + tower.w * dp
+        val toEdge = minOf(right, width - left) / dp
+        // En la costa solo a los lados: en medio está el mar.
+        if (spec.landscape.terrain == Terrain.COAST && (toEdge > COAST_REACH || !fits(toEdge))) continue
+
+        val top = horizon - tower.h * rise * dp
+        val body = Rect(left, top, right, horizon + BURIED_DP * dp)
+        bodies += body
+        outline.addRect(if (tower.stepped) body.copy(top = top + STEP_DP * dp) else body)
+        if (tower.stepped) {
+            val inset = body.width * 0.22f
+            outline.addRect(Rect(body.left + inset, top, body.right - inset, body.bottom))
+        }
+        if (tower.antenna > 0f) {
+            val x = body.center.x
+            outline.addRect(Rect(x - 0.6f * dp, top - tower.antenna * dp, x + 0.6f * dp, body.bottom))
         }
     }
-    scope.drawPath(towers, color)
+    scope.drawPath(outline, color)
     if (light.lampsOn) bodies.forEachIndexed { i, body -> drawTowerLights(body, Random(seed + i)) }
 }
 
@@ -80,27 +100,12 @@ private fun ScenePen.drawTowerLights(body: Rect, random: Random) {
 }
 
 private val FAR_TOWERS = Color(0xFF3A7186)
-private val NEAR_TOWERS = Color(0xFF28536B)
+internal val NEAR_TOWERS = Color(0xFF28536B)
 
 /** Lo que las torres bajan del horizonte, para que el prado tape siempre su pie. */
 private const val BURIED_DP = 10f
 private const val STEP_DP = 7f
 private const val COAST_REACH = 92f
 
-/** Del centro hacia fuera. */
-private val FAR_LEFT = listOf(
-    Tower(14f, 50f), Tower(22f, 63f), Tower(12f, 46f), Tower(24f, 82f), Tower(8f, 58f), Tower(26f, 96f, antenna = 16f),
-    Tower(14f, 74f), Tower(22f, 112f, stepped = true), Tower(18f, 90f), Tower(24f, 122f), Tower(24f, 104f),
-)
-private val FAR_RIGHT = listOf(
-    Tower(10f, 50f), Tower(18f, 58f), Tower(20f, 72f, antenna = 18f), Tower(10f, 52f), Tower(26f, 90f, stepped = true),
-    Tower(12f, 66f), Tower(24f, 108f), Tower(16f, 84f), Tower(22f, 118f, stepped = true), Tower(22f, 98f), Tower(26f, 110f),
-)
-private val NEAR_LEFT = listOf(
-    Tower(16f, 38f), Tower(20f, 44f), Tower(18f, 34f), Tower(20f, 56f), Tower(16f, 40f), Tower(22f, 70f),
-    Tower(18f, 52f), Tower(24f, 84f), Tower(20f, 62f), Tower(30f, 78f),
-)
-private val NEAR_RIGHT = listOf(
-    Tower(12f, 30f), Tower(18f, 42f), Tower(22f, 36f), Tower(18f, 50f, stepped = true), Tower(20f, 66f), Tower(14f, 44f),
-    Tower(24f, 78f, stepped = true), Tower(20f, 56f), Tower(26f, 86f), Tower(28f, 70f),
-)
+internal val FAR_PLANE = TowerPlane(low = 54f, tall = 128f, short = 92f)
+internal val NEAR_PLANE = TowerPlane(low = 38f, tall = 88f, short = 62f)

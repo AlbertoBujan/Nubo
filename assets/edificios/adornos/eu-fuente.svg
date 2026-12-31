@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110" viewBox="0 0 110 110">
+  <!-- eu-fuente: 90 x 100. Fuente pequeña de piedra con pila. -->
+  <g id="dibujo">
+    <path d="M45 40h20v46h-20Z" fill="#E2C3A0"/>
+    <path d="M45 40h20v46h-20Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M43 32a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z" fill="#E2C3A0"/>
+    <path d="M43 32a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49 44Q33 44 33 70M61 44Q77 44 77 70" fill="none" stroke="#8FB6C4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19 74H91L83 110H27Z" fill="#E2C3A0"/>
+    <path d="M19 74H39L43 110H27Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M25 74h60v8h-60Z" fill="#8FB6C4"/>
+    <path d="M26 120L19 74H91L84 120" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19 68h72a4 4 0 0 1 4 4v2a4 4 0 0 1 -4 4h-72a4 4 0 0 1 -4 -4v-2a4 4 0 0 1 4 -4Z" fill="#9A8290"/>
+    <path d="M19 68h72a4 4 0 0 1 4 4v2a4 4 0 0 1 -4 4h-72a4 4 0 0 1 -4 -4v-2a4 4 0 0 1 4 -4Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M43 30a12 12 0 0 1 24 0q-6 6 -12 0q-6 6 -12 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19 58h72a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-72a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- as-hueco-2: 180 x 200. Tapia con puerta de luna y tejadillo curvo. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M16 200V50H184V200Z" fill="#F6DDB5"/>
+    <path d="M16 200V50h47V200Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M16 210V50H184V210" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M46 126a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" fill="#E2C3A0"/>
+    <path d="M46 126a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M58 126a42 42 0 1 0 84 0a42 42 0 1 0 -84 0Z" fill="#5B8C4A"/>
+    <path d="M58 126a42 42 0 0 1 84 0q-14 -22 -30 -8q-12 -26 -30 -6q-12 -4 -24 14Z" fill="#6FA8AE"/>
+    <path d="M60 138q20 -22 40 -6q18 -14 40 2a42 42 0 0 1 -80 4Z" fill="#7FAE58"/>
+    <path d="M86 166h28l6 10a42 42 0 0 1 -40 0Z" fill="#E2C3A0"/>
+    <path d="M58 126a42 42 0 1 0 84 0a42 42 0 1 0 -84 0Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 178h168v22h-168Z" fill="#9A8290"/>
+    <path d="M16 178L48 178M152 178L184 178" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M14 54Q32 48 38 24H162Q168 48 186 54Z" fill="#4A5370"/>
+    <path d="M14 54Q32 48 38 24H162Q168 48 186 54Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M44 28L39.5 48" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M72 28L69.8 48" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M100 28L100 48" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M128 28L130.2 48" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M156 28L160.5 48" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M39 10h122a5 5 0 0 1 5 5v4a5 5 0 0 1 -5 5h-122a5 5 0 0 1 -5 -5v-4a5 5 0 0 1 5 -5Z" fill="#4A5370"/>
+    <path d="M39 10h122a5 5 0 0 1 5 5v4a5 5 0 0 1 -5 5h-122a5 5 0 0 1 -5 -5v-4a5 5 0 0 1 5 -5Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M166 54L166 68" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M165 68h2a9 9 0 0 1 9 9v10a9 9 0 0 1 -9 9h-2a9 9 0 0 1 -9 -9v-10a9 9 0 0 1 9 -9Z" fill="#D9604F"/>
+    <path d="M165 68h2a9 9 0 0 1 9 9v10a9 9 0 0 1 -9 9h-2a9 9 0 0 1 -9 -9v-10a9 9 0 0 1 9 -9Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="luz">
+    <path d="M166 73h0a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z" fill="#FFE08A"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M38 0h124a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-124a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

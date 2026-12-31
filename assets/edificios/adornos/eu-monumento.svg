@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="270" viewBox="0 0 130 270">
+  <!-- eu-monumento: 110 x 260. Columna con estatua sobre pedestal. -->
+  <g id="dibujo">
+    <path d="M71 46L82 32" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M56 70Q53 44 61 36H69Q77 44 74 70ZM58.5 29a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z" fill="#4F6B63"/>
+    <path d="M56 70Q53 44 61 36H69Q77 44 74 70ZM58.5 29a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M54 78h22v114h-22Z" fill="#A39A8E"/>
+    <path d="M61 84V186M69 84V186" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M54 78h22v114h-22Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49 68h32a3 3 0 0 1 3 3v4a3 3 0 0 1 -3 3h-32a3 3 0 0 1 -3 -3v-4a3 3 0 0 1 3 -3Z" fill="#8A8178"/>
+    <path d="M49 68h32a3 3 0 0 1 3 3v4a3 3 0 0 1 -3 3h-32a3 3 0 0 1 -3 -3v-4a3 3 0 0 1 3 -3Z" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M31 200h68v48h-68Z" fill="#A39A8E"/>
+    <path d="M31 200h20v48h-20Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M31 200h68v48h-68Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 212h30a3 3 0 0 1 3 3v16a3 3 0 0 1 -3 3h-30a3 3 0 0 1 -3 -3v-16a3 3 0 0 1 3 -3Z" fill="#4F6B63"/>
+    <path d="M50 212h30a3 3 0 0 1 3 3v16a3 3 0 0 1 -3 3h-30a3 3 0 0 1 -3 -3v-16a3 3 0 0 1 3 -3Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 188h74a3 3 0 0 1 3 3v6a3 3 0 0 1 -3 3h-74a3 3 0 0 1 -3 -3v-6a3 3 0 0 1 3 -3Z" fill="#8A8178"/>
+    <path d="M28 188h74a3 3 0 0 1 3 3v6a3 3 0 0 1 -3 3h-74a3 3 0 0 1 -3 -3v-6a3 3 0 0 1 3 -3Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19 246h92v24h-92Z" fill="#8A8178"/>
+    <path d="M19 278V246H111V278" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M31 178h68a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-68a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 238h0a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h0a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M106 238h0a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h0a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M51 60h28a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-28a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

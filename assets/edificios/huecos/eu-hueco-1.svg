@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="190" viewBox="0 0 160 190">
+  <!-- eu-hueco-1: 140 x 190. Muro de piedra con arco, puerta verde e hiedra. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M16 190V30H144V190Z" fill="#E2C3A0"/>
+    <path d="M16 190V30h36V190Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M16 200V30H144V200" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M29 56h14a5 5 0 0 1 5 5v4a5 5 0 0 1 -5 5h-14a5 5 0 0 1 -5 -5v-4a5 5 0 0 1 5 -5Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M119 50h12a5 5 0 0 1 5 5v4a5 5 0 0 1 -5 5h-12a5 5 0 0 1 -5 -5v-4a5 5 0 0 1 5 -5Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M27 160h10a5 5 0 0 1 5 5v4a5 5 0 0 1 -5 5h-10a5 5 0 0 1 -5 -5v-4a5 5 0 0 1 5 -5Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M125 134h8a5 5 0 0 1 5 5v4a5 5 0 0 1 -5 5h-8a5 5 0 0 1 -5 -5v-4a5 5 0 0 1 5 -5Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M40 190V110a40 40 0 0 1 80 0V190Z" fill="#9A8290"/>
+    <path d="M40 200V110a40 40 0 0 1 80 0V200" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 190V112a28 28 0 0 1 56 0V190Z" fill="#5B8C4A"/>
+    <path d="M52 200V112a28 28 0 0 1 56 0V200" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M80 86L80 188" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M68.5 142a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z" fill="#F0C27A"/>
+    <path d="M84.5 142a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z" fill="#F0C27A"/>
+    <path d="M144 30V132q-10 2 -12 -12q-12 -2 -8 -18q-12 -6 -6 -22q-14 -8 -6 -24q-12 -10 -2 -22q-16 -6 -12 -22q-14 2 -18 -14q-14 6 -20 -10q-14 8 -22 -6V30H144Z" fill="#7FAE58"/>
+    <path d="M144 132q-10 2 -12 -12q-12 -2 -8 -18q-12 -6 -6 -22q-14 -8 -6 -24q-12 -10 -2 -22q-16 -6 -12 -22q-14 2 -18 -14q-14 6 -20 -10q-14 8 -22 -6" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M118 50a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#5B8C4A"/>
+    <path d="M96 42a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#5B8C4A"/>
+    <path d="M124 84a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#5B8C4A"/>
+    <path d="M132 66a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#5B8C4A"/>
+    <path d="M20 12h120a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h-120a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z" fill="#E2C3A0"/>
+    <path d="M20 12h120a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h-120a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M18 2h124a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-124a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

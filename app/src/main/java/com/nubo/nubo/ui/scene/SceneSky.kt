@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import com.nubo.nubo.domain.landscape.Landscape
 import com.nubo.nubo.domain.landscape.Settlement
@@ -32,6 +33,13 @@ internal fun ScenePen.drawSkyGradient() {
     )
 }
 
+/** Color de [drawSkyGradient] a la altura [y], en píxeles. */
+private fun ScenePen.skyColorAt(y: Float): Color {
+    val along = (y / horizon).coerceIn(0f, 1f) * (light.sky.size - 1)
+    val from = along.toInt().coerceAtMost(light.sky.size - 2)
+    return lerp(light.sky[from], light.sky[from + 1], along - from)
+}
+
 /** Lo que hay en el cielo, de lo más lejano a lo más cercano. */
 internal fun ScenePen.drawSky(elapsed: Float) {
     val night = spec.phase == SunPhase.NIGHT
@@ -40,9 +48,9 @@ internal fun ScenePen.drawSky(elapsed: Float) {
         // La luna conserva su fase, y la nueva no alumbra lo bastante para verse.
         val pale = lerp(light.sky.first(), CREAM, 0.38f)
         when {
-            !night -> sunSpot?.let { scope.drawCircle(pale.copy(alpha = it.alpha), 23 * dp, centerOf(it)) }
+            !night -> sunSpot?.let { scope.drawCircle(pale, 23 * dp, centerOf(it)) }
             spec.moon != SceneMoon.NEW -> moonSpot?.let {
-                scope.drawPath(litMoon(centerOf(it), 23 * dp), pale.copy(alpha = it.alpha))
+                scope.drawPath(litMoon(centerOf(it), 23 * dp), pale)
             }
         }
         return
@@ -56,6 +64,8 @@ internal fun ScenePen.drawSky(elapsed: Float) {
             sunSpot?.let { if (spec.air == SceneAir.DUST) drawVeiledSun(it) else drawSun(it, elapsed) }
         }
     }
+    // Lo primero de todo: el arcoíris y los pájaros van por delante.
+    if (spec.weather.overcast || spec.weather.isShower) drawFarClouds(elapsed)
     // Necesita lluvia y sol a la vez: con el cielo cubierto no sale.
     if (spec.weather == SceneWeather.LIGHT_SHOWERS && !night) drawRainbow()
     // Con calima o temporal los pájaros no salen.
@@ -82,10 +92,9 @@ private fun ScenePen.sway(elapsed: Float, turns: Int, amplitude: Float, phase: F
 
 private fun ScenePen.drawSun(spot: SkySpot, elapsed: Float) = with(scope) {
     val center = centerOf(spot)
-    val seen = spot.alpha
     val color = when (spec.phase) {
-        SunPhase.SUNRISE -> Color(0xFFFFC58F)
-        SunPhase.SUNSET -> Color(0xFFFFB45E)
+        SunPhase.SUNRISE -> Color(0xFFFFB37E)
+        SunPhase.SUNSET -> Color(0xFFFF9C4C)
         else -> SUN
     }
     // Con mucho calor, un sol mayor y que late más.
@@ -94,8 +103,8 @@ private fun ScenePen.drawSun(spot: SkySpot, elapsed: Float) = with(scope) {
     val breath = 1f + (if (hot) 0.07f else 0.03f) * sin(cycleAngle(elapsed, 120))
     // Halos planos, con borde, en vez de un resplandor difuso: es lo que hace
     // que se lea como dibujo.
-    drawCircle(color.copy(alpha = 0.14f * seen), radius * 2.1f * breath, center)
-    drawCircle(color.copy(alpha = 0.20f * seen), radius * 1.75f * breath, center)
+    drawCircle(color.copy(alpha = 0.14f), radius * 2.1f * breath, center)
+    drawCircle(color.copy(alpha = 0.20f), radius * 1.75f * breath, center)
 
     rotate(degrees = 360f * 6 * elapsed / SCENE_CYCLE_SECONDS, pivot = center) {
         for (ray in 0 until SUN_RAYS) {
@@ -103,7 +112,7 @@ private fun ScenePen.drawSun(spot: SkySpot, elapsed: Float) = with(scope) {
             val length = if (ray % 2 == 0) 1.62f else 1.48f
             val direction = Offset(cos(angle), sin(angle))
             drawLine(
-                color.copy(alpha = seen),
+                color,
                 center + direction * (radius * 1.3f),
                 center + direction * (radius * length * breath),
                 strokeWidth = 3.5f * dp,
@@ -111,36 +120,35 @@ private fun ScenePen.drawSun(spot: SkySpot, elapsed: Float) = with(scope) {
             )
         }
     }
-    drawCircle(color.copy(alpha = seen), radius, center)
-    drawCircle(light.ink.copy(alpha = seen * seen), radius, center, style = outline)
+    drawCircle(color, radius, center)
+    drawCircle(light.ink, radius, center, style = outline)
 }
 
 /** Sol a través del polvo: un disco apagado, sin rayos. */
 private fun ScenePen.drawVeiledSun(spot: SkySpot) = with(scope) {
     val color = lerp(light.sky.last(), Color(0xFFFFE2A8), 0.62f)
-    drawCircle(color.copy(alpha = 0.22f * spot.alpha), 38 * dp, centerOf(spot))
-    drawCircle(color.copy(alpha = spot.alpha), 23 * dp, centerOf(spot))
+    drawCircle(color.copy(alpha = 0.22f), 38 * dp, centerOf(spot))
+    drawCircle(color, 23 * dp, centerOf(spot))
 }
 
 private fun ScenePen.drawMoon(spot: SkySpot) = with(scope) {
     val center = centerOf(spot)
-    val seen = spot.alpha
     val radius = 22 * dp
     // La nueva se queda en un disco oscuro y sin halo: está, pero no alumbra.
     if (spec.moon != SceneMoon.NEW) {
-        drawCircle(CREAM.copy(alpha = 0.07f * seen), radius * 2.2f, center)
-        drawCircle(CREAM.copy(alpha = 0.09f * seen), radius * 1.65f, center)
+        drawCircle(CREAM.copy(alpha = 0.07f), radius * 2.2f, center)
+        drawCircle(CREAM.copy(alpha = 0.09f), radius * 1.65f, center)
     }
-    drawCircle(MOON_DARK.copy(alpha = seen), radius, center)
+    drawCircle(MOON_DARK, radius, center)
     if (spec.moon != SceneMoon.NEW) {
         clipPath(litMoon(center, radius)) {
-            drawCircle(MOON.copy(alpha = seen), radius, center)
+            drawCircle(MOON, radius, center)
             for ((x, y, r) in MOON_CRATERS) {
-                drawCircle(MOON_SHADE.copy(alpha = seen), r * dp, center + Offset(x * dp, y * dp))
+                drawCircle(MOON_SHADE, r * dp, center + Offset(x * dp, y * dp))
             }
         }
     }
-    drawCircle(light.ink.copy(alpha = seen * seen), radius, center, style = outline)
+    drawCircle(light.ink, radius, center, style = outline)
 }
 
 /** Parte iluminada: el disco entero, o un gajo entre el borde y la línea de sombra. */
@@ -221,11 +229,9 @@ private fun ScenePen.drawLooseClouds(elapsed: Float) {
     drawCloud(fromTop(0.97f, 152f) + Offset(sway(elapsed, 11, 6f), 0f), 0.8f, CREAM)
     if (spec.weather == SceneWeather.PARTLY) {
         // Una delante del sol: es lo que distingue los intervalos del despejado.
-        // Cuando el astro cruza el centro, la nube se queda en su lado: el cambio de
-        // lado viene en la escena y se funde.
         val outward = if (spec.lightOnRight) 1f else -1f
-        val spot = lightSpot?.takeIf { it.alpha == 1f && (it.x > 0.5f) == spec.lightOnRight }
-            ?: SkySpot(0.5f + outward * 0.275f, 132f, 1f)
+        val spot = lightSpot?.takeIf { (it.x > 0.5f) == spec.lightOnRight }
+            ?: SkySpot(0.5f + outward * 0.275f, 132f)
         drawCloud(centerOf(spot) + Offset((outward * 9 * dp) + sway(elapsed, 12, 7f, 1f), 13 * dp), 1.05f, CREAM)
         drawCloud(fromTop(0.5f + outward * 0.40f, 124f) + Offset(sway(elapsed, 10, 6f, 2f), 0f), 0.75f, CREAM)
     }
@@ -254,6 +260,43 @@ private fun ScenePen.drawCloudBank(elapsed: Float) {
         drawCloud(Offset(x * width, topInset + y * dp) + Offset(sway(elapsed, 12, CLOUD_SWAY_DP, x * 7), 0f), scale, front, 0.3f, raw = true)
     }
 }
+
+/**
+ * Las nubes lejanas de un cielo cubierto: a media altura y casi en el horizonte.
+ *
+ * Sin ellas, entre el techo y el suelo quedaba cielo liso y parecía despejado. Cuanto más lejos,
+ * más pequeñas, planas y borrosas. Son algo más oscuras que el cielo de su altura, y no más
+ * claras: encima va la temperatura en blanco.
+ */
+private fun ScenePen.drawFarClouds(elapsed: Float) {
+    val random = spec.randomFor(11)
+    val mirrored = random.nextBoolean()
+    val night = spec.phase == SunPhase.NIGHT
+    for (plane in listOf(CLOUDS_LOW, CLOUDS_MIDDLE)) {
+        for ((wantedX, wantedY, size) in plane.clouds) {
+            // Cada ciudad las tiene algo corridas, para que no sean siempre las mismas.
+            val x = (if (mirrored) 1f - wantedX else wantedX) + (random.nextFloat() - 0.5f) * 0.06f
+            val y = wantedY + (random.nextFloat() - 0.5f) * 7f
+            if (inGap(x)) continue
+            val center = fromTop(x, y) + Offset(sway(elapsed, plane.turns, plane.sway, x * 8), 0f)
+            val behind = skyColorAt(center.y)
+            val color = if (night) lerp(behind, Color.White, plane.strength * 0.5f) else lerp(behind, light.ink, plane.strength)
+            scope.withTransform({ scale(1f, plane.flatness, center) }) {
+                drawCloud(center, size, color, inkAlpha = plane.strength * 0.8f, raw = true)
+            }
+        }
+    }
+}
+
+/** Un plano de nubes lejanas; las nubes, como en [CLOUD_BANK_BACK]. */
+private class CloudPlane(
+    val clouds: List<Triple<Float, Float, Float>>,
+    val flatness: Float,
+    /** Cuánto se separan del color del cielo. */
+    val strength: Float,
+    val turns: Int,
+    val sway: Float,
+)
 
 /** Si una nube del techo cae en el claro de los chubascos. */
 private fun ScenePen.inGap(x: Float) =
@@ -390,6 +433,22 @@ private val CLOUD_PUFFS = listOf(
 )
 private val CLOUD_BANK_BACK = listOf(
     Triple(0.02f, 78f, 2.1f), Triple(0.33f, 60f, 2.4f), Triple(0.68f, 66f, 2.3f), Triple(1.0f, 82f, 2.2f),
+)
+// Se pisan unas a otras: sueltas parecían motas y no un cielo cubierto.
+private val CLOUDS_MIDDLE = CloudPlane(
+    listOf(
+        Triple(-0.02f, 122f, 1.55f), Triple(0.17f, 114f, 1.75f), Triple(0.38f, 122f, 1.45f),
+        Triple(0.57f, 113f, 1.70f), Triple(0.79f, 121f, 1.60f), Triple(1.00f, 114f, 1.80f),
+    ),
+    flatness = 0.80f, strength = 0.12f, turns = 7, sway = 5f,
+)
+private val CLOUDS_LOW = CloudPlane(
+    listOf(
+        Triple(0.00f, 157f, 1.15f), Triple(0.13f, 162f, 0.95f), Triple(0.26f, 156f, 1.10f),
+        Triple(0.40f, 161f, 1.00f), Triple(0.53f, 157f, 1.15f), Triple(0.67f, 162f, 0.95f),
+        Triple(0.80f, 156f, 1.10f), Triple(0.95f, 160f, 1.15f),
+    ),
+    flatness = 0.60f, strength = 0.07f, turns = 5, sway = 3f,
 )
 private val CLOUD_BANK_FRONT = listOf(
     Triple(0.15f, 6f, 2.9f), Triple(0.52f, -4f, 3.3f), Triple(0.88f, 8f, 3.0f),

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="190" viewBox="0 0 200 190">
+  <!-- hueco-2: 180 x 190. Tapia de piedra con portón de madera y farol. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M16 190V40H184V190Z" fill="#E2C3A0"/>
+    <path d="M16 190V40h47V190Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M16 200V40H184V200" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M35 70h20a5 5 0 0 1 5 5v6a5 5 0 0 1 -5 5h-20a5 5 0 0 1 -5 -5v-6a5 5 0 0 1 5 -5Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M29 106h12a5 5 0 0 1 5 5v6a5 5 0 0 1 -5 5h-12a5 5 0 0 1 -5 -5v-6a5 5 0 0 1 5 -5Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M43 146h18a5 5 0 0 1 5 5v6a5 5 0 0 1 -5 5h-18a5 5 0 0 1 -5 -5v-6a5 5 0 0 1 5 -5Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M155 78h16a5 5 0 0 1 5 5v6a5 5 0 0 1 -5 5h-16a5 5 0 0 1 -5 -5v-6a5 5 0 0 1 5 -5Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M163 120h12a5 5 0 0 1 5 5v6a5 5 0 0 1 -5 5h-12a5 5 0 0 1 -5 -5v-6a5 5 0 0 1 5 -5Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M149 160h20a5 5 0 0 1 5 5v6a5 5 0 0 1 -5 5h-20a5 5 0 0 1 -5 -5v-6a5 5 0 0 1 5 -5Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M64 190V108a36 36 0 0 1 72 0V190Z" fill="#7A4B3A"/>
+    <path d="M100 74L100 188" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M82 82L82 188" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.22"/>
+    <path d="M118 82L118 188" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.22"/>
+    <path d="M88 138a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" fill="#F0C27A"/>
+    <path d="M104 138a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" fill="#F0C27A"/>
+    <path d="M64 200V108a36 36 0 0 1 72 0V200" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 22h160a6 6 0 0 1 6 6v8a6 6 0 0 1 -6 6h-160a6 6 0 0 1 -6 -6v-8a6 6 0 0 1 6 -6Z" fill="#CF6B4A"/>
+    <path d="M20 22h160a6 6 0 0 1 6 6v8a6 6 0 0 1 -6 6h-160a6 6 0 0 1 -6 -6v-8a6 6 0 0 1 6 -6Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M158 50L158 62" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 62L166 62L163 84L153 84Z" fill="#66708C"/>
+    <path d="M150 62L166 62L163 84L153 84Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="luz">
+    <path d="M154 66L162 66L160.5 80L155.5 80Z" fill="#FFF1DC"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M18 12h164a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-164a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

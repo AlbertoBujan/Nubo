@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="200" viewBox="0 0 130 200">
+  <!-- paseo-farola: 110 x 190. Farola de dos brazos. Los cristales van en luz, apagados. -->
+  <g id="dibujo">
+    <path d="M65 210V24" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M65 50Q65 24 31 24M65 50Q65 24 99 24M57 76H73" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M56 172h18v28h-18Z" fill="#66708C"/>
+    <path d="M56 210V172H74V210" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M60 20a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#66708C"/>
+    <path d="M60 20a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19 28L43 28L39 54L23 54Z" fill="#66708C"/>
+    <path d="M19 28L43 28L39 54L23 54Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M87 28L111 28L107 54L91 54Z" fill="#66708C"/>
+    <path d="M87 28L111 28L107 54L91 54Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="luz">
+    <path d="M24 33L38 33L36 49L26 49Z" fill="#FFF1DC"/>
+    <path d="M92 33L106 33L104 49L94 49Z" fill="#FFF1DC"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M22 18h18a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-18a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M90 18h18a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-18a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M55 162h20a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-20a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

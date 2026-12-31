@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="210" viewBox="0 0 160 210">
+  <!-- mo-hito: 140 x 200. Palomar cónico de adobe. -->
+  <g id="dibujo">
+    <path d="M24 210V140Q24 130 30 124L50 60Q60 20 80 16Q100 20 110 60L130 124Q136 130 136 140V210Z" fill="#C2A07E"/>
+    <path d="M24 210V140Q24 130 30 124L50 60Q60 20 80 16Q72 60 66 124L62 210Z" fill="#A8876A"/>
+    <path d="M76.5 44a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM64.5 64a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM88.5 64a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM58.5 84a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM76.5 84a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM94.5 84a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM50.5 104a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM67.5 104a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM85.5 104a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM102.5 104a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM40.5 146a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM58.5 146a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM94.5 146a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM112.5 146a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM40.5 164a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM112.5 164a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z" fill="#7A4B3A"/>
+    <path d="M23 120h114a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-114a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3Z" fill="#A8876A"/>
+    <path d="M23 120h114a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-114a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3Z" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M69 210V180Q69 164 80 160Q91 164 91 180V210Z" fill="#7A4B3A"/>
+    <path d="M69 216V180Q69 164 80 160Q91 164 91 180V216" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 218V140Q24 130 30 124L50 60Q60 20 80 16Q100 20 110 60L130 124Q136 130 136 140V218" fill="none" stroke="#22304A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M80 16V12" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M62 40Q70 20 80 16Q90 20 98 40q-9 7 -18 0q-9 7 -18 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27 112h14a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-14a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M119 112h14a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-14a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

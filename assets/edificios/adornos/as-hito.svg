@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="190" viewBox="0 0 170 190">
+  <!-- as-hito: 150 x 180. Capilla pequeña de madera con tejado curvo. -->
+  <g id="dibujo">
+    <path d="M45 92h80v82h-80Z" fill="#8A5F52"/>
+    <path d="M41 92h9v82h-9ZM120 92h9v82h-9Z" fill="#A8473D"/>
+    <path d="M69 118h32v56h-32Z" fill="#4A5370"/>
+    <path d="M85 118V174" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.5"/>
+    <path d="M41 92h88v82h-88Z" fill="none" stroke="#22304A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M69 118h32v56h-32Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M31 174h108v16h-108Z" fill="#8A8178"/>
+    <path d="M31 198V174H139V198" fill="none" stroke="#22304A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M17 88Q45 80 55 48H115Q125 80 153 88L147 100H23Z" fill="#4A5370"/>
+    <path d="M17 88Q45 80 55 48H115Q125 80 153 88L147 100H23Z" fill="none" stroke="#22304A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M53 38h64a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-64a4 4 0 0 1 -4 -4v-3a4 4 0 0 1 4 -4Z" fill="#A8473D"/>
+    <path d="M53 38h64a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-64a4 4 0 0 1 -4 -4v-3a4 4 0 0 1 4 -4Z" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M85 38V26" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M80 24a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#A8473D"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M57 36H113q-14 8 -28 0q-14 8 -28 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M25 84Q45 78 51 62q10 8 20 2q14 8 28 0q10 6 20 -2Q125 78 145 84q-30 10 -60 2q-30 8 -60 -2Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

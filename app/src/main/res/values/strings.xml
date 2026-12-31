@@ -284,27 +284,4 @@
     <string name="size_medium">Large</string>
     <string name="size_large">Larger</string>
     <string name="size_huge">Largest</string>
-
-    <!-- Paisaje del fondo -->
-    <string name="appearance">Appearance</string>
-    <string name="landscape_of">Landscape of %1$s</string>
-    <string name="landscape_auto_is">Automatic · %1$s</string>
-    <string name="landscape_auto">Automatic</string>
-    <string name="landscape_auto_hint">Chosen from what is known about the place: the sea, its altitude and its population.</string>
-    <string name="landscape_title">Landscape</string>
-    <string name="landscape_name">%1$s · %2$s</string>
-    <string name="terrain_coast">Coast</string>
-    <string name="terrain_mountain">Mountain</string>
-    <string name="terrain_inland">Inland</string>
-    <string name="settlement_small_hamlet">Small hamlet</string>
-    <string name="settlement_medium_hamlet">Medium hamlet</string>
-    <string name="settlement_large_hamlet">Large hamlet</string>
-    <string name="settlement_village">Small village</string>
-    <string name="settlement_medium_village">Medium village</string>
-    <string name="settlement_large_village">Large village</string>
-    <string name="settlement_town">Small city</string>
-    <string name="settlement_medium_city">Medium city</string>
-    <string name="settlement_city">Large city</string>
-    <string name="settlement_metropolis">Megalopolis</string>
-    <string name="settlement_wild">Remote</string>
 </resources>

@@ -11,31 +11,19 @@ import androidx.compose.ui.graphics.lerp
 import com.nubo.nubo.domain.landscape.Terrain
 import kotlin.random.Random
 
-/**
- * Lo que rodea al sitio, quieto.
- *
- * En el centro va encima el texto blanco de la cabecera: ahí los tres fondos
- * ponen algo oscuro y sin tinta.
- */
-internal fun ScenePen.drawTerrain() {
-    drawBackdrop()
-    drawRearBuildings()
-    drawMeadows()
-}
-
 /** Lo que queda detrás del prado. Va aparte porque entre los dos cae la lluvia o la nieve; ver [FallLayer]. */
 internal fun ScenePen.drawBackdrop() {
     when (spec.landscape.terrain) {
-        Terrain.MOUNTAIN -> PEAKS.forEachIndexed { index, peak -> drawPeak(peak, 41 + index) }
+        Terrain.MOUNTAIN -> drawMountains()
         Terrain.COAST -> drawCoast()
         Terrain.INLAND -> drawHills()
     }
 }
 
-internal fun ScenePen.drawMeadows() {
-    val snowy = spec.weather.isSnow
+/** Los tres tonos del prado, de lejos a cerca, según el tiempo y la estación. */
+internal fun ScenePen.meadowColors(): List<Color> {
     val grass = if (spec.landscape.terrain == Terrain.INLAND) DRY_MEADOW else GREEN_MEADOW
-    val colors = when (spec.weather) {
+    return when (spec.weather) {
         // Nieve en sombra, no blanca: encima van títulos y tarjetas con texto blanco.
         SceneWeather.SNOW, SceneWeather.HEAVY_SNOW -> SNOWY_MEADOW
         // La débil aún deja ver la hierba.
@@ -53,7 +41,11 @@ internal fun ScenePen.drawMeadows() {
             }
         }
     }
+}
 
+internal fun ScenePen.drawMeadows() {
+    val snowy = spec.weather.isSnow
+    val colors = meadowColors()
     val first = ridge(ground)
     if (spec.landscape.terrain == Terrain.COAST && !snowy && fits(100f)) {
         // Una franja de arena entre el mar y la hierba. En pantallas
@@ -85,154 +77,25 @@ internal fun ScenePen.drawMeadows() {
             endY = horizon + MEADOW_FADE_DP * dp,
         ),
     )
-    ink(second)
+    // Sin tinta: una línea justo al pie de los edificios los cortaba del prado.
+    drawMeadowTexture()
     drawIcePatches()
     drawGroundcover()
-}
-
-// ── Montaña ─────────────────────────────────────────────────────────────────
-
-/** Una cima. [x] y los anchos van en fracción de pantalla; [height], en dp. */
-private class Peak(
-    val x: Float,
-    val height: Float,
-    val left: Float,
-    val right: Float,
-    val lit: Color,
-    val shade: Color,
-    val snow: Boolean = false,
-    /** Las lejanas van sin tinta ni grietas: tienen el texto encima. */
-    val far: Boolean = false,
-)
-
-private fun ScenePen.drawPeak(peak: Peak, seed: Int) {
-    val random = Random(seed)
-    val summit = at(peak.x, -peak.height)
-    val rise = horizon + 40 * dp - summit.y
-
-    fun edge(toX: Float): List<Offset> = (1..6).map { step ->
-        val t = step / 6f
-        val wobble = if (step == 6) 0f else (random.nextFloat() - 0.5f) * 13f * dp
-        Offset(summit.x + (toX - summit.x) * t + wobble, summit.y + rise * t + wobble * 0.5f)
-    }
-
-    val leftEdge = edge(summit.x - peak.left * width)
-    val rightEdge = edge(summit.x + peak.right * width)
-    // La arista que parte la luz de la sombra.
-    val spine = (1..7).map { step ->
-        val t = step / 7f
-        val zigzag = (if (step % 2 == 0) -1f else 1f) * (3f + 5f * t) * dp
-        Offset(summit.x + zigzag - 0.02f * width * t, summit.y + rise * t)
-    }
-
-    fun along(edge: List<Offset>, t: Float): Offset {
-        val points = listOf(summit) + edge
-        val at = t * edge.size
-        val from = at.toInt().coerceAtMost(edge.size - 1)
-        return points[from] + (points[from + 1] - points[from]) * (at - from)
-    }
-
-    val distance = if (peak.far) 1f else 0.5f
-    val body = polygon(leftEdge.reversed() + summit + rightEdge)
-    fill(body, peak.lit, distance)
-    fill(polygon(leftEdge.reversed() + summit + spine), peak.shade, distance)
-
-    if (peak.snow || (spec.weather.isSnow && !peak.far)) {
-        val left = along(leftEdge, 0.26f)
-        val right = along(rightEdge, 0.24f)
-        val middle = along(spine, 0.32f)
-        val leftTip = Offset((left.x + middle.x) / 2, left.y - rise * 0.06f)
-        val rightTip = Offset((right.x + middle.x) / 2, right.y - rise * 0.05f)
-        val shoulder = along(leftEdge, 0.166f)
-        fill(
-            polygon(listOf(summit, shoulder, left, leftTip, middle, rightTip, right, along(rightEdge, 0.166f))),
-            CREAM, distance,
-        )
-        fill(
-            polygon(
-                listOf(summit, shoulder, left, leftTip, middle) +
-                    spine.filter { it.y < middle.y }.reversed(),
-            ),
-            SNOW_SHADE, distance,
-        )
-    }
-    if (peak.far) return
-
-    // Unas pocas grietas a mano alzada en la cara iluminada.
-    val cracks = Path()
-    for (crack in 0 until 5) {
-        val inner = along(spine, 0.38f + crack * 0.11f)
-        val outer = along(rightEdge, 0.38f + crack * 0.11f)
-        val from = inner + (outer - inner) * (0.25f + random.nextFloat() * 0.4f)
-        val length = (9 + random.nextFloat() * 10) * dp
-        cracks.moveTo(from.x, from.y)
-        cracks.lineTo(from.x + length * 0.35f, from.y + length * 0.5f)
-        cracks.lineTo(from.x + length * 0.25f, from.y + length)
-    }
-    ink(cracks, alpha = 0.4f)
-    ink(body, distance = distance)
-}
-
-// ── Costa ───────────────────────────────────────────────────────────────────
-
-private fun ScenePen.drawCoast() {
-    val sea = at(0f, SEA_TOP)
-    scope.drawRect(light.tint(SEA_FAR, 0.8f), sea, Size(width, 80 * dp))
-    scope.drawRect(light.tint(SEA_NEAR, 0.4f), at(0f, -36f), Size(width, 60 * dp))
-
-    drawHeadland(left = true, reach = limited(LEFT_HEADLAND.first), top = LEFT_HEADLAND.second)
-    drawHeadland(left = false, reach = limited(RIGHT_HEADLAND.first), top = RIGHT_HEADLAND.second)
-}
-
-/** Alto de los acantilados en [x] píxeles, en dp desde el horizonte. Nulo sobre el mar. */
-internal fun ScenePen.headlandTopAt(x: Float): Float? = when {
-    x / dp < limited(LEFT_HEADLAND.first) * 0.7f -> -LEFT_HEADLAND.second
-    (width - x) / dp < limited(RIGHT_HEADLAND.first) * 0.7f -> -RIGHT_HEADLAND.second
-    else -> null
-}
-
-/** Acantilado que entra desde un borde: hierba arriba y roca abajo. */
-private fun ScenePen.drawHeadland(left: Boolean, reach: Float, top: Float) {
-    fun point(x: Float, y: Float) =
-        Offset(if (left) x * dp else width - x * dp, horizon - y * dp)
-
-    val rock = polygon(
-        listOf(
-            point(-4f, top), point(reach * 0.45f, top - 2), point(reach * 0.68f, top - 9),
-            point(reach * 0.78f, top * 0.62f), point(reach * 0.9f, top * 0.42f),
-            point(reach, 6f), point(reach, -20f), point(-4f, -20f),
-        ),
-    )
-    shape(rock, CLIFF, 0.4f)
-    val shade = polygon(
-        listOf(
-            point(reach * 0.30f, top - 14), point(reach * 0.44f, top * 0.55f),
-            point(reach * 0.38f, top * 0.3f), point(reach * 0.52f, -20f), point(-4f, -20f), point(-4f, top - 12),
-        ),
-    )
-    fill(shade, CLIFF_SHADE, 0.4f)
-    val snowy = spec.weather.isSnow
-    shape(
-        polygon(
-            listOf(
-                point(-4f, top + 3), point(reach * 0.45f, top), point(reach * 0.70f, top - 8),
-                point(reach * 0.60f, top - 14), point(reach * 0.44f, top - 10),
-                point(reach * 0.30f, top - 16), point(reach * 0.14f, top - 11), point(-4f, top - 15),
-            ),
-        ),
-        if (snowy) SNOW else GREEN_MEADOW[0], 0.3f,
-    )
 }
 
 // ── Interior ────────────────────────────────────────────────────────────────
 
 private fun ScenePen.drawHills() {
-    fill(land(ridge(listOf(-74f, -92f, -80f, -98f, -78f))), Color(0xFF4C8F98), 1f)
-    fill(land(ridge(listOf(-40f, -58f, -86f, -62f, -44f))), Color(0xFF2B6A74), 0.9f)
+    val random = spec.randomFor(5)
+    val relief = RELIEFS.random(random)
+    val mirrored = random.nextBoolean()
+    fun turned(offsets: List<Float>) = if (mirrored) offsets.reversed() else offsets
+    fill(land(slope(turned(relief.far))), Color(0xFF4C8F98), 1f)
+    fill(land(slope(turned(relief.near))), Color(0xFF2B6A74), 0.9f)
 
     // Campos de labor a los lados, con sus surcos.
     val snowy = spec.weather.isSnow
-    val fieldTop = listOf(-62f, -46f, 4f, 8f, 4f, -42f, -66f)
+    val fieldTop = turned(relief.field)
     val field = ridge(fieldTop)
     fill(land(field), if (snowy) SNOWY_FIELD else FIELD, 0.4f)
     for (row in 1..4) {
@@ -247,24 +110,49 @@ private fun ScenePen.drawHills() {
 
 // ── Paleta ──────────────────────────────────────────────────────────────────
 
-/** De la más lejana a la más cercana. */
-private val PEAKS = listOf(
-    Peak(0.36f, 74f, 0.30f, 0.30f, Color(0xFF3C8196), Color(0xFF33748B), far = true),
-    Peak(0.66f, 82f, 0.30f, 0.32f, Color(0xFF3C8196), Color(0xFF33748B), far = true),
-    Peak(0.50f, 78f, 0.42f, 0.42f, Color(0xFF2B667F), Color(0xFF265C75), far = true),
-    Peak(0.09f, 114f, 0.30f, 0.30f, Color(0xFFD98F68), Color(0xFF7D6585), snow = true),
-    Peak(0.99f, 98f, 0.28f, 0.30f, Color(0xFFDD9A6C), Color(0xFF846A88), snow = true),
-    Peak(0.23f, 66f, 0.22f, 0.20f, Color(0xFFC27C62), Color(0xFF6C5A7C)),
-    Peak(0.81f, 58f, 0.18f, 0.24f, Color(0xFFC27C62), Color(0xFF6C5A7C)),
+/** Las lomas de tierra adentro, de izquierda a derecha y en dp desde el horizonte. */
+private class Relief(val far: List<Float>, val near: List<Float>, val field: List<Float>)
+
+/**
+ * Ninguna es simétrica: con la cima en el centro parecía una meseta puesta detrás del texto.
+ *
+ * La cercana no baja de 70 dp en el tercio central: es el fondo oscuro del texto. El campo,
+ * que es claro, ahí se esconde.
+ */
+private val RELIEFS = listOf(
+    // Una cima a un lado y una ladera larga.
+    Relief(
+        far = listOf(-66f, -78f, -88f, -104f, -122f, -108f, -84f),
+        near = listOf(-52f, -86f, -118f, -96f, -78f, -60f, -36f),
+        field = listOf(-40f, -28f, 4f, 8f, 4f, -52f, -74f),
+    ),
+    // Cuesta que cruza la pantalla entera.
+    Relief(
+        far = listOf(-58f, -72f, -96f, -92f, -108f, -124f, -118f),
+        near = listOf(-112f, -106f, -92f, -86f, -74f, -52f, -40f),
+        field = listOf(-70f, -56f, 4f, 8f, 4f, -26f, -46f),
+    ),
+    // Dos cimas desiguales con el collado descentrado.
+    Relief(
+        far = listOf(-96f, -112f, -92f, -86f, -90f, -100f, -76f),
+        near = listOf(-44f, -72f, -84f, -76f, -110f, -102f, -58f),
+        field = listOf(-64f, -34f, 4f, 8f, 4f, -44f, -52f),
+    ),
+    // Lomas bajas que se van apagando.
+    Relief(
+        far = listOf(-104f, -94f, -108f, -98f, -84f, -80f, -64f),
+        near = listOf(-30f, -54f, -78f, -92f, -84f, -86f, -72f),
+        field = listOf(-52f, -48f, 4f, 8f, 4f, -34f, -72f),
+    ),
 )
 
 private val FRONT_RIDGE = listOf(-14f, -5f, 5f, -2f, -6f)
 private const val MEADOW_FADE_DP = 560f
 
 /** La arena se esconde en el centro, donde rozaría las temperaturas. */
-private val SHORE = listOf(-38f, -20f, 1f, -16f, -32f)
+internal val SHORE = listOf(-38f, -20f, 1f, -16f, -32f)
 /** El primer prado, y arriba y abajo del segundo. */
-private val GREEN_MEADOW = listOf(
+internal val GREEN_MEADOW = listOf(
     Color(0xFF8DB866), Color(0xFF74A663), Color(0xFF43785E),
 )
 private val DRY_MEADOW = listOf(
@@ -274,18 +162,9 @@ private val SNOWY_MEADOW = listOf(
     Color(0xFFA9C2D3), Color(0xFF7FA0B8), Color(0xFF547A96),
 )
 private val PARCHED = listOf(Color(0xFFD9B45F), Color(0xFFB59450), Color(0xFF7D6A42))
-private val SNOW = Color(0xFFF3F4F2)
-private val SNOW_SHADE = Color(0xFFB9BFD6)
+internal val SNOW = Color(0xFFF3F4F2)
+internal val SNOW_SHADE = Color(0xFFB9BFD6)
 private val SAND = Color(0xFFEBCB95)
-private val SEA_FAR = Color(0xFF2A7A98)
-private val SEA_NEAR = Color(0xFF216683)
-private val CLIFF = Color(0xFFB98A6E)
-private val CLIFF_SHADE = Color(0xFF7D6680)
 private val FIELD = Color(0xFFE0B862)
 private val FIELD_FURROW = Color(0xFFC9994E)
 private val SNOWY_FIELD = Color(0xFFC3D3DE)
-internal const val SEA_TOP = -56f
-
-/** Cuánto entra cada acantilado y su alto, en dp. */
-private val LEFT_HEADLAND = 122f to 74f
-private val RIGHT_HEADLAND = 74f to 52f

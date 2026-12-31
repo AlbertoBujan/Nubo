@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="180" viewBox="0 0 220 180">
+  <!-- paseo-parada: 200 x 170. Marquesina de parada con banco. El panel va en luz. -->
+  <g id="dibujo">
+    <path d="M32 50h110v92h-110Z" fill="#6E9FB5" fill-opacity="0.45"/>
+    <path d="M32 50h110v92h-110Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 188V38M192 188V38" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M164 54h22a4 4 0 0 1 4 4v36a4 4 0 0 1 -4 4h-22a4 4 0 0 1 -4 -4v-36a4 4 0 0 1 4 -4Z" fill="#D9604F"/>
+    <path d="M164 54h22a4 4 0 0 1 4 4v36a4 4 0 0 1 -4 4h-22a4 4 0 0 1 -4 -4v-36a4 4 0 0 1 4 -4Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M48 140V186M116 140V186" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M41 132h82a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-82a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3ZM41 106h82a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-82a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3Z" fill="#A9764F"/>
+    <path d="M41 132h82a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-82a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3ZM41 106h82a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-82a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 30Q110 10 204 30V42H16Z" fill="#66708C"/>
+    <path d="M16 30Q110 10 204 30V42H16Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="luz">
+    <path d="M167 59h16a2 2 0 0 1 2 2v30a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-30a2 2 0 0 1 2 -2Z" fill="#FFE08A"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M22 27Q110 9 198 27q-22 9 -44 2q-22 9 -44 2q-22 9 -44 -2q-22 5 -44 -2Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

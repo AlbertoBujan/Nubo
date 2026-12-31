@@ -137,13 +137,6 @@ internal fun ScenePen.treeSway(elapsed: Float, turns: Int, amplitude: Float, pha
         amplitude * sin(cycleAngle(elapsed, turns) + phase)
     }
 
-private inline fun rotate(
-    scope: androidx.compose.ui.graphics.drawscope.DrawScope,
-    degrees: Float,
-    pivot: Offset,
-    crossinline block: () -> Unit,
-) = scope.rotate(degrees, pivot) { block() }
-
 private val LEAVES = listOf(Color(0xFFE59A4C), Color(0xFF9DB457), Color(0xFFD9694A), Color(0xFFF0C267))
 private val SHIMMER = Color(0xFFFFE3B0)
 private val SHIMMER_REACH = listOf(12f, 34f, 56f, 78f, 100f)

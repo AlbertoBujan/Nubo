@@ -40,7 +40,6 @@ enum class Glyph {
     SEARCH,
     GEAR,
     PALETTE,
-    LANDSCAPE,
     TEXT_SIZE,
     RULER,
     SYNC,
@@ -170,11 +169,6 @@ private class IconPen(scope: DrawScope, ink: Color) : InkPen(scope, ink) {
                     CORAL to Offset(7.4f, 11.6f), SUN to Offset(10f, 7.2f),
                     GREEN to Offset(15f, 7.4f), RAIN to Offset(9.4f, 16.4f),
                 )) scope.drawCircle(color, 1.9f, spot)
-            }
-            Glyph.LANDSCAPE -> {
-                inked(PEAK_BACK, DARK)
-                inked(PEAK, GREEN)
-                inked(PEAK_SNOW, CREAM)
             }
             Glyph.TEXT_SIZE -> stroke(LETTERS, CREAM, 1.9f)
             Glyph.RULER -> {
@@ -384,9 +378,6 @@ private val PALETTE = Path().apply {
     close()
 }
 
-private val PEAK_BACK = shape(9.5f, 20f, 16.5f, 8f, 22.5f, 20f)
-private val PEAK = shape(1.8f, 20f, 9.4f, 5f, 17f, 20f)
-private val PEAK_SNOW = shape(6.7f, 10.4f, 9.4f, 5f, 12.1f, 10.4f, 10.4f, 9.6f, 9.2f, 11.4f, 8f, 9.8f)
 
 /** Una A grande y otra pequeña. */
 private val LETTERS = Path().apply {

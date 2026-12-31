@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="90" viewBox="0 0 400 90">
+  <!-- mar-espigon: 380 x 80. Espigón de madera sobre pilotes, de lado; el hueco de debajo queda vacío. -->
+  <g id="dibujo">
+    <path d="M46 56L98 82M110 82L162 56M238 56L290 82M302 82L354 56" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M34 48h12v42h-12ZM98 48h12v42h-12ZM162 48h12v42h-12ZM226 48h12v42h-12ZM290 48h12v42h-12ZM354 48h12v42h-12Z" fill="#7A4B3A"/>
+    <path d="M34 98V48H46V98M98 98V48H110V98M162 98V48H174V98M226 98V48H238V98M290 98V48H302V98M354 98V48H366V98" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 22h8a3 3 0 0 1 3 3v16a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-16a3 3 0 0 1 3 -3ZM356 22h8a3 3 0 0 1 3 3v16a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-16a3 3 0 0 1 3 -3Z" fill="#8A6A4F"/>
+    <path d="M36 22h8a3 3 0 0 1 3 3v16a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-16a3 3 0 0 1 3 -3ZM356 22h8a3 3 0 0 1 3 3v16a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-16a3 3 0 0 1 3 -3Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M40 32Q72 46 104 38" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19 38h362a3 3 0 0 1 3 3v6a3 3 0 0 1 -3 3h-362a3 3 0 0 1 -3 -3v-6a3 3 0 0 1 3 -3Z" fill="#A9764F"/>
+    <path d="M19 38h362a3 3 0 0 1 3 3v6a3 3 0 0 1 -3 3h-362a3 3 0 0 1 -3 -3v-6a3 3 0 0 1 3 -3Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 41v6M56 41v6M80 41v6M104 41v6M128 41v6M152 41v6M176 41v6M200 41v6M224 41v6M248 41v6M272 41v6M296 41v6M320 41v6M344 41v6M368 41v6" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M65 30h270a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-270a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M37 14h6a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-6a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M357 14h6a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-6a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

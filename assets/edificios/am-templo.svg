@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="780" viewBox="0 0 300 780">
+  <!-- am-templo: Torre de misión encalada de tres cuerpos con cúpula de teja. 18 x 70 dp. 10 px = 1 dp. -->
+  <g id="pared">
+    <path d="M68 780L68 390L84 390L84 240L100 240L100 130L200 130L200 240L216 240L216 390L232 390L232 780Z" fill="#F3E6CB"/>
+  </g>
+  <g id="sombra">
+    <path d="M68 780L68 390L232 390L232 408L117 408L117 780Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M84 390L84 240L216 240L216 258L124 258L124 390Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M100 240L100 130L200 130L200 148L130 148L130 240Z" fill="#22304A" fill-opacity="0.16"/>
+  </g>
+  <g id="tejado">
+    <path d="M92 130Q92 62 150 58Q208 62 208 130Z" fill="#CF6B4A"/>
+    <path d="M60 382h180v16h-180Z" fill="#CF6B4A"/>
+    <path d="M76 232h148v16h-148Z" fill="#CF6B4A"/>
+  </g>
+  <g id="detalles">
+    <path d="M143 40a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z" fill="#F0C27A"/>
+    <path d="M132 220V168a18 18 0 0 1 36 0V220Z" fill="#22304A" fill-opacity="0.4"/>
+    <path d="M140 200L160 200L156 172L144 172Z" fill="#F0C27A"/>
+    <path d="M132 480V438a18 18 0 0 1 36 0V480Z" fill="#22304A" fill-opacity="0.35"/>
+    <path d="M68 540h164v12h-164Z" fill="#CF6B4A"/>
+    <path d="M111 720V636a39 39 0 0 1 78 0V720Z" fill="#E2C3A0"/>
+    <path d="M124 720V636a26 26 0 0 1 52 0V720Z" fill="#7A4B3A"/>
+    <path d="M150 616V720" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M137.5 673.8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z" fill="#F0C27A"/>
+    <path d="M155.5 673.8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z" fill="#F0C27A"/>
+  </g>
+  <g id="contorno">
+    <path d="M68 790L68 390L84 390L84 240L100 240L100 130L200 130L200 240L216 240L216 390L232 390L232 790" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M92 130Q92 62 150 58Q208 62 208 130Z" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 58L150 26" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M143 40a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M60 382h180v16h-180Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M76 232h148v16h-148Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M132 220V168a18 18 0 0 1 36 0V220Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M140 200L160 200L156 172L144 172Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M128 334V288a22 22 0 0 1 44 0V334Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M132 480V438a18 18 0 0 1 36 0V480Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M68 540L232 540M68 552L232 552" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M111 720V636a39 39 0 0 1 78 0V720" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M124 720V636a26 26 0 0 1 52 0V720" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="ventanas">
+    <path id="ventana-1" d="M132 330V288a18 18 0 0 1 36 0V330Z" fill="#6E9FB5"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M92 130Q92 62 150 58Q208 62 208 130Z" fill="#FFF1DC" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

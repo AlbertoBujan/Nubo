@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="66" viewBox="0 0 136 66">
+  <!-- mo-cojines: 116 x 56. Cojines con mesita de té. -->
+  <g id="dibujo">
+    <path d="M23 44h32a9 9 0 0 1 9 9v4a9 9 0 0 1 -9 9h-32a9 9 0 0 1 -9 -9v-4a9 9 0 0 1 9 -9Z" fill="#D9604F"/>
+    <path d="M14 72V53a9 9 0 0 1 9 -9h32a9 9 0 0 1 9 9V72" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M29 24h26a9 9 0 0 1 9 9v2a9 9 0 0 1 -9 9h-26a9 9 0 0 1 -9 -9v-2a9 9 0 0 1 9 -9Z" fill="#3F6FB5"/>
+    <path d="M29 24h26a9 9 0 0 1 9 9v2a9 9 0 0 1 -9 9h-26a9 9 0 0 1 -9 -9v-2a9 9 0 0 1 9 -9Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M38 34a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" fill="#FFE08A"/>
+    <path d="M35 55a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" fill="#FFE08A"/>
+    <path d="M84 40L78 74M116 40L122 74" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M78 34h44a4 4 0 0 1 4 4v0a4 4 0 0 1 -4 4h-44a4 4 0 0 1 -4 -4v0a4 4 0 0 1 4 -4Z" fill="#7A4B3A"/>
+    <path d="M78 34h44a4 4 0 0 1 4 4v0a4 4 0 0 1 -4 4h-44a4 4 0 0 1 -4 -4v0a4 4 0 0 1 4 -4Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M92 34q-4 -12 6 -14h4q10 2 6 14Z" fill="#4FA3A0"/>
+    <path d="M92 34q-4 -12 6 -14h4q10 2 6 14Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M108 26q8 -2 8 -8M100 20V16" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M23 16h38a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-38a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M77 26h46a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-46a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

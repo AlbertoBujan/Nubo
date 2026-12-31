@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="210" viewBox="0 0 540 210">
+  <!-- paseo-tranvia: 520 x 200. Tranvía de perfil. Las ventanas y el faro van también en luz. -->
+  <g id="dibujo">
+    <path d="M240 46L274 22L308 46M256 22H292" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M87 192a13 13 0 1 0 26 0a13 13 0 1 0 -26 0ZM147 192a13 13 0 1 0 26 0a13 13 0 1 0 -26 0ZM367 192a13 13 0 1 0 26 0a13 13 0 1 0 -26 0ZM427 192a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z" fill="#4A5370"/>
+    <path d="M87 192a13 13 0 1 0 26 0a13 13 0 1 0 -26 0ZM147 192a13 13 0 1 0 26 0a13 13 0 1 0 -26 0ZM367 192a13 13 0 1 0 26 0a13 13 0 1 0 -26 0ZM427 192a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M42 170h456a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-456a4 4 0 0 1 -4 -4v-8a4 4 0 0 1 4 -4Z" fill="#4A5370"/>
+    <path d="M42 170h456a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-456a4 4 0 0 1 -4 -4v-8a4 4 0 0 1 4 -4Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M46 58h448a26 26 0 0 1 26 26v66a26 26 0 0 1 -26 26h-448a26 26 0 0 1 -26 -26v-66a26 26 0 0 1 26 -26Z" fill="#B5604A"/>
+    <path d="M20 130h500v12h-500Z" fill="#C98A4B"/>
+    <path d="M20 142H520V150Q520 176 494 176H46Q20 176 20 150Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M46 58h448a26 26 0 0 1 26 26v66a26 26 0 0 1 -26 26h-448a26 26 0 0 1 -26 -26v-66a26 26 0 0 1 26 -26Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM113 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM177 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM241 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM305 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM369 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM433 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5Z" fill="#4A5370"/>
+    <path d="M49 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM113 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM177 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM241 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM305 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM369 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM433 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M500 156a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#C98A4B"/>
+    <path d="M500 156a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M268 120V172" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M42 44h456a8 8 0 0 1 8 8v0a8 8 0 0 1 -8 8h-456a8 8 0 0 1 -8 -8v0a8 8 0 0 1 8 -8Z" fill="#4A5370"/>
+    <path d="M42 44h456a8 8 0 0 1 8 8v0a8 8 0 0 1 -8 8h-456a8 8 0 0 1 -8 -8v0a8 8 0 0 1 8 -8Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="luz">
+    <path d="M49 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM113 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM177 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM241 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM305 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM369 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5ZM433 72h42a5 5 0 0 1 5 5v34a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-34a5 5 0 0 1 5 -5Z" fill="#FFE08A"/>
+    <path d="M502 156a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" fill="#FFE08A"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M50 34h440a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-440a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

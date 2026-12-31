@@ -48,7 +48,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nubo.nubo.di.ServiceLocator
 import com.nubo.nubo.ui.theme.NuboTheme
 import com.nubo.nubo.ui.weather.AppDrawer
-import com.nubo.nubo.ui.weather.LandscapeSheet
 import com.nubo.nubo.ui.weather.SearchLocationSheet
 import com.nubo.nubo.ui.weather.UpdateDialog
 import com.nubo.nubo.ui.weather.UpdateViewModel
@@ -108,7 +107,6 @@ private fun NuboApp() {
     // Con `rememberSaveable`, para que girar el móvil no cierre lo que esté abierto.
     var showSearch by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
-    var landscapeCityId by rememberSaveable { mutableStateOf<String?>(null) }
     var drawerSettings by rememberSaveable { mutableStateOf(false) }
     var notificationsBlocked by rememberSaveable { mutableStateOf(false) }
 
@@ -185,7 +183,6 @@ private fun NuboApp() {
         if (openAlert == null) return@LaunchedEffect
         showSearch = false
         showAbout = false
-        landscapeCityId = null
         // Fuera del efecto, que se cancela en cuanto el aviso se abre.
         scope.launch { drawerState.close() }
     }
@@ -213,10 +210,6 @@ private fun NuboApp() {
                 state = state,
                 uiScale = state.uiScale,
                 onUiScaleChange = viewModel::setUiScale,
-                onChooseLandscape = {
-                    landscapeCityId = state.currentCity?.locationId
-                    scope.launch { drawerState.close() }
-                },
                 units = state.units,
                 onUnitsChange = viewModel::setUnits,
                 interval = state.backgroundInterval,
@@ -293,14 +286,6 @@ private fun NuboApp() {
                 viewModel.clearSearch()
                 showSearch = false
             },
-        )
-    }
-
-    landscapeCityId?.let { state.cities[it] }?.let { city ->
-        LandscapeSheet(
-            city = city,
-            onChoose = { viewModel.setLandscape(city.locationId, it) },
-            onDismiss = { landscapeCityId = null },
         )
     }
 

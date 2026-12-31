@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="780" viewBox="0 0 340 780">
+  <!-- oc-bloque-4: Bloque de balcones en ola. 24 x 70 dp. 10 px = 1 dp. -->
+  <g id="pared">
+    <path d="M58 70H282V780H58Z" fill="#F3E6CB"/>
+  </g>
+  <g id="sombra">
+    <path d="M58 70H282V90H125V780H58Z" fill="#22304A" fill-opacity="0.16"/>
+  </g>
+  <g id="tejado">
+    <path d="M50 54h240v16h-240Z" fill="#8FB6C4"/>
+  </g>
+  <g id="detalles">
+    <path d="M140 28h60v26h-60Z" fill="#F3E6CB"/>
+    <path d="M140 28h18v26h-18Z" fill="#9A8290"/>
+    <path d="M48 182v-24q61 14 122 0q61 -14 122 0v24Z" fill="#8FB6C4"/>
+    <path d="M48 288v-24q61 -14 122 0q61 14 122 0v24Z" fill="#6FB3AC"/>
+    <path d="M48 394v-24q61 14 122 0q61 -14 122 0v24Z" fill="#8FB6C4"/>
+    <path d="M48 500v-24q61 -14 122 0q61 14 122 0v24Z" fill="#6FB3AC"/>
+    <path d="M48 606v-24q61 14 122 0q61 -14 122 0v24Z" fill="#8FB6C4"/>
+    <path d="M145 720V630H195V720Z" fill="#7A4B3A"/>
+    <path d="M154 641h32v27h-32Z" fill="#22304A" fill-opacity="0.22"/>
+    <path d="M154 676h32v25.8h-32Z" fill="#22304A" fill-opacity="0.22"/>
+    <path d="M184.5 675a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z" fill="#F0C27A"/>
+    <path d="M72 644h60v76h-60Z" fill="#6FB3AC"/>
+    <path d="M78 658L126 658M78 674L126 674M78 690L126 690M78 706L126 706" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M208 644h60v76h-60Z" fill="#6FB3AC"/>
+    <path d="M214 658L262 658M214 674L262 674M214 690L262 690M214 706L262 706" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+  </g>
+  <g id="contorno">
+    <path d="M58 70V790M282 70V790" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 54h240v16h-240Z" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M140 28h60v26h-60Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M48 182v-24q61 14 122 0q61 -14 122 0v24Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M82 100h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 100h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M218 100h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M48 288v-24q61 -14 122 0q61 14 122 0v24Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M82 206h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 206h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M218 206h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M48 394v-24q61 14 122 0q61 -14 122 0v24Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M82 312h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 312h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M218 312h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M48 500v-24q61 -14 122 0q61 14 122 0v24Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M82 418h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 418h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M218 418h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M48 606v-24q61 14 122 0q61 -14 122 0v24Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M82 524h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 524h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M218 524h40v54h-40Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M145 720V630H195V720" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M72 720V644H132V720" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M208 720V644H268V720" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="ventanas">
+    <path id="ventana-1" d="M86 104h32v46h-32Z" fill="#6E9FB5"/>
+    <path id="ventana-2" d="M154 104h32v46h-32Z" fill="#6E9FB5"/>
+    <path id="ventana-3" d="M222 104h32v46h-32Z" fill="#6E9FB5"/>
+    <path id="ventana-4" d="M86 210h32v46h-32Z" fill="#6E9FB5"/>
+    <path id="ventana-5" d="M154 210h32v46h-32Z" fill="#6E9FB5"/>
+    <path id="ventana-6" d="M222 210h32v46h-32Z" fill="#6E9FB5"/>
+    <path id="ventana-7" d="M86 316h32v46h-32Z" fill="#6E9FB5"/>
+    <path id="ventana-8" d="M154 316h32v46h-32Z" fill="#6E9FB5"/>
+    <path id="ventana-9" d="M222 316h32v46h-32Z" fill="#6E9FB5"/>
+    <path id="ventana-10" d="M86 422h32v46h-32Z" fill="#6E9FB5"/>
+    <path id="ventana-11" d="M154 422h32v46h-32Z" fill="#6E9FB5"/>
+    <path id="ventana-12" d="M222 422h32v46h-32Z" fill="#6E9FB5"/>
+    <path id="ventana-13" d="M86 528h32v46h-32Z" fill="#6E9FB5"/>
+    <path id="ventana-14" d="M154 528h32v46h-32Z" fill="#6E9FB5"/>
+    <path id="ventana-15" d="M222 528h32v46h-32Z" fill="#6E9FB5"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M55 42h230a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-230a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z" fill="#FFF1DC" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

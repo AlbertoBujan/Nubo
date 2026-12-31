@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="170" viewBox="0 0 160 170">
+  <!-- hueco-3: 140 x 170. Garaje bajo con persiana y ventanuco. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M16 170V30H144V170Z" fill="#F0C27A"/>
+    <path d="M16 170V30h36V170Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M16 180V30H144V180" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 78h88v92h-88Z" fill="#66708C"/>
+    <path d="M36 180V78H124V180" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M42 96L118 96" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M42 114L118 114" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M42 132L118 132" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M42 150L118 150" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M67 44h26a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-26a4 4 0 0 1 -4 -4v-10a4 4 0 0 1 4 -4Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M14 30L146 30L136 8L24 8Z" fill="#CF6B4A"/>
+    <path d="M14 30L146 30L136 8L24 8Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="luz">
+    <path d="M68 47h24a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-24a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z" fill="#6E9FB5"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M14 30L146 30L136 8L24 8Z" fill="#FFF1DC" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="200" viewBox="0 0 160 200">
+  <!-- as-hueco-3: 140 x 200. Puesto de comida con cortinillas y farol de papel. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M16 200V50H144V200Z" fill="#A9764F"/>
+    <path d="M16 210V50H144V210" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M26 78h108v60h-108Z" fill="#7A4B3A"/>
+    <path d="M26 78h108v60h-108Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27 76h25v34h-25Z" fill="#7C8FC0"/>
+    <path d="M27 76h25v34h-25Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M34.5 94a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#FFF1DC"/>
+    <path d="M54 76h25v34h-25Z" fill="#5E9DB8"/>
+    <path d="M54 76h25v34h-25Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M61.5 94a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#FFF1DC"/>
+    <path d="M81 76h25v34h-25Z" fill="#7C8FC0"/>
+    <path d="M81 76h25v34h-25Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M88.5 94a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#FFF1DC"/>
+    <path d="M108 76h25v34h-25Z" fill="#5E9DB8"/>
+    <path d="M108 76h25v34h-25Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M115.5 94a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#FFF1DC"/>
+    <path d="M16 138h128v62h-128Z" fill="#7A4B3A"/>
+    <path d="M16 210V138H144V210M16 138H144" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 146L36 196" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M58 146L58 196" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M80 146L80 196" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M102 146L102 196" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M124 146L124 196" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M14 54Q30 48 34 20H126Q130 48 146 54Z" fill="#4A5370"/>
+    <path d="M14 54Q30 48 34 20H126Q130 48 146 54Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M44 24L40.4 48" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M68 24L66.8 48" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M92 24L93.2 48" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M116 24L119.6 48" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M128 54L128 62" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M127 62h2a9 9 0 0 1 9 9v12a9 9 0 0 1 -9 9h-2a9 9 0 0 1 -9 -9v-12a9 9 0 0 1 9 -9Z" fill="#D9604F"/>
+    <path d="M127 62h2a9 9 0 0 1 9 9v12a9 9 0 0 1 -9 9h-2a9 9 0 0 1 -9 -9v-12a9 9 0 0 1 9 -9Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="luz">
+    <path d="M30 112h100v22h-100Z" fill="#FFE08A"/>
+    <path d="M128 67h0a6 6 0 0 1 6 6v8a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-8a6 6 0 0 1 6 -6Z" fill="#FFE08A"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M32 18H128q6 12 -8 12H40q-14 0 -8 -12Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

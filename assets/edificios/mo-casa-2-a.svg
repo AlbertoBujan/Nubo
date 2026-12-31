@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="500" viewBox="0 0 420 500">
+  <!-- mo-casa-2-a: Casa otomana de madera con piso alto en voladizo y alero ancho. 28 x 42 dp. 10 px = 1 dp. -->
+  <g id="pared">
+    <path d="M78 110H342V500H78Z" fill="#F7F1E4"/>
+  </g>
+  <g id="sombra">
+    <path d="M78 110H342V130H157V500H78Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M78 116h264v16h-264Z" fill="#22304A" fill-opacity="0.16"/>
+  </g>
+  <g id="tejado">
+    <path d="M32 116L388 116L312 28L108 28Z" fill="#CF6B4A"/>
+  </g>
+  <g id="detalles">
+    <path d="M62 76.4q12.3 9 24.7 0q12.3 9 24.7 0q12.3 9 24.7 0q12.3 9 24.7 0q12.3 9 24.7 0q12.3 9 24.7 0q12.3 9 24.7 0q12.3 9 24.7 0q12.3 9 24.7 0q12.3 9 24.7 0q12.3 9 24.7 0q12.3 9 24.7 0" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.28"/>
+    <path d="M62 134h296v150h-296Z" fill="#B5604A"/>
+    <path d="M136 138L136 280M210 138L210 280M284 138L284 280" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M66 284L84 284L74 306Z" fill="#B5604A"/>
+    <path d="M336 284L354 284L346 306Z" fill="#B5604A"/>
+    <path d="M198 160h24v60h-24Z" fill="#22304A" fill-opacity="0.25"/>
+    <path d="M78 416h264v84h-264Z" fill="#EFE3CC"/>
+    <path d="M78 416L342 416M78 500L342 500" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M185 440V365a25 25 0 0 1 50 0V440Z" fill="#7A4B3A"/>
+    <path d="M210 346V440" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M197.5 398a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z" fill="#F0C27A"/>
+    <path d="M215.5 398a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z" fill="#F0C27A"/>
+  </g>
+  <g id="contorno">
+    <path d="M78 110V510M342 110V510" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 116L388 116L312 28L108 28Z" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M62 134h296v150h-296Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M66 284L84 284L74 306Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M336 284L354 284L346 306Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M115 153h42v76h-42Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M263 153h42v76h-42Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M198 160h24v60h-24Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M103 323h42v58h-42Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M103 354.6h42" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M275 323h42v58h-42Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M275 354.6h42" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M185 440V365a25 25 0 0 1 50 0V440" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="ventanas">
+    <path id="ventana-1" d="M118 156h36v70h-36Z" fill="#6E9FB5"/>
+    <path id="ventana-2" d="M266 156h36v70h-36Z" fill="#6E9FB5"/>
+    <path id="ventana-3" d="M106 326h36v52h-36Z" fill="#6E9FB5"/>
+    <path id="ventana-4" d="M278 326h36v52h-36Z" fill="#6E9FB5"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M32 116L388 116L312 28L108 28Z" fill="#FFF1DC" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

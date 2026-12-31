@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="200" viewBox="0 0 170 200">
+  <!-- paseo-ginkgo: 150 x 190. Pino japonés de copa en nubes. -->
+  <g id="dibujo">
+    <path d="M79 200Q65 140 91 100Q107 70 87 44M83 126L47 102M97 90L125 72" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M79 200Q65 140 91 100Q107 70 87 44M83 126L47 102M97 90L125 72" fill="none" stroke="#A9764F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 104q-2 -22 18.6 -22q12.4 -13.2 24.8 0q19.8 0 18.6 22Z" fill="#4F7F4C"/>
+    <path d="M16 104q-2 -22 18.6 -22q12.4 -13.2 24.8 0q19.8 0 18.6 22Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M91 74q-2 -22 19.2 -22q12.8 -13.2 25.6 0q20.5 0 19.2 22Z" fill="#5B8C4A"/>
+    <path d="M91 74q-2 -22 19.2 -22q12.8 -13.2 25.6 0q20.5 0 19.2 22Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M45 46q-2 -24 24 -24q16 -14.4 32 0q25.6 0 24 24Z" fill="#4F7F4C"/>
+    <path d="M45 46q-2 -24 24 -24q16 -14.4 32 0q25.6 0 24 24Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M22 84q12.6 -4 12.6 -2q12.4 -13.2 24.8 0q12.4 0 14.9 6q-14.3 9 -29.1 0q-14.3 9 -29.1 -4Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M97 54q13.2 -4 13.2 -2q12.8 -13.2 25.6 0q12.8 0 15.4 6q-14.7 9 -30.1 0q-14.7 9 -30.1 -4Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M51 24q18 -4 18 -2q16 -14.4 32 0q16 0 19.2 6q-18.4 9 -37.6 0q-18.4 9 -37.6 -4Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

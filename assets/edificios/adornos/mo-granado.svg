@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="98" height="114" viewBox="0 0 98 114">
+  <!-- mo-granado: 78 x 104. Granado en maceta de azulejo. -->
+  <g id="dibujo">
+    <path d="M49 84V58" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49 84V58" fill="none" stroke="#A9764F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19 58a15 15 0 0 1 8 -24a17 17 0 0 1 32 -10a15 15 0 0 1 20 24a10 10 0 0 1 -8 10Z" fill="#5B8C4A"/>
+    <path d="M19 58a15 15 0 0 1 8 -24a17 17 0 0 1 32 -10a15 15 0 0 1 20 24a10 10 0 0 1 -8 10Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 40a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z" fill="#7FAE58"/>
+    <path d="M59 32a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#7FAE58"/>
+    <path d="M26.5 52a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z" fill="#D9604F"/>
+    <path d="M30 46L33 41L36 46Z" fill="#D9604F"/>
+    <path d="M50.5 46a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z" fill="#D9604F"/>
+    <path d="M54 40L57 35L60 40Z" fill="#D9604F"/>
+    <path d="M64.5 52a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z" fill="#D9604F"/>
+    <path d="M68 46L71 41L74 46Z" fill="#D9604F"/>
+    <path d="M27 84L71 84L65 114L33 114Z" fill="#3F6FB5"/>
+    <path d="M27 84L40.2 84L42.2 114L33 114Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M34 124L27 84L71 84L64 124" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M39 90L44 98L39 106L34 98Z" fill="#F7F1E4"/>
+    <path d="M49 90L54 98L49 106L44 98Z" fill="#F7F1E4"/>
+    <path d="M59 90L64 98L59 106L54 98Z" fill="#F7F1E4"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M31 74h36a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-36a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27 32a17 17 0 0 1 32 -8q-8 8 -16 2q-8 8 -16 6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

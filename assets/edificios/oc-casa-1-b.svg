@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="360" viewBox="0 0 400 360">
+  <!-- oc-casa-1-b: Bungalow de playa de tablas con veranda y tejado de chapa. 28 x 28 dp. 10 px = 1 dp. -->
+  <g id="pared">
+    <path d="M68 150H332V360H68Z" fill="#6FB3AC"/>
+  </g>
+  <g id="sombra">
+    <path d="M68 150H332V170H147V360H68Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M68 182h264v18h-264Z" fill="#22304A" fill-opacity="0.16"/>
+  </g>
+  <g id="tejado">
+    <path d="M34 156L366 156L296 28L104 28Z" fill="#8FB6C4"/>
+    <path d="M50 182L350 182L334 166L66 166Z" fill="#8FB6C4"/>
+  </g>
+  <g id="detalles">
+    <path d="M125.3 36L70.9 148M146.7 36L107.8 148M168 36L144.7 148M189.3 36L181.6 148M210.7 36L218.4 148M232 36L255.3 148M253.3 36L292.2 148M274.7 36L329.1 148" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.28"/>
+    <path d="M78 170L322 170M78 192L322 192M78 214L322 214M78 236L322 236M78 258L322 258M78 280L322 280" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.2"/>
+    <path d="M59 182h10v118h-10Z" fill="#F3E6CB"/>
+    <path d="M149.7 182h10v118h-10Z" fill="#F3E6CB"/>
+    <path d="M240.3 182h10v118h-10Z" fill="#F3E6CB"/>
+    <path d="M331 182h10v118h-10Z" fill="#F3E6CB"/>
+    <path d="M177 300V208H223V300Z" fill="#7A4B3A"/>
+    <path d="M186 219h28v27.6h-28Z" fill="#22304A" fill-opacity="0.22"/>
+    <path d="M186 254.6h28v27h-28Z" fill="#22304A" fill-opacity="0.22"/>
+    <path d="M212.5 254a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z" fill="#F0C27A"/>
+    <path d="M298 300L292 250L304 222L316 250L310 300Z" fill="#FFE08A"/>
+  </g>
+  <g id="contorno">
+    <path d="M68 150V370M332 150V370" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M34 156L366 156L296 28L104 28Z" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M59 300L59 182M69 300L69 182" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M149.7 300L149.7 182M159.7 300L159.7 182" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M240.3 300L240.3 182M250.3 300L250.3 182" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M331 300L331 182M341 300L341 182" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 182L350 182L334 166L66 166Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M99 201h42v58h-42Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M259 201h42v58h-42Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M177 300V208H223V300" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M64 276L160 276M64 276L64 300M76 276L76 300M88 276L88 300M100 276L100 300M112 276L112 300M124 276L124 300M136 276L136 300M148 276L148 300M160 276L160 300" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M240 276L336 276M240 276L240 300M252 276L252 300M264 276L264 300M276 276L276 300M288 276L288 300M300 276L300 300M312 276L312 300M324 276L324 300M336 276L336 300" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M298 300L292 250L304 222L316 250L310 300Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="ventanas">
+    <path id="ventana-1" d="M102 204h36v52h-36Z" fill="#6E9FB5"/>
+    <path id="ventana-2" d="M262 204h36v52h-36Z" fill="#6E9FB5"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M34 156L366 156L296 28L104 28Z" fill="#FFF1DC" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 182L350 182L334 166L66 166Z" fill="#FFF1DC" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

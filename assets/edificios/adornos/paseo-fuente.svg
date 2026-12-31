@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="180" viewBox="0 0 280 180">
+  <!-- paseo-fuente: 260 x 170. Fuente de plaza con taza y chorro. -->
+  <g id="dibujo">
+    <path d="M140 34Q110 20 106 66M140 34Q170 20 174 66" fill="none" stroke="#22304A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M140 34Q110 20 106 66M140 34Q170 20 174 66" fill="none" stroke="#6E9FB5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M128 76h24v60h-24ZM134 42h12v26h-12Z" fill="#A39A8E"/>
+    <path d="M128 76h24v60h-24ZM134 42h12v26h-12Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M86 66H194Q186 92 140 92Q94 92 86 66Z" fill="#8A8178"/>
+    <path d="M86 66H194Q186 92 140 92Q94 92 86 66Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M133 38a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z" fill="#8A8178"/>
+    <path d="M133 38a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M94 72Q68 80 66 130M186 72Q212 80 214 130" fill="none" stroke="#22304A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M94 72Q68 80 66 130M186 72Q212 80 214 130" fill="none" stroke="#6E9FB5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 140L258 140L248 180L32 180Z" fill="#A39A8E"/>
+    <path d="M22 140L90 140L94 180L32 180Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M80 160V176M140 156V176M200 160V176" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/>
+    <path d="M31 188L22 140H258L249 188" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M21 130h238a5 5 0 0 1 5 5v2a5 5 0 0 1 -5 5h-238a5 5 0 0 1 -5 -5v-2a5 5 0 0 1 5 -5Z" fill="#8A8178"/>
+    <path d="M21 130h238a5 5 0 0 1 5 5v2a5 5 0 0 1 -5 5h-238a5 5 0 0 1 -5 -5v-2a5 5 0 0 1 5 -5Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M24 120h26a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-26a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M230 120h26a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-26a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M93 58h94a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-94a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

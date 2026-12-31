@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="130" viewBox="0 0 104 130">
+  <!-- af-palmerita: 84 x 120. Palmera enana en maceta. -->
+  <g id="dibujo">
+    <path d="M52 100Q58 74 52 48" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 100Q58 74 52 48" fill="none" stroke="#A9764F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 48q-17 -6 -34 6.2" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 48q-17 -6 -34 6.2" fill="none" stroke="#5B8C4A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 48q-13 -30 -26 -1" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 48q-13 -30 -26 -1" fill="none" stroke="#7FAE58" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 48q0 -36 0 -2.8" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 48q0 -36 0 -2.8" fill="none" stroke="#5B8C4A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 48q13 -30 26 -1" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 48q13 -30 26 -1" fill="none" stroke="#7FAE58" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 48q17 -6 34 6.2" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 48q17 -6 34 6.2" fill="none" stroke="#5B8C4A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 100L72 100L66 130L38 130Z" fill="#CF6B4A"/>
+    <path d="M32 100L44 100L46 130L38 130Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M39 140L32 100L72 100L65 140" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M36 90h32a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-32a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M38 30q14 -14 28 0q-7 7 -14 0q-7 7 -14 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

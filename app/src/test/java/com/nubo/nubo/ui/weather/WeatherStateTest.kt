@@ -1,5 +1,12 @@
 package com.nubo.nubo.ui.weather
 
+import com.nubo.nubo.domain.landscape.CityLandscape
+import org.junit.Assert.assertFalse
+import com.nubo.nubo.domain.model.WeatherAlert
+import com.nubo.nubo.domain.model.AlertType
+import com.nubo.nubo.domain.landscape.Terrain
+import com.nubo.nubo.domain.landscape.Settlement
+import com.nubo.nubo.domain.landscape.Landscape
 import com.nubo.nubo.domain.astro.SunTimes
 import com.nubo.nubo.domain.model.DailyForecast
 import com.nubo.nubo.domain.model.HourlyForecast
@@ -71,6 +78,37 @@ class CityWeatherTest {
     }
 
     @Test
+    fun `a mediodia el sol cambia de lado y la escena lo sabe para fundirlo`() {
+        val rise = LocalDateTime.of(2026, 8, 24, 7, 0)
+        fun at(clock: LocalDateTime) = CityWeather(
+            locationId = "x", name = "X", hourly = listOf(hour(0, 20)),
+            sunTimes = SunTimes(rise, rise.plusHours(14)),
+        ).let { it.copy(now = clock.atZone(it.zone).toInstant()) }
+        val before = at(rise.plusHours(7).minusMinutes(1))
+        val after = at(rise.plusHours(7).plusMinutes(1))
+        assertTrue(!before.scene.lightOnRight && after.scene.lightOnRight)
+        assertTrue(before.scene != after.scene)
+    }
+
+    @Test
+    fun `el mar solo se revuelve en la costa y con un aviso costero ya en vigor`() {
+        val now = LocalDateTime.of(2026, 8, 24, 12, 0)
+        fun rough(from: Long, to: Long, type: AlertType = AlertType.COASTAL, terrain: Terrain = Terrain.COAST) =
+            CityWeather(
+                locationId = "x", name = "X",
+                landscape = CityLandscape(Landscape(terrain, Settlement.CITY)),
+                alerts = listOf(
+                    WeatherAlert("amarillo", "", "", "", "", "", now.plusHours(from), now.plusHours(to), "", type),
+                ),
+            ).let { it.copy(now = now.atZone(it.zone).toInstant()) }.scene.roughSea
+        assertTrue(rough(-1, 5))
+        assertFalse("aún no ha empezado", rough(3, 9))
+        assertFalse("ya caducó", rough(-9, -1))
+        assertFalse("es de viento", rough(-1, 5, type = AlertType.WIND))
+        assertFalse("tierra adentro", rough(-1, 5, terrain = Terrain.INLAND))
+    }
+
+    @Test
     fun `la luna que no se pone se ve aunque no tenga paso`() {
         val city = CityWeather(locationId = "x", name = "X")
         assertEquals(null, city.skyPosition.moon)
@@ -82,7 +120,11 @@ class CityWeatherTest {
         val city = CityWeather(locationId = "x", name = "X", hourly = listOf(hour(0, 30)), sunAloft = true)
         val village = com.nubo.nubo.domain.landscape.Settlement.VILLAGE
         fun beach(terrain: com.nubo.nubo.domain.landscape.Terrain) =
-            city.sceneFor(com.nubo.nubo.domain.landscape.Landscape(terrain, village)).life.beach
+            city.copy(
+                landscape = com.nubo.nubo.domain.landscape.CityLandscape(
+                    com.nubo.nubo.domain.landscape.Landscape(terrain, village),
+                ),
+            ).scene.life.beach
         assertTrue(beach(com.nubo.nubo.domain.landscape.Terrain.COAST))
         assertTrue(!beach(com.nubo.nubo.domain.landscape.Terrain.INLAND))
     }

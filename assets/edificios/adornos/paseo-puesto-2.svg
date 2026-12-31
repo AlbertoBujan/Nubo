@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="180" viewBox="0 0 220 180">
+  <!-- paseo-puesto-2: 200 x 170. Puesto de telas y cacharros con toldo a rayas. -->
+  <g id="dibujo">
+    <path d="M26 188V56M194 188V56" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M26 64H194" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M44 64L70 64L68 104L46 100Z" fill="#D9604F"/>
+    <path d="M44 64L70 64L68 104L46 100Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M76 64L102 64L100 104L78 100Z" fill="#C98A4B"/>
+    <path d="M76 64L102 64L100 104L78 100Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M108 64L134 64L132 104L110 100Z" fill="#7C8FC0"/>
+    <path d="M108 64L134 64L132 104L110 100Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M144 118q-10 -16 4 -26h12q14 10 4 26ZM170 118q-10 -16 4 -26h12q14 10 4 26Z" fill="#CF6B4A"/>
+    <path d="M144 118q-10 -16 4 -26h12q14 10 4 26ZM170 118q-10 -16 4 -26h12q14 10 4 26Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 118h176v62h-176Z" fill="#7A4B3A"/>
+    <path d="M22 118h52v62h-52Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M22 140H198M22 160H198" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.22"/>
+    <path d="M22 188V118H198V188" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M30 16H190L204 58q-15.7 18 -31.3 0q-15.7 18 -31.3 0q-15.7 18 -31.3 0q-15.7 18 -31.3 0q-15.7 18 -31.3 0q-15.7 18 -31.3 0Z" fill="#4FA3A0"/>
+    <path d="M49.8 16L69.8 16L64 58L40 58ZM94.5 16L114.5 16L116 58L92 58ZM139.2 16L159.2 16L168 58L144 58Z" fill="#4A5370"/>
+    <path d="M30 16H190L204 58q-15.7 18 -31.3 0q-15.7 18 -31.3 0q-15.7 18 -31.3 0q-15.7 18 -31.3 0q-15.7 18 -31.3 0q-15.7 18 -31.3 0Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M38 6h144a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-144a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

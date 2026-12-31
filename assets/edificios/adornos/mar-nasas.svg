@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="80" viewBox="0 0 180 80">
+  <!-- mar-nasas: 160 x 70. Nasas, boyas y una red. -->
+  <g id="dibujo">
+    <path d="M18 80q2 -20 18 -18q10 -10 20 2q8 6 6 16Z" fill="#4F7F7A"/>
+    <path d="M26 74l28 -10M32 66l22 12M42 62l6 16" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.4"/>
+    <path d="M18 86V80q2 -20 18 -18q10 -10 20 2" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M60 80V61.8a26 26 0 0 1 52 0V80Z" fill="#8A6A4F"/>
+    <path d="M60 66H112M68 50L104 78M104 50L68 78M86 36V80" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M60 88V61.8a26 26 0 0 1 52 0V88" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M79 62a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z" fill="#4A5370"/>
+    <path d="M79 62a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 52q8 -14 22 -6" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M117 65a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z" fill="#D9604F"/>
+    <path d="M117 65a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M118 62h24v6h-24Z" fill="#4A5370"/>
+    <path d="M145 70a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z" fill="#C98A4B"/>
+    <path d="M145 70a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M66 46a26 26 0 0 1 40 0q-10 7 -20 0q-10 7 -20 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

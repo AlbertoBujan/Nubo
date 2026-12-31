@@ -1,5 +1,7 @@
 package com.nubo.nubo.ui.weather
 
+import com.nubo.nubo.domain.model.AlertType
+import com.nubo.nubo.domain.landscape.Terrain
 import com.nubo.nubo.domain.astro.DayLength
 import com.nubo.nubo.domain.astro.MoonData
 import com.nubo.nubo.domain.astro.SunTimes
@@ -16,8 +18,8 @@ import com.nubo.nubo.domain.weather.RainOutlook
 import com.nubo.nubo.domain.weather.WeatherCode
 import com.nubo.nubo.domain.weather.WeatherCodeGroup
 import com.nubo.nubo.domain.weather.WeatherDescription
-import com.nubo.nubo.domain.landscape.Landscape
-import com.nubo.nubo.domain.landscape.LandscapeChoice
+import com.nubo.nubo.domain.landscape.Region
+import com.nubo.nubo.domain.landscape.CityLandscape
 import com.nubo.nubo.domain.weather.SunPhase
 import com.nubo.nubo.ui.scene.SceneAir
 import com.nubo.nubo.ui.scene.SceneLife
@@ -78,7 +80,7 @@ data class CityWeather(
     val rain: List<RainStep> = emptyList(),
     val sunTimes: SunTimes? = null,
     /** Paisaje del fondo: el detectado y el elegido a mano. */
-    val landscape: LandscapeChoice = LandscapeChoice(),
+    val landscape: CityLandscape = CityLandscape(),
     /** Latitud, para saber en qué estación está. */
     val latitude: Double? = null,
     /**
@@ -187,10 +189,10 @@ data class CityWeather(
         }
 
     /** Lo que decide el dibujo del fondo. */
-    val scene: SceneSpec get() = sceneFor(landscape.shown)
-
-    /** La escena con otro paisaje: qué luces, humo o playa hay depende de él. */
-    fun sceneFor(place: Landscape): SceneSpec {
+    val scene: SceneSpec
+        get() {
+            // Qué luces, humo o playa hay depende también del sitio.
+            val place = landscape.shown
             val phase = sunPhase
             val weather = SceneWeather.fromSkyCode(skyCode)
             val hour = closestHour
@@ -198,6 +200,9 @@ data class CityWeather(
             return SceneSpec(
                 life = SceneLife.of(nowThere, place, phase, weather, hour?.temperature, latitude),
                 landscape = place,
+                // Solo en la costa: tierra adentro no se vería, y fundiría dos dibujos iguales.
+                roughSea = place.terrain == Terrain.COAST &&
+                    alerts.any { it.type == AlertType.COASTAL && it.isInForceAt(nowThere) },
                 phase = phase,
                 weather = weather,
                 air = SceneAir.of(weather, phase, hour?.temperature, dustNow),
@@ -210,12 +215,13 @@ data class CityWeather(
                 } else {
                     SceneMoon.FULL
                 },
-                // Solo con nubes que se apartan del astro: si no, fundiría lo mismo.
-                lightOnRight = !(weather == SceneWeather.PARTLY || weather.isShower) ||
+                // A mediodía el astro cambia de lado. Cubierto no se ve, y fundiría lo mismo.
+                lightOnRight = weather.overcast ||
                     skyPosition.isLightOnRight(night = phase == SunPhase.NIGHT),
                 decor = locationId.hashCode(),
+                region = Region.of(timeZone),
             )
-    }
+        }
 
     /** Por dónde van el sol y la luna. Aparte de [scene] porque se mueve cada minuto. */
     val skyPosition: SkyPosition

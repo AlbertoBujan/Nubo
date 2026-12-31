@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="100" viewBox="0 0 240 100">
+  <!-- mar-barca: 220 x 90. Barca de remos varada, algo inclinada. -->
+  <g id="dibujo">
+    <path d="M54 48L182 20" fill="none" stroke="#22304A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M54 48L182 20" fill="none" stroke="#A9764F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M174 16L192 14L190 28L178 28Z" fill="#A9764F"/>
+    <path d="M174 16L192 14L190 28L178 28Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 56L216 36Q204 80 176 92L64 98Q32 90 20 56Z" fill="#4FA3A0"/>
+    <path d="M20 56L216 36L212 48L24 68Z" fill="#D9604F"/>
+    <path d="M64 98Q32 90 22 62L80 60Q86 86 100 96Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M32 82L200 64M100 60L104 94M150 54L152 92" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M20 56L216 36Q204 80 176 92L64 98Q32 90 20 56Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 102L58 96M160 98L168 92" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M24 54L212 34q-16 12 -32 6q-16 10 -31 4q-16 10 -31 4q-16 10 -32 2q-16 8 -31 2q-16 6 -31 -4Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

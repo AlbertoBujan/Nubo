@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="185" viewBox="0 0 160 185">
+  <!-- af-hueco-1: 140 x 185. Muro de adobe con almenas redondeadas, vigas y tinajas. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M16 185V45q0 -34 21.3 -34q21.3 0 21.3 34q0 -34 21.3 -34q21.3 0 21.3 34q0 -34 21.3 -34q21.3 0 21.3 34V185Z" fill="#D9A066"/>
+    <path d="M16 185V45q0 -34 21.3 -34q8 0 14 6V185Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M16 195V45q0 -34 21.3 -34q21.3 0 21.3 34q0 -34 21.3 -34q21.3 0 21.3 34q0 -34 21.3 -34q21.3 0 21.3 34V195" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M33 57h6a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z" fill="#7A4B3A"/>
+    <path d="M33 57h6a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M62 57h6a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z" fill="#7A4B3A"/>
+    <path d="M62 57h6a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M92 57h6a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z" fill="#7A4B3A"/>
+    <path d="M92 57h6a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M121 57h6a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z" fill="#7A4B3A"/>
+    <path d="M121 57h6a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 87L34 75L46 87L58 75L70 87L82 75L94 87L106 75L118 87L130 75L138 87L138 95L22 95Z" fill="#FFF1DC"/>
+    <path d="M22 97L138 97" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M35.4 185Q17.8 142.1 39.1 117.9V107H60.9V117.9Q82.2 142.1 64.6 185Z" fill="#C98A4B"/>
+    <path d="M31.3 146L68.7 146" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M35.4 185Q17.8 142.1 39.1 117.9V107H60.9V117.9Q82.2 142.1 64.6 185M35.1 107h29.8" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M95.7 185Q80.7 154.2 98.8 136.8V129H117.2V136.8Q135.3 154.2 120.3 185Z" fill="#CF6B4A"/>
+    <path d="M92.2 157L123.8 157" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.35"/>
+    <path d="M95.7 185Q80.7 154.2 98.8 136.8V129H117.2V136.8Q135.3 154.2 120.3 185M94.8 129h26.5" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M22 33q15.3 -40 30.7 0q-15.3 10 -30.7 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M64.7 33q15.3 -40 30.7 0q-15.3 10 -30.7 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M107.3 33q15.3 -40 30.7 0q-15.3 10 -30.7 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

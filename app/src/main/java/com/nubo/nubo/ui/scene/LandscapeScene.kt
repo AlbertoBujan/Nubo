@@ -6,10 +6,14 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.FloatState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -17,15 +21,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import kotlinx.coroutines.delay
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.nubo.nubo.domain.landscape.Terrain
 import kotlin.math.min
+import kotlinx.coroutines.delay
 
 /** Los dos relojes de la escena. Se leen solo al dibujar, nunca al componer. */
 class SceneClock internal constructor() {
@@ -89,6 +96,9 @@ fun LandscapeScene(
     // La escena asentada se queda opaca y la nueva aparece encima. Un Crossfade
     // baja una mientras sube la otra, y a mitad se transparenta el negro de detrás.
     var settled by remember { mutableStateOf(spec) }
+    // El dibujo que se va conserva su cielo: con el nuevo, el sol saltaría de lado sin fundirse.
+    var settledSky by remember { mutableStateOf(sky) }
+    SideEffect { if (spec == settled) settledSky = sky }
     val arrival = remember(spec) { Animatable(0f) }
     LaunchedEffect(spec) {
         if (spec != settled) {
@@ -105,7 +115,7 @@ fun LandscapeScene(
                         this.alpha = if (shown == settled) 1f else arrival.value
                     },
                 ) {
-                    SceneLayers(shown, sky, clock.slow, clock.fast, slant, scroll)
+                    SceneLayers(shown, if (shown == spec) sky else settledSky, clock.slow, clock.fast, slant, scroll)
                 }
             }
         }
@@ -123,8 +133,12 @@ private fun SceneLayers(
 ) {
     val light = remember(spec) { SceneLight(spec) }
     val flashes = remember { flashTimes() }
+    // El agua se mueve por detrás de las orillas y los edificios: el mar va en su capa.
+    val coast = spec.landscape.terrain == Terrain.COAST
     val topInset = WindowInsets.systemBars.getTop(LocalDensity.current).toFloat()
     val text = HeaderText.of(LocalDensity.current)
+
+    val stillHeight = with(LocalDensity.current) { topInset.toDp() } + (text.horizonDp + STILL_BELOW_DP).dp
 
     val pen: DrawScope.() -> ScenePen = {
         ScenePen(this, light, size.width, size.height, topInset, text, slant, sky)
@@ -142,7 +156,7 @@ private fun SceneLayers(
             },
         ) {
             SceneLayer(pen) { drawSky(slow.floatValue) }
-            // Si algo se mueve deprisa, el paisaje se parte en capas y entre ellas va cada plano.
+            // Si algo se mueve deprisa va por planos, entre las partes del paisaje.
             if (spec.needsFastClock) {
                 SceneLayer(pen) {
                     val now = fast.floatValue
@@ -153,22 +167,28 @@ private fun SceneLayers(
                     if (spec.life.fireworks) drawFireworks(now)
                     drawFalling(now, FallLayer.HORIZON)
                 }
-                SceneLayer(pen) { drawBackdrop() }
+            }
+            if (coast) {
+                StillLayer(pen, stillHeight) { drawBackdrop() }
+                SceneLayer(pen) { drawWater(slow.floatValue) }
+            }
+            if (spec.needsFastClock) {
+                StillLayer(pen, stillHeight) { if (coast) drawHeadlands() else drawBackdrop() }
                 SceneLayer(pen) { drawFalling(fast.floatValue, FallLayer.FAR) }
-                // Los de atrás tapan lo que cae a lo lejos: si no, salpicaría en sus fachadas.
-                SceneLayer(pen) {
-                    drawRearBuildings()
-                    drawMeadows()
-                }
+            }
+            StillLayer(pen, stillHeight) {
+                if (!spec.needsFastClock) if (coast) drawHeadlands() else drawBackdrop()
+                drawRearBuildings()
+            }
+            // Los de atrás y el prado tapan lo que cae a lo lejos: si no, salpicaría en sus fachadas.
+            SceneLayer(pen) { drawMeadows() }
+            if (spec.needsFastClock) {
                 SceneLayer(pen) {
                     drawWind(fast.floatValue, front = false)
                     drawFalling(fast.floatValue, FallLayer.MIDDLE)
                 }
             }
-            SceneLayer(pen) {
-                if (!spec.needsFastClock) drawTerrain()
-                drawBuildings()
-            }
+            StillLayer(pen, stillHeight) { drawBuildings() }
             SceneLayer(pen) {
                 drawForeground(slow.floatValue)
                 drawParasols()
@@ -197,31 +217,24 @@ private fun SceneLayer(pen: DrawScope.() -> ScenePen, draw: ScenePen.() -> Unit)
     Canvas(Modifier.fillMaxSize().graphicsLayer()) { pen().draw() }
 }
 
-/** La misma escena, quieta y en pequeño, para elegirla. */
+/**
+ * Una parte que está quieta, guardada como imagen.
+ *
+ * Una capa normal no se repinta, pero vuelve a trazar sus cientos de formas en cada fotograma.
+ * La imagen se recorta a [height]: aquí no vale el prado, que sigue por debajo de la pantalla
+ * para cuando la página sube.
+ */
 @Composable
-fun LandscapeThumbnail(spec: SceneSpec, modifier: Modifier = Modifier) {
-    val light = remember(spec) { SceneLight(spec) }
-    Canvas(modifier) {
-        val sceneWidth = THUMBNAIL_WIDTH_DP * density
-        val zoom = size.width / sceneWidth
-        clipRect {
-            scale(zoom, zoom, Offset.Zero) {
-                // Negativo: la parte alta de la cabecera es solo cielo.
-                val pen = ScenePen(this, light, sceneWidth, size.height / zoom, -THUMBNAIL_CROP_DP * density)
-                with(pen) {
-                    drawSkyGradient()
-                    drawSky(THUMBNAIL_MOMENT)
-                    drawTerrain()
-                    drawBuildings()
-                    drawForeground(THUMBNAIL_MOMENT)
-                    drawParasols()
-                    if (spec.weather.isFog) drawFog(THUMBNAIL_MOMENT)
-                }
-            }
-        }
-    }
+private fun StillLayer(pen: DrawScope.() -> ScenePen, height: Dp, draw: ScenePen.() -> Unit) {
+    Canvas(
+        // Sin el tope de la ventana: en pantalla partida cortaría los edificios al subir la página.
+        Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top, unbounded = true).height(height)
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen },
+    ) { pen().draw() }
 }
 
+/** Lo que las casas y sus matas bajan del horizonte, con margen. */
+private const val STILL_BELOW_DP = 50f
 private const val SCENE_FPS = 15f
 /** Lo que tarda un dibujo en fundirse con el siguiente. */
 internal const val SCENE_CHANGE_MILLIS = 1500
@@ -229,8 +242,4 @@ private const val LINGER_NANOS = 1_700_000_000L
 
 /** Con el fotograma que viene detrás suma los 66 ms de [SCENE_FPS]. */
 private const val SLOW_PAUSE_MILLIS = 55L
-private const val THUMBNAIL_WIDTH_DP = 411f
-private const val THUMBNAIL_CROP_DP = 84f
 
-/** Instante sin pájaros a medio cruzar. */
-private const val THUMBNAIL_MOMENT = 2f

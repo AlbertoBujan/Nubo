@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.nubo.nubo.domain.astro.MoonPhase
+import com.nubo.nubo.domain.landscape.Region
 import com.nubo.nubo.domain.landscape.Landscape
 import com.nubo.nubo.domain.landscape.Settlement
 import com.nubo.nubo.domain.landscape.Terrain
@@ -139,16 +140,44 @@ class SceneContrastTest {
         SceneSpec(weather = SceneWeather.LIGHT_SHOWERS, lightOnRight = false)
 
     @Test
-    fun `la cabecera se lee en todas las combinaciones`() {
+    fun `la cabecera se lee a cualquier hora`() = assertReadable(listOf(411 to 1f), SunPhase.entries)
+
+    /**
+     * Letra al 130 % y la interfaz al máximo en un móvil estrecho. Solo de día, que es
+     * siempre el peor caso porque el fondo es más claro.
+     */
+    @Test
+    fun `la cabecera se lee con letra grande y en pantallas estrechas`() =
+        assertReadable(listOf(411 to 1.3f, 360 to 1.15f, 248 to 1f), listOf(SunPhase.DAY))
+
+    @Test
+    fun `la cabecera se lee con cualquier costa y sierra`() {
+        val cities = (1..400).map { SceneSpec(decor = it) }
+        val coasts = COASTS.map { coast -> cities.first { coastOf(it) === coast }.decor }
+        // Cada sierra, del derecho y del revés.
+        val sierras = cities.distinctBy { spec -> sierraOf(spec).peaks.map { it.x to it.height } }.map { it.decor }
+        assertEquals(2 * SIERRAS.size, sierras.size)
+        val places = coasts.map { Terrain.COAST to it } + sierras.map { Terrain.MOUNTAIN to it }
+        for ((widthDp, textScale) in listOf(411 to 1f, 360 to 1.15f)) for ((terrain, city) in places) for (sky in skies) {
+            // Sin casas es cuando más se ve el fondo.
+            val spec = sky.copy(landscape = Landscape(terrain, Settlement.WILD), phase = SunPhase.DAY, decor = city)
+            val image = render(spec, widthDp, textScale)
+            for (zone in zones) {
+                val contrast = contrast(image, zone, textScale)
+                assertTrue("${zone.name}: $contrast, $widthDp dp, $spec", contrast >= MIN_CONTRAST)
+            }
+        }
+    }
+
+    private fun assertReadable(screens: List<Pair<Int, Float>>, phases: List<SunPhase>) {
         val worst = zones.associate { it.name to (99.0 to "") }.toMutableMap()
-        // Móvil normal, letra al 130 % y la interfaz al máximo en un móvil estrecho.
-        for ((widthDp, textScale) in listOf(411 to 1f, 411 to 1.3f, 360 to 1.15f, 248 to 1f)) {
-            // Las cuatro fases en el móvil normal; en los demás, de día, que es
-            // siempre el peor caso porque el fondo es más claro.
-            val phases = if (widthDp == 411 && textScale == 1f) SunPhase.entries else listOf(SunPhase.DAY)
+        var city = 0
+        for ((widthDp, textScale) in screens) {
             for (terrain in Terrain.entries) for (settlement in Settlement.entries)
                 for (phase in phases) for (sky in skies) {
-                    val spec = sky.copy(landscape = Landscape(terrain, settlement), phase = phase)
+                    // Cada escena, de una ciudad distinta: los edificios también se van turnando.
+                    val region = Region.entries[++city % Region.entries.size]
+                    val spec = sky.copy(landscape = Landscape(terrain, settlement), phase = phase, decor = city, region = region)
                     val image = render(spec, widthDp, textScale)
                     for (zone in zones) {
                         val contrast = contrast(image, zone, textScale)
@@ -178,12 +207,15 @@ class SceneContrastTest {
     @Test
     fun `cada poblacion ocupa mas que la anterior`() {
         val sizes = Settlement.entries - Settlement.WILD
-        for (terrain in Terrain.entries) {
+        for (terrain in Terrain.entries) for (region in Region.entries) {
+            // La media de unas cuantas ciudades: a una sola le pueden tocar los más bajos.
             val built = sizes.map { size ->
-                val spec = SceneSpec(Landscape(terrain, size))
-                changed(render(spec, 411, 1f), render(spec, 411, 1f, buildings = false))
+                (1..8).map { city ->
+                    val spec = SceneSpec(Landscape(terrain, size), decor = city, region = region)
+                    changed(render(spec, 411, 1f), render(spec, 411, 1f, buildings = false))
+                }.average()
             }
-            built.zipWithNext { smaller, bigger -> assertTrue("$terrain: $built", bigger > smaller * 1.05) }
+            built.zipWithNext { smaller, bigger -> assertTrue("$terrain, $region: $built", bigger > smaller * 1.05) }
         }
     }
 
@@ -224,6 +256,21 @@ class SceneContrastTest {
             for (zone in zones) {
                 val contrast = contrast(image, zone, 1f)
                 assertTrue("sol al $percent %, ${zone.name}: $contrast", contrast >= MIN_CONTRAST)
+            }
+        }
+    }
+
+    @Test
+    fun `el mar revuelto no estorba al texto`() {
+        for (phase in SunPhase.entries) for (settlement in listOf(Settlement.WILD, Settlement.CITY)) {
+            for (moment in 0..8) {
+                // Cada momento, en una costa distinta.
+                val spec = SceneSpec(Landscape(Terrain.COAST, settlement), phase, roughSea = true, decor = moment)
+                val image = render(spec, 411, 1f, elapsed = moment * 1.7f)
+                for (zone in zones) {
+                    val contrast = contrast(image, zone, 1f)
+                    assertTrue("$phase $settlement ${zone.name}: $contrast", contrast >= MIN_CONTRAST)
+                }
             }
         }
     }
@@ -391,6 +438,10 @@ class SceneContrastTest {
                 if (spec.life.fireworks) drawFireworks(elapsed)
                 drawFalling(elapsed, FallLayer.HORIZON)
                 drawBackdrop()
+                if (spec.landscape.terrain == Terrain.COAST) {
+                    drawWater(elapsed)
+                    drawHeadlands()
+                }
                 drawFalling(elapsed, FallLayer.FAR)
                 if (buildings) drawRearBuildings()
                 drawMeadows()

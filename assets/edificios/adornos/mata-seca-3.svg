@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="80" viewBox="0 0 110 80">
+  <!-- mata-seca-3: 90 x 70. Esparto: penacho de briznas secas. -->
+  <g id="dibujo">
+    <path d="M47 78Q39.5 60.5 17 54" fill="none" stroke="#22304A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49 78Q43 45.5 25 34" fill="none" stroke="#22304A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M51 78Q47.5 35 37 20" fill="none" stroke="#22304A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M54 78Q53.2 30.5 51 14" fill="none" stroke="#22304A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M57 78Q59 33.5 65 18" fill="none" stroke="#22304A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M60 78Q64.2 41 77 28" fill="none" stroke="#22304A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M62 78Q68.8 53 89 44" fill="none" stroke="#22304A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M64 78Q71.2 66.5 93 62" fill="none" stroke="#22304A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M47 78Q39.5 60.5 17 54" fill="none" stroke="#C2B36A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49 78Q43 45.5 25 34" fill="none" stroke="#9C9050" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M51 78Q47.5 35 37 20" fill="none" stroke="#C2B36A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M54 78Q53.2 30.5 51 14" fill="none" stroke="#C2B36A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M57 78Q59 33.5 65 18" fill="none" stroke="#9C9050" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M60 78Q64.2 41 77 28" fill="none" stroke="#C2B36A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M62 78Q68.8 53 89 44" fill="none" stroke="#C2B36A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M64 78Q71.2 66.5 93 62" fill="none" stroke="#9C9050" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M53 78Q51 47 45 36" fill="none" stroke="#9C9050" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M58 78Q61.2 50 71 40" fill="none" stroke="#9C9050" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M39 70Q55 62 71 70L67 76L63 80L58 75L51 77L46 80L42 75Z" fill="#9C9050"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M45 18q6 -8 14 -2q-2 8 -8 6q-4 2 -6 -4Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="90" viewBox="0 0 130 90">
+  <!-- mata-seca-1: 110 x 80. Agave: hojas en punta, sin tinta en el pie. -->
+  <g id="dibujo">
+    <path d="M38 86Q21 74 19 66Q51 82 68 86Z" fill="#5E7F62"/>
+    <path d="M53 80Q36 76 25.8 70.8" fill="none" stroke="#A3BD93" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M38 86Q21 74 19 66Q51 82 68 86" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M62 86Q78 70 109 58Q108 78 92 86Z" fill="#7C9A72"/>
+    <path d="M77 80Q93 72 102.6 64.4" fill="none" stroke="#A3BD93" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M62 86Q78 70 109 58Q108 78 92 86" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M43 86Q31 59 33 36Q59 67 71 86Z" fill="#5E7F62"/>
+    <path d="M57 80Q45 61 37.8 46.8" fill="none" stroke="#A3BD93" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M43 86Q31 59 33 36Q59 67 71 86" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M59 86Q70 56 95 30Q98 64 87 86Z" fill="#7C9A72"/>
+    <path d="M73 80Q84 58 90.6 42" fill="none" stroke="#A3BD93" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M59 86Q70 56 95 30Q98 64 87 86" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49 86Q45.5 50 55 18Q71.5 58 75 86Z" fill="#7C9A72"/>
+    <path d="M62 80Q58.5 52 56.4 32.4" fill="none" stroke="#A3BD93" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49 86Q45.5 50 55 18Q71.5 58 75 86" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M58 86Q61.5 53 77 24Q85.5 61 82 86Z" fill="#5E7F62"/>
+    <path d="M70 80Q73.5 55 75.6 37.2" fill="none" stroke="#A3BD93" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M58 86Q61.5 53 77 24Q85.5 61 82 86" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M35 78Q49 68 65 76Q81 68 95 78L89 84L83 90L77 84Q65 88 55 84L49 90L43 84Z" fill="#7C9A72"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M45 24q6 -8 12 -2l-2 10q-6 4 -10 -8Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M69 24q6 -8 12 0l-4 8q-6 2 -8 -8Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

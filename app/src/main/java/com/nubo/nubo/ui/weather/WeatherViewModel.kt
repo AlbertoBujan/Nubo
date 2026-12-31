@@ -29,8 +29,7 @@ import com.nubo.nubo.domain.model.SavedLocation
 import com.nubo.nubo.domain.model.hasAlertSource
 import com.nubo.nubo.domain.model.isInMeteoAlarm
 import com.nubo.nubo.domain.model.zoneOf
-import com.nubo.nubo.domain.landscape.Landscape
-import com.nubo.nubo.domain.landscape.LandscapeChoice
+import com.nubo.nubo.domain.landscape.CityLandscape
 import com.nubo.nubo.domain.weather.AlertKey
 import com.nubo.nubo.domain.weather.SunPhase
 import com.nubo.nubo.domain.weather.sunPhaseAt
@@ -538,25 +537,15 @@ class WeatherViewModel(
 
         viewModelScope.launch {
             val detected = landscapeRepository.detect(location) ?: return@launch
-            changeLandscape(id) { it.copy(detected = detected, outdated = false) }
+            saveDetected(id, CityLandscape(detected))
         }
     }
 
-    /** Elige el paisaje a mano; `null` devuelve la ciudad al automático. */
-    fun setLandscape(locationId: String, landscape: Landscape?) {
-        viewModelScope.launch { changeLandscape(locationId) { it.copy(manual = landscape) } }
-    }
-
-    private suspend fun changeLandscape(
-        locationId: String,
-        change: (LandscapeChoice) -> LandscapeChoice,
-    ) {
+    private suspend fun saveDetected(locationId: String, landscape: CityLandscape) {
         // La ciudad puede haberse borrado mientras se preguntaba.
         if (locationOf(locationId) == null) return
-        updateCity(locationId) { it.copy(landscape = change(it.landscape)) }
-        _uiState.value.cities[locationId]?.let {
-            unlessDiskFails { storage.saveLandscape(locationId, it.landscape) }
-        }
+        updateCity(locationId) { it.copy(landscape = landscape) }
+        unlessDiskFails { storage.saveLandscape(locationId, landscape) }
     }
 
     // ── Datos solares y lunares ─────────────────────────────────────────────
@@ -697,7 +686,7 @@ class WeatherViewModel(
             val saved = async {
                 storage.saveLocations(locations)
                 storage.removeWeather(location.locationId)
-                    .also { storage.saveLandscape(location.locationId, LandscapeChoice()) }
+                    .also { storage.saveLandscape(location.locationId, CityLandscape()) }
             }
             lastRemoved = RemovedLocation(
                 index = index,

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="160" viewBox="0 0 64 160">
+  <!-- oc-surf: 44 x 150. Tabla de surf clavada en la arena. -->
+  <g id="dibujo">
+    <path d="M16 160Q8 70 32 14Q56 70 48 160Z" fill="#FFE08A"/>
+    <path d="M16 160Q8 70 32 14Q22 70 26 160Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M28 160V24Q32 14 36 24V160Z" fill="#4FA3A0"/>
+    <path d="M13 100H51L51.5 112H12.5Z" fill="#D9604F"/>
+    <path d="M16 170V160Q8 70 32 14Q56 70 48 160V170" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M20 48Q26 24 32 14Q38 24 44 48q-6 6 -12 0q-6 6 -12 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

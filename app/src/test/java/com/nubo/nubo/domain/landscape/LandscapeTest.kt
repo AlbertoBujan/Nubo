@@ -68,12 +68,10 @@ class LandscapeTest {
     }
 
     @Test
-    fun `lo elegido a mano manda y al quitarlo vuelve lo detectado`() {
+    fun `se ve lo detectado, y mientras no se sabe, el de por defecto`() {
         val detected = Landscape(Terrain.COAST, Settlement.WILD)
-        val manual = Landscape(Terrain.COAST, Settlement.CITY)
-        assertEquals(manual, LandscapeChoice(detected, manual).shown)
-        assertEquals(detected, LandscapeChoice(detected, null).shown)
-        assertEquals(Landscape.DEFAULT, LandscapeChoice().shown)
+        assertEquals(detected, CityLandscape(detected).shown)
+        assertEquals(Landscape.DEFAULT, CityLandscape().shown)
     }
 
     @Test
@@ -82,7 +80,7 @@ class LandscapeTest {
         for (version in listOf("", "/2")) {
             for (size in listOf(Settlement.VILLAGE, Settlement.TOWN, Settlement.CITY, Settlement.METROPOLIS)) {
                 val (detected, outdated) = detectedFromPrefs("COAST/${size.name}$version")
-                val choice = LandscapeChoice(detected, outdated = outdated)
+                val choice = CityLandscape(detected, outdated = outdated)
                 assertTrue(choice.needsDetection)
                 // Mientras llega la respuesta se sigue viendo lo de antes.
                 assertEquals(Landscape(Terrain.COAST, size), choice.shown)
@@ -94,12 +92,12 @@ class LandscapeTest {
 
         val city = Landscape(Terrain.INLAND, Settlement.CITY)
         assertEquals(city to false, detectedFromPrefs(detectedToPrefs(city, outdated = false)))
-        // Elegir a mano antes de volver a preguntar no la da por buena.
+        // Guardarla sin haber vuelto a preguntar no la da por buena.
         assertEquals(city to true, detectedFromPrefs(detectedToPrefs(city, outdated = true)))
     }
 
     @Test
-    fun `lo elegido a mano con los cuatro tamanos de antes se conserva`() {
+    fun `los nombres de los cuatro tamanos de antes se siguen leyendo`() {
         // Los nombres, a mano: son los que hay escritos en los móviles.
         mapOf(
             "VILLAGE" to classify(null, 2_231, null, false),

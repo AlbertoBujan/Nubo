@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="38" viewBox="0 0 56 38">
+  <!-- b-persona-3: b-persona-3: busto con coleta en silueta para banda de cristal, 36 x 28 px. 10 px = 1 dp. Se apoya en el borde inferior. -->
+  <g id="dibujo">
+    <path d="M21.5 20a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z" fill="#7A4B3A"/>
+    <path d="M32 16q10 -2 10 8q-4 -2 -8 -2Z" fill="#7A4B3A"/>
+    <path d="M12 38V35q0 -9 16 -9q16 0 16 9V38Z" fill="#7A4B3A"/>
+  </g>
+</svg>

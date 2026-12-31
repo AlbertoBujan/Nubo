@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="75" viewBox="0 0 170 75">
+  <!-- mata-seca-2: 150 x 65. Matojo seco, ocre verdoso, con ramas sueltas. -->
+  <g id="dibujo">
+    <path d="M16 66V61A14 14 0 0 1 38 49.5A22 22 0 0 1 80.3 40.6A20 20 0 0 1 108.5 37.4A20 20 0 0 1 145.6 51A10 10 0 0 1 156 61V66L145 68L140 75L135 68Q123.5 75 112 66Q98 71 84 66L85 68L80 75L75 68Q63.5 71 52 66L41 68L36 75L31 68Q23.5 71 16 66Z" fill="#A8A25A"/>
+    <path d="M47 67a15 15 0 0 0 30 0q-15 -10.5 -30 0Z" fill="#86864A"/>
+    <path d="M108 67a14 14 0 0 0 28 0q-14 -9.8 -28 0Z" fill="#86864A"/>
+    <path d="M25.3 59.3A5 5 0 0 1 29.8 56" fill="none" stroke="#C9C27A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M47.8 44.6A13 13 0 0 1 59.5 36" fill="none" stroke="#C9C27A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M85.7 49.2A11 11 0 0 1 95.6 42" fill="none" stroke="#C9C27A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M115.7 43.2A11 11 0 0 1 125.6 36" fill="none" stroke="#C9C27A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 66V61A14 14 0 0 1 38 49.5A22 22 0 0 1 80.3 40.6A20 20 0 0 1 108.5 37.4A20 20 0 0 1 145.6 51A10 10 0 0 1 156 61V66" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M45 31l-6 -12" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M63 29l2 -10" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M93 35l5 -13" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M121 29l8 -10" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M141 45l10 -8" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M40.1 39.7A22 22 0 0 1 79.9 39.7q-10 8 -19.9 0q-10 8 -19.9 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M107.9 38.5A20 20 0 0 1 144.1 38.5q-9.1 8 -18.1 0q-9.1 8 -18.1 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

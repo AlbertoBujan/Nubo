@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="500" viewBox="0 0 380 500">
+  <!-- af-town-3: Tienda de colores con tejado de chapa a un agua y cartel pintado. 26 x 42 dp. 10 px = 1 dp. -->
+  <g id="pared">
+    <path d="M68 110H312V500H68Z" fill="#4FA3A0"/>
+  </g>
+  <g id="sombra">
+    <path d="M68 110H312V130H141V500H68Z" fill="#22304A" fill-opacity="0.16"/>
+  </g>
+  <g id="tejado">
+    <path d="M42 116L338 116L338 80L42 28Z" fill="#66708C"/>
+  </g>
+  <g id="detalles">
+    <path d="M106 134h168a6 6 0 0 1 6 6v38a6 6 0 0 1 -6 6h-168a6 6 0 0 1 -6 -6v-38a6 6 0 0 1 6 -6Z" fill="#FFE08A"/>
+    <path d="M120 159a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z" fill="#D9604F"/>
+    <path d="M164 148h92a4 4 0 0 1 4 4v0a4 4 0 0 1 -4 4h-92a4 4 0 0 1 -4 -4v0a4 4 0 0 1 4 -4Z" fill="#D9604F"/>
+    <path d="M164 164h62a4 4 0 0 1 4 4v0a4 4 0 0 1 -4 4h-62a4 4 0 0 1 -4 -4v0a4 4 0 0 1 4 -4Z" fill="#4FA3A0"/>
+    <path d="M68 290h244v10h-244Z" fill="#FFE08A"/>
+    <path d="M68 290L312 290M68 300L312 300" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M78 302L186 302L196 328L68 328Z" fill="#D9604F"/>
+    <path d="M99.6 302L121.2 302L119.2 328L93.6 328Z" fill="#FFF1DC"/>
+    <path d="M142.8 302L164.4 302L170.4 328L144.8 328Z" fill="#FFF1DC"/>
+    <path d="M68 410h124v90h-124Z" fill="#FFE08A"/>
+    <path d="M68 410L182 410" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M229 440V340H279V440Z" fill="#7A4B3A"/>
+    <path d="M238 351h32v30h-32Z" fill="#22304A" fill-opacity="0.22"/>
+    <path d="M238 389h32v32h-32Z" fill="#22304A" fill-opacity="0.22"/>
+    <path d="M268.5 390a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z" fill="#F0C27A"/>
+  </g>
+  <g id="contorno">
+    <path d="M68 110V510M312 110V510" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M42 116L338 116L338 80L42 28Z" fill="none" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M106 134h168a6 6 0 0 1 6 6v38a6 6 0 0 1 -6 6h-168a6 6 0 0 1 -6 -6v-38a6 6 0 0 1 6 -6Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M94 210h44v58h-44Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M86 280h60" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M242 210h44v58h-44Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M234 280h60" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M78 302L186 302L196 328L68 328Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M83 337h90v62h-90Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M229 440V340H279V440" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="ventanas">
+    <path id="ventana-1" d="M98 214h36v50h-36Z" fill="#6E9FB5"/>
+    <path id="ventana-2" d="M246 214h36v50h-36Z" fill="#6E9FB5"/>
+    <path id="ventana-3" d="M86 340h84v56h-84Z" fill="#6E9FB5"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M42 116L338 116L338 80L42 28Z" fill="#FFF1DC" stroke="#22304A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

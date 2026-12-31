@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="100" viewBox="0 0 104 100">
+  <!-- oc-helecho: 84 x 90. Helecho en maceta. -->
+  <g id="dibujo">
+    <path d="M52 70Q38.4 46 18 72" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 70Q38.4 46 18 72" fill="none" stroke="#5B8C4A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 70Q42.4 20 28 46" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 70Q42.4 20 28 46" fill="none" stroke="#7FAE58" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 70Q49.6 10 46 36" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 70Q49.6 10 46 36" fill="none" stroke="#5B8C4A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 70Q56 10 62 36" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 70Q56 10 62 36" fill="none" stroke="#7FAE58" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 70Q62.4 22 78 48" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 70Q62.4 22 78 48" fill="none" stroke="#5B8C4A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 70Q65.6 48 86 74" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 70Q65.6 48 86 74" fill="none" stroke="#7FAE58" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 70L72 70L66 100L38 100Z" fill="#CF6B4A"/>
+    <path d="M32 70L44 70L46 100L38 100Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M39 110L32 70L72 70L65 110" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M36 60h32a6 6 0 0 1 6 6v0a6 6 0 0 1 -6 6h-32a6 6 0 0 1 -6 -6v0a6 6 0 0 1 6 -6Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

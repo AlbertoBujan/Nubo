@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="80" viewBox="0 0 170 80">
+  <!-- campo-balas: 150 x 70. Dos balas redondas de paja. -->
+  <g id="dibujo">
+    <path d="M98 53a25 25 0 1 0 50 0a25 25 0 1 0 -50 0Z" fill="#A8873C"/>
+    <path d="M98 53a25 25 0 1 0 50 0a25 25 0 1 0 -50 0Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M110 53a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M22 49a29 29 0 1 0 58 0a29 29 0 1 0 -58 0Z" fill="#C9A24A"/>
+    <path d="M22 49a29 29 0 1 0 58 0a29 29 0 1 0 -58 0Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M34 49a17 17 0 1 0 34 0a17 17 0 1 0 -34 0ZM45 49a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M27 34a29 29 0 0 1 48 0q-12 8 -24 0q-12 8 -24 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M103 39a25 25 0 0 1 40 0q-10 7 -20 0q-10 7 -20 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

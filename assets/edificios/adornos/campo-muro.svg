@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="65" viewBox="0 0 260 65">
+  <!-- campo-muro: 240 x 55. Muro bajo de piedra seca. -->
+  <g id="dibujo">
+    <path d="M16 65V31L26 21H60L68 15H110L118 21H160L168 15H214L222 21H236L244 31V65Z" fill="#A39A8E"/>
+    <path d="M35 29h24a5 5 0 0 1 5 5v4a5 5 0 0 1 -5 5h-24a5 5 0 0 1 -5 -5v-4a5 5 0 0 1 5 -5ZM95 23h30a5 5 0 0 1 5 5v4a5 5 0 0 1 -5 5h-30a5 5 0 0 1 -5 -5v-4a5 5 0 0 1 5 -5ZM161 29h26a5 5 0 0 1 5 5v4a5 5 0 0 1 -5 5h-26a5 5 0 0 1 -5 -5v-4a5 5 0 0 1 5 -5ZM65 47h34a5 5 0 0 1 5 5v4a5 5 0 0 1 -5 5h-34a5 5 0 0 1 -5 -5v-4a5 5 0 0 1 5 -5ZM131 45h28a5 5 0 0 1 5 5v4a5 5 0 0 1 -5 5h-28a5 5 0 0 1 -5 -5v-4a5 5 0 0 1 5 -5ZM195 47h30a5 5 0 0 1 5 5v4a5 5 0 0 1 -5 5h-30a5 5 0 0 1 -5 -5v-4a5 5 0 0 1 5 -5Z" fill="#8A8178"/>
+    <path d="M70 37H122M200 31H234M20 53H52M174 55H186" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M16 73V31L26 21H60L68 15H110L118 21H160L168 15H214L222 21H236L244 31V73" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M26 19H60L68 13H110L118 19H160L168 13H214L222 19H234q-17 9 -35 2q-17 9 -35 0q-17 9 -35 0q-17 9 -35 0q-17 9 -34 0q-17 7 -34 -2Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

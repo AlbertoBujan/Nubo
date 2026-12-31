@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="230" viewBox="0 0 80 230">
+  <!-- paseo-cipres: 60 x 220. Ciprés estrecho. -->
+  <g id="dibujo">
+    <path d="M40 230V200" fill="none" stroke="#22304A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M40 230V200" fill="none" stroke="#A9764F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M40 16Q66 80 64 170Q62 208 40 208Q18 208 16 170Q14 80 40 16Z" fill="#4F7F4C"/>
+    <path d="M40 16Q66 80 64 170Q62 208 40 208Q50 170 48 120Q46 60 40 16Z" fill="#5B8C4A"/>
+    <path d="M32 160q6 -10 4 -26M46 110q-6 -10 -3 -24" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M40 16Q66 80 64 170Q62 208 40 208Q18 208 16 170Q14 80 40 16Z" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M31 50Q36 26 40 16Q44 26 49 50q-4.5 6 -9 0q-4.5 6 -9 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

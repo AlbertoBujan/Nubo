@@ -15,8 +15,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.nubo.nubo.domain.astro.SunTimes
 import com.nubo.nubo.domain.geo.coarseGeoIds
-import com.nubo.nubo.domain.landscape.Landscape
-import com.nubo.nubo.domain.landscape.LandscapeChoice
+import com.nubo.nubo.domain.landscape.CityLandscape
 import com.nubo.nubo.domain.landscape.detectedFromPrefs
 import com.nubo.nubo.domain.landscape.detectedToPrefs
 import com.nubo.nubo.domain.model.AirQualityForecast
@@ -323,25 +322,19 @@ class WeatherStorage(
 
     // En claves propias y no dentro de la localización guardada: así su formato
     // no cambia y una versión anterior las sigue leyendo.
-    suspend fun loadLandscape(locationId: String): LandscapeChoice =
+    suspend fun loadLandscape(locationId: String): CityLandscape =
         store.data.first().let { prefs ->
             val (detected, outdated) = detectedFromPrefs(prefs[landscapeKey(locationId)])
-            LandscapeChoice(
-                detected = detected,
-                manual = Landscape.fromPrefsString(prefs[manualLandscapeKey(locationId)]),
-                outdated = outdated,
-            )
+            CityLandscape(detected, outdated)
         }
 
-    suspend fun saveLandscape(locationId: String, choice: LandscapeChoice) {
+    suspend fun saveLandscape(locationId: String, landscape: CityLandscape) {
         store.edit { prefs ->
-            listOf(
-                landscapeKey(locationId) to
-                    choice.detected?.let { detectedToPrefs(it, choice.outdated) },
-                manualLandscapeKey(locationId) to choice.manual?.toPrefsString(),
-            ).forEach { (key, value) ->
-                if (value == null) prefs.remove(key) else prefs[key] = value
-            }
+            val key = landscapeKey(locationId)
+            val detected = landscape.detected
+            if (detected == null) prefs.remove(key) else prefs[key] = detectedToPrefs(detected, landscape.outdated)
+            // Hasta la 2.1 se podía elegir a mano; ya no se lee.
+            prefs.remove(manualLandscapeKey(locationId))
         }
     }
 

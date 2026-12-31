@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="230" viewBox="0 0 160 230">
+  <!-- oc-hito: 140 x 220. Depósito de agua de chapa sobre torre de madera. -->
+  <g id="dibujo">
+    <path d="M40 200L108 160M120 200L52 160M46 150L106 114M114 150L54 114" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M34 236L36 230L46 104M126 236L124 230L114 104M80 236V104" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M34 236L36 230L46 104M126 236L124 230L114 104M80 236V104" fill="none" stroke="#8A6A4F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M130 80H140V238" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M25 96h110a3 3 0 0 1 3 3v4a3 3 0 0 1 -3 3h-110a3 3 0 0 1 -3 -3v-4a3 3 0 0 1 3 -3Z" fill="#A9764F"/>
+    <path d="M25 96h110a3 3 0 0 1 3 3v4a3 3 0 0 1 -3 3h-110a3 3 0 0 1 -3 -3v-4a3 3 0 0 1 3 -3Z" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 32h96v64h-96Z" fill="#66708C"/>
+    <path d="M32 32h28v64h-28Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M44 36V92M56 36V92M68 36V92M80 36V92M92 36V92M104 36V92M116 36V92" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M32 46h96v6h-96ZM32 76h96v6h-96Z" fill="#4A5370"/>
+    <path d="M32 32h96v64h-96Z" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M26 32L134 32L80 16Z" fill="#4A5370"/>
+    <path d="M26 32L134 32L80 16Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M78 15L82 15L110 24L96 28L80 23L64 28L50 24Z" fill="#FFF1DC" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

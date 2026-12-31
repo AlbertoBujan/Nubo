@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="70" height="78" viewBox="0 0 70 78">
+  <!-- am-hidrante: 50 x 68. Boca de incendios roja. -->
+  <g id="dibujo">
+    <path d="M19 38h32a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h-32a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6Z" fill="#D9604F"/>
+    <path d="M19 38h32a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h-32a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6Z" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M21 78V30a14 14 0 0 1 28 0V78Z" fill="#D9604F"/>
+    <path d="M21 78V30a14 14 0 0 1 8 -12V78Z" fill="#22304A" fill-opacity="0.16"/>
+    <path d="M21 88V30a14 14 0 0 1 28 0V88" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M17 68h36v10h-36Z" fill="#D9604F"/>
+    <path d="M17 84V68H53V84" fill="none" stroke="#22304A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M29 46a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#F0C27A"/>
+    <path d="M29 46a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M35 16V20" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M21 28a14 14 0 0 1 28 0q-7 7 -14 0q-7 7 -14 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

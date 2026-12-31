@@ -39,7 +39,7 @@ Nubo es una aplicación del tiempo para Android, sin cuenta, sin publicidad y si
 - En español y en inglés.
 
 ### Un paisaje para cada sitio
-El fondo es una ilustración que acompaña a la previsión: costa, montaña o interior, de la metrópolis al lugar aislado, con la hora, la estación y el tiempo que hace allí. En **Ajustes → Aspecto** puedes elegir otro paisaje para cada ciudad.
+El fondo es una ilustración que acompaña a la previsión: costa, montaña o interior, de la metrópolis al lugar aislado, con la hora, la estación y el tiempo que hace allí.
 
 <details>
 <summary>Ver más paisajes</summary>
@@ -50,7 +50,6 @@ El fondo es una ilustración que acompaña a la previsión: costa, montaña o in
     <td align="center"><img src="assets/capturas/montana-dia.webp" width="160" alt="Zermatt, pueblo de montaña de día"/><br/>Montaña</td>
     <td align="center"><img src="assets/capturas/llovizna.webp" width="160" alt="Cuzco con llovizna y arcoíris"/><br/>Llovizna</td>
     <td align="center"><img src="assets/capturas/niebla.webp" width="160" alt="Nuuk con niebla"/><br/>Niebla</td>
-    <td align="center"><img src="assets/capturas/selector.webp" width="160" alt="Selector de paisaje con sus opciones"/><br/>Selector</td>
   </tr>
 </table>
 

@@ -39,8 +39,9 @@ class SceneLifeTest {
     fun `en el pueblo la proporcion de luces se nota aunque haya ocho ventanas`() {
         val lamps = VILLAGE_LAMPS.flatMap { listOf(it.first, it.second) }
         fun lit(hour: Float) = lamps.count { it * 100 < lightsAt(hour, Settlement.VILLAGE) }
-        assertEquals(7, lit(20f))
-        assertTrue(lit(23f) in 5..6)
+        // Ni a la hora de cenar parecen todas encendidas.
+        assertEquals(4, lit(20f))
+        assertEquals(3, lit(23f))
         assertEquals(1, lit(3f))
     }
 
@@ -103,14 +104,14 @@ class SkyPositionTest {
     }
 
     @Test
-    fun `por el centro cruza arriba y casi transparente, sin saltos`() {
-        val noon = skySpot(0.5f)
-        assertEquals(0.5f, noon.x, 1e-3f)
-        assertTrue(noon.alpha < 0.2f && noon.y < 60f)
+    fun `nunca pasa por detras del texto y solo salta a mediodia, a la misma altura`() {
         for (step in 1..1000) {
             val a = skySpot((step - 1) / 1000f)
             val b = skySpot(step / 1000f)
-            assertTrue("salto en $step", abs(a.x - b.x) < 0.01f && abs(a.y - b.y) < 4f && abs(a.alpha - b.alpha) < 0.12f)
+            assertTrue("tras el texto en $step", abs(b.x - 0.5f) > 0.2f)
+            assertTrue("sube o baja de golpe en $step", abs(a.y - b.y) < 4f)
+            val jumps = abs(a.x - b.x) > 0.01f
+            assertEquals("salto en $step", step == 501, jumps)
         }
     }
 }

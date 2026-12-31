@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Genera SceneArtData.kt y SceneDecorData.kt con los edificios de assets/edificios
-y sus adornos, de assets/edificios/adornos.
+"""Convierte los dibujos de assets/edificios en Kotlin: los edificios en SceneArtData*.kt,
+uno por región; los adornos en SceneDecorData.kt y lo que va entre casas en SceneGapData.kt.
 
     tools/svg-edificios.py
     tools/svg-edificios.py --check <fichero.svg>...   # solo comprueba, no escribe
 
+El nombre empieza por la región (af, am, as, oc, eu, mo) si el dibujo es solo suyo.
+
 Cada SVG va a 10 px por dp, centrado y con el suelo 6 dp por encima del borde
 inferior. Sus capas son grupos con id: pared, sombra, tejado, detalles, contorno,
-ventanas y nieve. Los carámbanos cuelgan de la primera forma del tejado. Lo que el dibujo no sabe pintar es un error, para que no
+ventanas y nieve. En el <svg>, data-humo y data-antena dicen de qué punto
+salen el humo y la luz roja. Los carámbanos cuelgan de la primera forma del tejado. Lo que el dibujo no sabe pintar es un error, para que no
 desaparezca una pieza sin avisar. Los trazos salen siempre con extremos y uniones
 redondeados, diga lo que diga el SVG.
 """
@@ -21,6 +24,9 @@ SOURCE = ROOT / "assets/edificios"
 TARGET = ROOT / "app/src/main/java/com/nubo/nubo/ui/scene/SceneArtData.kt"
 DECOR_SOURCE = SOURCE / "adornos"
 DECOR_TARGET = TARGET.with_name("SceneDecorData.kt")
+GAP_SOURCE = SOURCE / "huecos"
+GAP_TARGET = TARGET.with_name("SceneGapData.kt")
+REGIONS = {"af": "Africa", "am": "America", "as": "Asia", "oc": "Oceania", "mo": "MiddleEast", "eu": "Europe"}
 
 LAYERS = ["pared", "sombra", "tejado", "detalles", "contorno", "ventanas", "nieve"]
 GROUND_PX = 60
@@ -162,7 +168,7 @@ def eaves(roof):
 
 def read(file):
     svg = ET.parse(file).getroot()
-    unknown = set(svg.attrib) - {"width", "height", "viewBox"}
+    unknown = set(svg.attrib) - {"width", "height", "viewBox", "data-humo", "data-antena"}
     if unknown:
         raise ValueError(f"<svg>: atributos no admitidos {sorted(unknown)}")
     x, y, width, height = map(float, svg.get("viewBox").split())
@@ -210,6 +216,10 @@ def convert(file):
     low = any(max(y for _, y in points) > ground - 100 for points in filled(details, PLANTER))
     lines += [f"        doorX = {center:g}f,", f"        doorWidth = {wide:g}f,",
               f"        lowPlanters = {str(low).lower()},"]
+    for attribute, field in (("data-humo", "chimney"), ("data-antena", "antenna")):
+        if attribute in svg.attrib:
+            at_x, at_y = map(float, svg.get(attribute).split(","))
+            lines.append(f"        {field} = Offset({at_x:g}f, {at_y:g}f),")
     names = ["wall", "shade", "roof", "details", "outline", "windows", "snow"]
     for layer, field in zip(svg, names):
         lines += [f"        {field} = listOf(", *(f"            {s}," for s in shapes(layer, INHERITED)), "        ),"]
@@ -221,8 +231,7 @@ def convert_all(files):
     blocks, failed = [], False
     for file in files:
         try:
-            # El encargo guarda los adornos en una carpeta «adornos».
-            blocks.append((convert_decor if file.resolve().parent.name == "adornos" else convert)(file))
+            blocks.append((convert_decor if file.resolve().parent.name in ("adornos", "huecos") else convert)(file))
         except (ValueError, KeyError, AttributeError, OSError, ET.ParseError) as error:
             print(f"{file.name}: {error!r}", file=sys.stderr)
             failed = True
@@ -243,12 +252,17 @@ def main():
     if sys.argv[1:2] == ["--check"]:
         print(f"{len(convert_all([Path(name) for name in sys.argv[2:]]))} bien")
         return
-    buildings = convert_all(sorted(SOURCE.glob("*.svg")))
-    decor = convert_all(sorted(DECOR_SOURCE.glob("*.svg")))
     color = "androidx.compose.ui.graphics.Color"
-    write(TARGET, buildings, ["androidx.compose.ui.geometry.Offset", color])
-    if decor:
-        write(DECOR_TARGET, decor, [color])
+    # Antes de escribir nada, para no dejar unos ficheros nuevos y otros viejos.
+    families = {}
+    for file in sorted(SOURCE.glob("*.svg")):
+        families.setdefault(REGIONS.get(file.stem.split("-")[0], ""), []).append(file)
+    buildings = {TARGET.with_name(f"SceneArtData{name}.kt"): convert_all(files) for name, files in families.items()}
+    decor, gaps = (convert_all(sorted(source.glob("*.svg"))) for source in (DECOR_SOURCE, GAP_SOURCE))
+    for target, blocks in buildings.items():
+        write(target, blocks, ["androidx.compose.ui.geometry.Offset", color])
+    write(DECOR_TARGET, decor, [color])
+    write(GAP_TARGET, gaps, [color])
 
 
 if __name__ == "__main__":

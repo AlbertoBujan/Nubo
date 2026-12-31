@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="130" viewBox="0 0 140 130">
+  <!-- campo-pajar: 120 x 120. Almiar cónico con palo. -->
+  <g id="dibujo">
+    <path d="M70 38V18" fill="none" stroke="#22304A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M18 130Q20 78 62 34H78Q120 78 122 130Z" fill="#C9A24A"/>
+    <path d="M18 130Q20 78 62 34H70Q44 78 46 130Z" fill="#A8873C"/>
+    <path d="M40 110Q44 80 58 60M74 116Q76 80 72 52M100 112Q98 84 88 66M60 122V100M88 122V102" fill="none" stroke="#22304A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3"/>
+    <path d="M18 138V130Q20 78 62 34H78Q120 78 122 130V138" fill="none" stroke="#22304A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="nieve" display="none">
+    <path d="M50 48L62 34H78L90 48q-10 8 -20 0q-10 8 -20 0Z" fill="#FFF1DC" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
